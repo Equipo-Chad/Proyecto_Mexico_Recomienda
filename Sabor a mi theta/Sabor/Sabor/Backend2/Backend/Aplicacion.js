@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const app = express();
 const puerto = 8080;
 
@@ -6,54 +7,45 @@ const puerto = 8080;
 const { sequelize } = require("./models"); 
 
 // --- MIDDLEWARES GLOBALES ---
-app.use(express.text());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(express.static('public'));
 
-// --- IMPORTAR RUTAS ---
+// Servir la carpeta de archivos estáticos (Build de React)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// --- IMPORTAR RUTAS OFICIALES ---
 const authRutas = require('./rutas/auth');
-const recetasRutas = require('./rutas/recetas');     // Buscar y filtrar
-const favoritosRutas = require('./rutas/favoritos'); // Guardar recetas
-// Importar la ruta de IA
-const iaRutas = require('./rutas/ia');
+const serviciosRutas = require('./rutas/servicios');
+const itinerariosRutas = require('./rutas/itinerarios');
+const iaRoutes = require('./rutas/ia');
 
+// Asegúrate de tener esto antes de las rutas
+app.use(express.json());
 
+// Registrar ruta IA
+app.use('/api/ia', iaRoutes);
 
-// --- DEFINIR LAS RUTAS BASE ---
+// --- DEFINIR LAS RUTAS BASE DE LA API ---
+app.use('/api', authRutas);                     // POST /api/login, POST /api/registro
+app.use('/api/servicios', serviciosRutas);      // GET/POST /api/servicios
+app.use('/api/itinerarios', itinerariosRutas);  // POST /api/itinerarios/generar, /reservar
 
-// 1. Auth: (Login y Registro)
-// Rutas finales: POST /api/login, POST /api/registro
-app.use('/api', authRutas); 
-
-// 2. Recetas: (Búsqueda inteligente)
-// Ruta final: GET /api/recetas/buscar
-app.use('/api/recetas', recetasRutas); 
-
-// 3. Favoritos: (Ver, agregar y borrar)
-// Rutas finales: GET /api/favoritos/:id, POST /api/favoritos
-app.use('/api/favoritos', favoritosRutas);
-
-// 4. IA / Itinerarios Inteligentes:
-// Ruta final: POST /api/ia/generar-itinerario
-app.use('/api/ia', iaRutas);
-
-// Ruta de prueba
-app.get('/', (req, res) => {
-  res.json({ status: 'API Recetario funcionando (Sin Caracola)' });
+// --- MANEJO DE RUTAS DE REACT (COMPATIBILIDAD CON REACT ROUTER) ---
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // --- INICIO DEL SERVIDOR ---
 (async () => {
   try {
     await sequelize.authenticate();
-    console.log('--- CONEXION EXITOSA A LA BD ---');
+    console.log('--- CONEXION EXITOSA A LA BD DE TURISMO SUSTENTABLE ---');
 
-    // Sincroniza los modelos (Usuario, Receta, Ingrediente, Favorito, etc.)
-    await sequelize.sync(); 
+    // Sincroniza los modelos con la base de datos
+    await sequelize.sync({ alter: true }); 
 
     app.listen(puerto, () => {
-      console.log(`Servidor escuchando en puerto ${puerto}`);
+      console.log(`Servidor corriendo en http://localhost:${puerto}`);
     });
   } catch (error) {
     console.error('ERROR CRÍTICO AL INICIAR:', error);

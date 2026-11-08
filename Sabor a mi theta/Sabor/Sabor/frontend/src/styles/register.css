@@ -1,0 +1,28 @@
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  /* Mismo degradado verde para mantener consistencia */
+  background: linear-gradient(135deg, #134E5E 0%, #71B280 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: -8px; 
+}
+
+.register-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.register-card input:focus, .register-card select:focus {
+  outline: none;
+  border-color: #16a085 !important;
+  box-shadow: 0 0 5px rgba(22, 160, 133, 0.5);
+}
+
+.register-card button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  transition: all 0.2s ease-in-out;
+}

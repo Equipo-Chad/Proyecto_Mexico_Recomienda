@@ -1,0 +1,30 @@
+/* Limpieza de márgenes globales por si acaso */
+* {
+  box-sizing: border-box;
+}
+
+/* Contenedor principal con fondo verde sustentable */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  /* Degradado de tonos bosque y naturaleza */
+  background: linear-gradient(135deg, #134E5E 0%, #71B280 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: -8px; /* Elimina el margen blanco por defecto del navegador */
+}
+
+/* Efecto hover suave para los inputs */
+.login-card input:focus {
+  outline: none;
+  border-color: #16a085 !important;
+  box-shadow: 0 0 5px rgba(22, 160, 133, 0.5);
+}
+
+/* Efecto hover para los botones */
+.login-card button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  transition: all 0.2s ease-in-out;
+}

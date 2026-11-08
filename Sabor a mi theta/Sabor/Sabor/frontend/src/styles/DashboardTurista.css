@@ -1,0 +1,333 @@
+/* --- Contenedor Principal --- */
+.turista-dashboard {
+  background-color: #f7f9fa !important;
+  min-height: 100vh !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  color: #333 !important;
+}
+
+/* --- Navbar (Idéntica a la del Locatario para consistencia) --- */
+.turista-navbar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 15px 40px !important;
+  background-color: white !important;
+  border-bottom: 1px solid #eaeaea !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02) !important;
+}
+
+.turista-logo a {
+  color: #2E7D32 !important;
+  font-size: 1.3rem !important;
+  font-weight: bold !important;
+  text-decoration: none !important;
+}
+
+.turista-perfil {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+}
+
+.turista-rol {
+  color: #777 !important;
+  font-size: 0.9rem !important;
+  border-right: 1px solid #ddd !important;
+  padding-right: 20px !important;
+}
+
+.turista-usuario-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.turista-icono {
+  background-color: #f0f0f0 !important;
+  padding: 8px !important;
+  border-radius: 50% !important;
+  font-size: 1.2rem !important;
+}
+
+.turista-nombre {
+  margin: 0 !important;
+  font-weight: bold !important;
+  color: #333 !important;
+  line-height: 1 !important;
+}
+
+.turista-estado {
+  margin: 4px 0 0 0 !important;
+  font-size: 0.8rem !important;
+  color: #2E7D32 !important;
+  font-weight: 600 !important;
+}
+
+.turista-btn-salir {
+  background: none !important;
+  border: 1px solid #ddd !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  color: #555 !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  transition: all 0.2s !important;
+}
+
+.turista-btn-salir:hover {
+  background-color: #fff0f0 !important;
+  color: #d32f2f !important;
+  border-color: #ffcdd2 !important;
+}
+
+/* --- Layout a 3 Columnas --- */
+.turista-main {
+  padding: 30px 40px !important;
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+}
+
+.turista-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1.2fr !important; /* La última columna (itinerarios) un poco más ancha */
+  gap: 25px !important;
+  align-items: start !important;
+}
+
+/* --- Tarjetas Blancas --- */
+.turista-tarjeta {
+  background-color: white !important;
+  border: 1px solid #eaeaea !important;
+  border-radius: 12px !important;
+  padding: 25px !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+}
+
+.turista-tarjeta h2 {
+  margin-top: 0 !important;
+  margin-bottom: 5px !important;
+  font-size: 1.25rem !important;
+  color: #2E7D32 !important;
+}
+
+.subtitulo-tarjeta {
+  color: #777 !important;
+  font-size: 0.85rem !important;
+  margin-top: 0 !important;
+  margin-bottom: 20px !important;
+}
+
+/* --- Columna 1: Preferencias --- */
+.lista-preferencias {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+}
+
+.item-preferencia {
+  background-color: #fafafa !important;
+  border: 1px solid #f0f0f0 !important;
+  padding: 15px !important;
+  border-radius: 10px !important;
+}
+
+.pref-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+.pref-header h3 {
+  margin: 0 !important;
+  font-size: 1rem !important;
+  color: #333 !important;
+}
+
+.badge-prioridad {
+  font-size: 0.75rem !important;
+  padding: 3px 8px !important;
+  border-radius: 12px !important;
+  font-weight: bold !important;
+  display: inline-block !important;
+  margin-bottom: 8px !important;
+}
+
+.badge-alta { background-color: #fff3e0 !important; color: #e65100 !important; }
+.badge-media { background-color: #e8f5e9 !important; color: #2e7d32 !important; }
+
+.item-preferencia p {
+  margin: 0 !important;
+  font-size: 0.85rem !important;
+  color: #666 !important;
+}
+
+/* --- Columna 2: Configuración (Formulario) --- */
+.form-viaje {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  margin-top: 20px !important;
+}
+
+.form-grupo {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.form-fila {
+  display: flex !important;
+  gap: 15px !important;
+}
+
+.form-fila .form-grupo {
+  flex: 1 !important;
+}
+
+.form-grupo label {
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: #555 !important;
+  margin-bottom: 8px !important;
+}
+
+.form-grupo input[type="text"],
+.form-grupo input[type="date"] {
+  padding: 10px 12px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 8px !important;
+  font-size: 0.95rem !important;
+  color: #333 !important;
+  outline: none !important;
+  background-color: #fafafa !important;
+}
+
+.grupo-presupuesto {
+  align-items: center !important;
+  background-color: #f4fbf5 !important;
+  padding: 20px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e0f2f1 !important;
+}
+
+.monto-destacado {
+  margin: 10px 0 !important;
+  color: #2E7D32 !important;
+  font-size: 1.8rem !important;
+}
+
+.slider-presupuesto {
+  width: 100% !important;
+  accent-color: #2E7D32 !important;
+}
+
+.btn-generar-ia {
+  background-color: #2E7D32 !important;
+  color: white !important;
+  border: none !important;
+  padding: 15px !important;
+  border-radius: 8px !important;
+  font-weight: bold !important;
+  font-size: 1rem !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s !important;
+  margin-top: 10px !important;
+  box-shadow: 0 4px 6px rgba(46, 125, 50, 0.2) !important;
+}
+
+.btn-generar-ia:hover {
+  background-color: #1b5e20 !important;
+}
+
+/* --- Columna 3: Itinerarios Sugeridos --- */
+.lista-itinerarios {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+  margin-top: 20px !important;
+}
+
+.item-itinerario {
+  background-color: white !important;
+  border: 1px solid #eaeaea !important;
+  padding: 20px !important;
+  border-radius: 10px !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
+}
+
+.item-itinerario:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.05) !important;
+  border-color: #c8e6c9 !important;
+}
+
+.iti-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+.iti-header h3 {
+  margin: 0 !important;
+  font-size: 0.95rem !important;
+  line-height: 1.3 !important;
+  color: #333 !important;
+}
+
+.badge-eco {
+  background-color: #e8f5e9 !important;
+  color: #2e7d32 !important;
+  padding: 5px 10px !important;
+  border-radius: 20px !important;
+  font-size: 0.75rem !important;
+  font-weight: bold !important;
+  white-space: nowrap !important;
+}
+
+.item-itinerario p {
+  font-size: 0.85rem !important;
+  color: #666 !important;
+  margin-bottom: 15px !important;
+  line-height: 1.4 !important;
+}
+
+.iti-footer {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-end !important;
+}
+
+.iti-datos {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+.iti-duracion {
+  font-size: 0.8rem !important;
+  color: #888 !important;
+}
+
+.iti-precio {
+  font-size: 1.2rem !important;
+  font-weight: bold !important;
+  color: #2E7D32 !important;
+}
+
+.btn-reservar {
+  background-color: #F0A500 !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s !important;
+}
+
+.btn-reservar:hover {
+  background-color: #d69300 !important;
+}

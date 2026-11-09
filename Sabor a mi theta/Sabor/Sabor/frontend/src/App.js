@@ -1,11 +1,13 @@
+import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Home from "./pages/Home";
-import RecipeDetails from "./pages/RecipeDetails";
-import Profile from "./pages/Profile";
-import History from "./pages/History";  
+import DashboardLocatario from "./pages/DashboardLocatario";
+import DashboardTurista from "./pages/DashboardTurista";
+import Inicio from "./pages/Inicio";
+import DetalleServicio from "./pages/DetalleServicio";
+import Chat from "./pages/Chat";
 
 export default function App() {
   return (
@@ -13,12 +15,13 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/recipe/:id" element={<RecipeDetails />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/history" element={<History />} />
-       <Route path="/recipe/:id" element={<RecipeDetails />} />
-
+        <Route path="/inicio" element={<Inicio />} />
+        <Route path="/locatario" element={<DashboardLocatario />} />
+        <Route path="/turista" element={<DashboardTurista />} />
+        <Route path="/servicio/:id" element={<DetalleServicio />} />
+        
+        {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
+        <Route path="/chat/:idLocatario" element={<Chat />} />
       </Routes>
     </BrowserRouter>
   );

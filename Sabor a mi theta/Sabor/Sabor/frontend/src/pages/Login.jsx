@@ -9,52 +9,46 @@ export default function Login() {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
 
-  // =========================================================================
-  // 📌 INSTRUCCIONES PARA EL BACKEND (Express / Sequelize):
-  // 
-  // ENDPOINT ESPERADO: POST /api/login
-  // BODY ENVIADO (req.body):
-  // {
-  //    "correo": "usuario@ejemplo.com",
-  //    "password": "contraseña123"
-  // }
-  //
-  // RESPUESTA ESPERADA DEL BACKEND (res.status(200).json):
-  // {
-  //    "mensaje": "Inicio de sesión exitoso",
-  //    "usuario": {
-  //       "id_usuario": 1,
-  //       "nombre": "Rodrigo Monroy",
-  //       "correo": "usuario@ejemplo.com",
-  //       "rol": "Turista" | "Locatario" | "Administrador"
-  //    },
-  //    "token": "JWT_TOKEN_OPCIONAL_SI_USAN_AUTENTICACION"
-  // }
-  // =========================================================================
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
 
-  // Dentro de tu componente Login.jsx
-const handleLogin = async (e) => {
-  e.preventDefault();
-  try {
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ correo, password })
-    });
-    const data = await res.json();
+    try {
+      // 🔄 Petición oficial a la API de Express
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json" 
+        },
+        body: JSON.stringify({ correo, password }),
+      });
 
-    if (res.ok) {
-      localStorage.setItem('usuario', JSON.stringify(data.usuario));
-      // ¡Cambiamos esto para que los mande al Inicio!
-      navigate('/'); 
-      
-    } else {
-      alert(data.error || 'Credenciales incorrectas');
+      const datosUsuario = await response.json();
+
+      if (response.ok) {
+        // 💾 Guardamos la sesión localmente
+        localStorage.setItem("usuario", JSON.stringify(datosUsuario.usuario));
+        if (datosUsuario.token) {
+          localStorage.setItem("token", datosUsuario.token);
+        }
+
+        // 🔀 Redirección según el ROL retornado por Sequelize
+        if (datosUsuario.usuario.rol === "Locatario") {
+          navigate("/locatario");
+        } else if (datosUsuario.usuario.rol === "Administrador") {
+          navigate("/admin");
+        } else {
+          navigate("/turista");
+        }
+      } else {
+        // Muestra error si las credenciales no coinciden en MySQL
+        setError(datosUsuario.error || "Credenciales inválidas");
+      }
+    } catch (err) {
+      console.error("Error al conectar con la API de Login:", err);
+      setError("Error de conexión con el servidor de Express");
     }
-  } catch (err) {
-    console.error('Error al conectar:', err);
-  }
-};
+  };
 
   return (
     <div className="login-container">

@@ -75,7 +75,7 @@ const Inicio = () => {
                 {menuAbierto && (
                   <div className="menu-desplegable">
                     <Link 
-                      to={usuario.rol === 'Locatario' ? '/dashboard-locatario' : '/dashboard-turista'} 
+                      to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'} 
                       className="item-dropdown"
                     >
                       Mi Panel

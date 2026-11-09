@@ -8,7 +8,7 @@ const { sequelize } = require("./models");
 
 // --- MIDDLEWARES GLOBALES ---
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 
 // Servir la carpeta de archivos estáticos (Build de React)
 app.use(express.static(path.join(__dirname, 'public')));

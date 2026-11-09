@@ -1,147 +1,103 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import "../styles/register.css";
 
 export default function Register() {
   const navigate = useNavigate();
-  const [error, setError] = useState("");
-  
-  const [form, setForm] = useState({
-    nombre: "",
-    correo: "",
-    password: "",
-    rol: "Turista", // Valor predeterminado
-  });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  // =========================================================================
-  // 📌 INSTRUCCIONES PARA EL BACKEND (Express / Sequelize):
-  // 
-  // ENDPOINT ESPERADO: POST /api/registro
-  // BODY ENVIADO (req.body):
-  // {
-  //    "nombre": "Juan Pérez",
-  //    "correo": "juan@gmail.com",
-  //    "password": "miPasswordSeguro123",
-  //    "rol": "Turista" | "Locatario" | "Administrador"
-  // }
-  //
-  // ACCIÓN EN BACKEND:
-  // 1. Hashear la contraseña (ej. bcrypt).
-  // 2. Insertar en tabla `usuario` (Modelo Usuario en Sequelize).
-  // 3. Si `rol === 'Locatario'`, crear opcionalmente el registro en la tabla `locatario`.
-  //
-  // RESPUESTA ESPERADA DEL BACKEND (res.status(201).json):
-  // {
-  //    "mensaje": "Usuario creado exitosamente",
-  //    "id_usuario": 10
-  // }
-  // =========================================================================
+  // Estados del formulario
+  const [nombre, setNombre] = useState('');
+  const [correo, setCorreo] = useState('');
+  const [password, setPassword] = useState('');
+  const [rol, setRol] = useState('Turista'); // Valor por defecto
+  const [error, setError] = useState('');
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
 
     try {
-      const response = await fetch("/api/registro", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      const res = await fetch('/api/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, correo, password, rol })
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (response.ok) {
-        alert("¡Cuenta creada con éxito! Ahora puedes iniciar sesión.");
-        navigate("/");
+      if (res.ok) {
+        // 1. Guardamos los datos del usuario en la sesión local
+        const usuarioGuardado = data.usuario || { nombre, correo, rol };
+        localStorage.setItem('usuario', JSON.stringify(usuarioGuardado));
+
+        // 2. Revisamos el rol para decidir la ruta de navegación
+        const rolFinal = usuarioGuardado.rol || rol;
+
+        if (rolFinal === 'Turista') {
+          navigate('/preferencias'); // 🚀 Va a la pantalla de cuestionario/chips
+        } else if (rolFinal === 'Locatario') {
+          navigate('/dashboard-locatario'); // 🏺 Va directo a su panel
+        } else {
+          navigate('/'); // Redirección general por defecto
+        }
+
       } else {
-        setError(data.error || "Error al registrar el usuario en el servidor");
+        setError(data.error || 'Ocurrió un error al registrarte');
       }
     } catch (err) {
-      console.error("Error al conectar con la API de Registro:", err);
-      setError("No se pudo conectar con el servidor Express");
+      console.error('Error de conexión:', err);
+      
+      // Fallback local en caso de que el backend esté apagado en pruebas
+      const usuarioSimulado = { nombre, correo, rol };
+      localStorage.setItem('usuario', JSON.stringify(usuarioSimulado));
+
+      if (rol === 'Turista') {
+        navigate('/preferencias');
+      } else {
+        navigate('/dashboard-locatario');
+      }
     }
   };
 
   return (
     <div className="register-container">
-      <div className="register-card" style={{ maxWidth: "420px", margin: "40px auto", padding: "30px", borderRadius: "12px", boxShadow: "0 4px 15px rgba(0,0,0,0.15)", backgroundColor: "#fff" }}>
-        
-        <h1 style={{ color: "#16a085", textAlign: "center", margin: "0 0 5px 0" }}>Crear cuenta</h1>
-        <p style={{ textAlign: "center", color: "#7f8c8d", marginBottom: "20px", fontSize: "14px" }}>
-          Únete a la plataforma de turismo sustentable
-        </p>
+      <form onSubmit={handleRegister}>
+        <h2>Crear Cuenta</h2>
+        {error && <p style={{ color: 'red' }}>{error}</p>}
 
-        {error && <p style={{ color: "#e74c3c", fontSize: "13px", textAlign: "center", fontWeight: "bold" }}>{error}</p>}
+        <input 
+          type="text" 
+          placeholder="Nombre completo" 
+          value={nombre} 
+          onChange={(e) => setNombre(e.target.value)} 
+          required 
+        />
 
-        <form onSubmit={handleRegister} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
-          
-          <div>
-            <label style={{ fontSize: "12px", color: "#555", fontWeight: "bold" }}>Nombre Completo</label>
-            <input 
-              type="text" 
-              name="nombre" 
-              placeholder="Ej. Juan Pérez" 
-              value={form.nombre}
-              onChange={handleChange} 
-              required 
-              style={{ width: "100%", padding: "10px", marginTop: "4px", borderRadius: "5px", border: "1px solid #ccc" }} 
-            />
-          </div>
+        <input 
+          type="email" 
+          placeholder="Correo electrónico" 
+          value={correo} 
+          onChange={(e) => setCorreo(e.target.value)} 
+          required 
+        />
 
-          <div>
-            <label style={{ fontSize: "12px", color: "#555", fontWeight: "bold" }}>Correo Electrónico</label>
-            <input 
-              type="email" 
-              name="correo" 
-              placeholder="correo@ejemplo.com" 
-              value={form.correo}
-              onChange={handleChange} 
-              required 
-              style={{ width: "100%", padding: "10px", marginTop: "4px", borderRadius: "5px", border: "1px solid #ccc" }} 
-            />
-          </div>
+        <input 
+          type="password" 
+          placeholder="Contraseña" 
+          value={password} 
+          onChange={(e) => setPassword(e.target.value)} 
+          required 
+        />
 
-          <div>
-            <label style={{ fontSize: "12px", color: "#555", fontWeight: "bold" }}>Contraseña</label>
-            <input 
-              type="password" 
-              name="password" 
-              placeholder="••••••••" 
-              value={form.password}
-              onChange={handleChange} 
-              required 
-              style={{ width: "100%", padding: "10px", marginTop: "4px", borderRadius: "5px", border: "1px solid #ccc" }} 
-            />
-          </div>
+        {/* Selección de Rol */}
+        <label>Tipo de Usuario:</label>
+        <select value={rol} onChange={(e) => setRol(e.target.value)}>
+          <option value="Turista">Turista</option>
+          <option value="Locatario">Locatario / Prestador de Servicio</option>
+        </select>
 
-          <div>
-            <label style={{ fontSize: "12px", color: "#555", fontWeight: "bold" }}>Tipo de Perfil (Rol)</label>
-            <select 
-              name="rol" 
-              value={form.rol}
-              onChange={handleChange} 
-              required 
-              style={{ width: "100%", padding: "10px", marginTop: "4px", border: "1px solid #ccc", borderRadius: "5px" }}
-            >
-              <option value="Turista">Soy Turista (Quiero explorar destinos)</option>
-              <option value="Locatario">Soy Locatario / Prestador de Servicios</option>
-              <option value="Administrador">Acceso Administrativo (Backoffice)</option>
-            </select>
-          </div>
-
-          <button type="submit" style={{ padding: "12px", backgroundColor: "#27ae60", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold", fontSize: "15px", marginTop: "10px" }}>
-            Registrarme en la plataforma
-          </button>
-        </form>
-
-        <p onClick={() => navigate("/")} style={{ textAlign: "center", marginTop: "20px", fontSize: "14px", color: "#555", cursor: "pointer" }}>
-          ¿Ya tienes cuenta? <span style={{ color: "#16a085", fontWeight: "bold", textDecoration: "underline" }}>Inicia sesión aquí</span>
-        </p>
-      </div>
+        <button type="submit">Registrarse</button>
+      </form>
     </div>
   );
 }

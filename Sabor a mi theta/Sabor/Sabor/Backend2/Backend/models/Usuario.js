@@ -1,4 +1,6 @@
-module.exports = (sequelize, DataTypes) => {
+const { DataTypes } = require('sequelize');
+
+module.exports = (sequelize) => {
   const Usuario = sequelize.define('Usuario', {
     id_usuario: {
       type: DataTypes.INTEGER,
@@ -20,12 +22,23 @@ module.exports = (sequelize, DataTypes) => {
     },
     rol: {
       type: DataTypes.STRING(50),
-      allowNull: false,
-      defaultValue: 'Turista' // 'Turista', 'Locatario', 'Administrador'
+      allowNull: false
+    },
+    edad: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    sexo: {
+      type: DataTypes.ENUM('Masculino', 'Femenino', 'Otro', 'Prefiero no decir'),
+      allowNull: true
+    },
+    intereses: {
+      type: DataTypes.JSON,
+      allowNull: true
     }
   }, {
-    tableName: 'usuario',
-    timestamps: false
+    tableName: 'usuarios',
+    timestamps: true
   });
 
   return Usuario;

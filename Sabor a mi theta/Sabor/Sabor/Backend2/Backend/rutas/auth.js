@@ -12,6 +12,13 @@ router.post('/registro', async (req, res) => {
       return res.status(400).json({ error: 'El correo ya está registrado' });
     }
 
+    console.log("Campos recibidos:", Object.keys(req.body || {}));
+    console.log("Edad recibida:", req.body?.edad);
+    console.log("Nombre recibido:", req.body?.nombre_usuario);
+    console.log("¿Se recibió contraseña?:", 
+        typeof req.body?.contraseña === "string"
+    );
+
     const nuevoUsuario = await Usuario.create({
       nombre,
       correo,

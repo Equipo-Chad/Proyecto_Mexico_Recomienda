@@ -1,25 +1,36 @@
+const { Sequelize, DataTypes } = require('sequelize');
+const config = require('../config.js');
 
-const Sequelize = require('sequelize');
-const sequelize = require('../sequelize.js'); 
+// Leemos la configuración de 'development'
+const dbConfig = config.development || config;
 
-const models = {
-  Usuario: require('./Usuario')(sequelize, Sequelize.DataTypes),
-  Receta: require('./Receta')(sequelize, Sequelize.DataTypes),
-  Ingrediente: require('./Ingrediente')(sequelize, Sequelize.DataTypes),
-  IngredienteReceta: require('./IngredienteReceta')(sequelize, Sequelize.DataTypes),
-  
-  Favorito: require('./Favorito')(sequelize, Sequelize.DataTypes),
- 
-};
-
-// se ejecutan las asociaciones
-Object.keys(models).forEach(modelName => {
-  if (models[modelName].associate) {
-    models[modelName].associate(models);
+const sequelize = new Sequelize(
+  dbConfig.database,
+  dbConfig.username,
+  dbConfig.password,
+  {
+    host: dbConfig.host || 'localhost',
+    dialect: dbConfig.dialect || 'mysql',
+    logging: false
   }
-});
+);
 
-models.sequelize = sequelize;
-models.Sequelize = Sequelize;
+// Cargar modelos de Turismo Sustentable
+const Usuario = require('./Usuario.js')(sequelize, DataTypes);
+const ServicioTuristico = require('./ServicioTuristico')(sequelize, DataTypes);
+const Reserva = require('./Reserva')(sequelize, DataTypes);
 
-module.exports = models;
+// Relaciones
+Usuario.hasMany(ServicioTuristico, { foreignKey: 'id_locatario' });
+ServicioTuristico.belongsTo(Usuario, { foreignKey: 'id_locatario' });
+
+Usuario.hasMany(Reserva, { foreignKey: 'id_usuario' });
+Reserva.belongsTo(Usuario, { foreignKey: 'id_usuario' });
+
+module.exports = {
+  sequelize,
+  Sequelize,
+  Usuario,
+  ServicioTuristico,
+  Reserva
+};

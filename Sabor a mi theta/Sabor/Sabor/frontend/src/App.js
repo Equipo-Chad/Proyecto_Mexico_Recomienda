@@ -13,8 +13,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Inicio />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/inicio" element={<Inicio />} />
         <Route path="/locatario" element={<DashboardLocatario />} />
         <Route path="/turista" element={<DashboardTurista />} />
@@ -25,4 +26,5 @@ export default function App() {
       </Routes>
     </BrowserRouter>
   );
+
 }

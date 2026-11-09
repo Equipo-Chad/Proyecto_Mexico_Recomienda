@@ -24,22 +24,16 @@ export default function Login() {
       });
 
       const datosUsuario = await response.json();
-
+      
       if (response.ok) {
         // 💾 Guardamos la sesión localmente
         localStorage.setItem("usuario", JSON.stringify(datosUsuario.usuario));
         if (datosUsuario.token) {
           localStorage.setItem("token", datosUsuario.token);
         }
+        navigate('/'); 
 
-        // 🔀 Redirección según el ROL retornado por Sequelize
-        if (datosUsuario.usuario.rol === "Locatario") {
-          navigate("/locatario");
-        } else if (datosUsuario.usuario.rol === "Administrador") {
-          navigate("/admin");
-        } else {
-          navigate("/turista");
-        }
+        
       } else {
         // Muestra error si las credenciales no coinciden en MySQL
         setError(datosUsuario.error || "Credenciales inválidas");

@@ -1,4 +1,4 @@
-# 🌿 Turismo Sustentable — Plataforma Digital Descentralizada
+# 🌿 Turismo Sustentable — Plataforma Digital Descentralizada (Nombre en Progreso)
 
 <div align="center">
 

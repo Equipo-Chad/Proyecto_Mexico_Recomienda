@@ -5,10 +5,22 @@ const { ServicioTuristico } = require('../models');
 // NUEVO: GET /api/servicios (Obtiene todos los servicios para el carrusel de Inicio.jsx)
 router.get('/', async (req, res) => {
   try {
-    const servicios = await ServicioTuristico.findAll();
-    res.json(servicios);
+    const { id_locatario } = req.query;
+    const where = {};
+
+    if (id_locatario) {
+      where.id_locatario = Number(id_locatario);
+    }
+
+    const servicios = await ServicioTuristico.findAll({
+      where,
+      order: [['id_servicio', 'DESC']]
+    });
+
+    return res.json(servicios);
   } catch (error) {
-    res.status(500).json({ error: 'Error al obtener la lista de servicios' });
+    console.error('Error al obtener servicios:', error);
+    return res.status(500).json({ error: 'Error al consultar los servicios en la base de datos.' });
   }
 });
 

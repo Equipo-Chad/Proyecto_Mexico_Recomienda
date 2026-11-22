@@ -36,7 +36,7 @@ export default function Register() {
         if (rolFinal === 'Turista') {
           navigate('/preferencias'); // 🚀 Va a la pantalla de cuestionario/chips
         } else if (rolFinal === 'Locatario') {
-          navigate('/dashboard-locatario'); // 🏺 Va directo a su panel
+          navigate('/'); // 🏺 Va directo a su panel
         } else {
           navigate('/'); // Redirección general por defecto
         }

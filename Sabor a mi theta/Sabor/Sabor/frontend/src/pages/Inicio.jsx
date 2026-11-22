@@ -33,9 +33,16 @@ const Inicio = () => {
 
   // Leer sesión guardada en localStorage
   useEffect(() => {
-    const sesionGuardada = localStorage.getItem('usuario');
+  const sesionGuardada = localStorage.getItem('usuario');
     if (sesionGuardada) {
-      setUsuario(JSON.parse(sesionGuardada));
+      try {
+        const datosUsuario = JSON.parse(sesionGuardada);
+        if (datosUsuario && datosUsuario.nombre) {
+          setUsuario(datosUsuario);
+        }
+      } catch (e) {
+        console.error("Error leyendo sesión:", e);
+      }
     }
   }, []);
 

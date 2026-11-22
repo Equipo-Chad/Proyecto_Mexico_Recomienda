@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/DashboardTurista.css';
 
 const DashboardTurista = () => {
   const navigate = useNavigate();
-  const [usuario, setUsuario] = useState({ nombre: 'Rodrigo Monroy Pastrana' });
+  const [usuario, setUsuario] = useState({ nombre: 'Rodrigo Monroy Pastrana', rol: 'Turista' });
 
-  // Servicios de locatarios para conectar con DetalleServicio y Chat
+  useEffect(() => {
+    const sesionGuardada = localStorage.getItem('usuario');
+    if (sesionGuardada) {
+      setUsuario(JSON.parse(sesionGuardada));
+    } else {
+      // Si entraste directo por URL sin loguearte, guardamos esta sesión por defecto
+      // para que al volver a Inicio sí aparezca iniciada
+      const usuarioDefault = { id_usuario: 1, nombre: 'Rodrigo Monroy Pastrana', rol: 'Turista' };
+      localStorage.setItem('usuario', JSON.stringify(usuarioDefault));
+      setUsuario(usuarioDefault);
+    }
+  }, []);
+    // Servicios de locatarios para conectar con DetalleServicio y Chat
   const serviciosLocatarios = [
     {
       id: 1,
@@ -26,8 +38,7 @@ const DashboardTurista = () => {
     }
   ];
 
-  const cerrarSesion = () => {
-    localStorage.removeItem('usuario');
+  const volverAlInicio = () => {
     navigate('/');
   };
 
@@ -47,7 +58,7 @@ const DashboardTurista = () => {
               <p className="turista-estado">🟢 Sesión Activa</p>
             </div>
           </div>
-          <button onClick={cerrarSesion} className="turista-btn-salir">Salir</button>
+          <button onClick={volverAlInicio} className="turista-btn-salir">← Volver al Inicio</button>
         </div>
       </nav>
 

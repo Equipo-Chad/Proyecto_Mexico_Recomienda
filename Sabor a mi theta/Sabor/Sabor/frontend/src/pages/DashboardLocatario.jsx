@@ -6,9 +6,21 @@ const DashboardLocatario = () => {
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState({ nombre: 'pinino', reputacion: '4.8' });
 
+  useEffect(() => {
+    const sesionGuardada = localStorage.getItem('usuario');
+    if (sesionGuardada) {
+      setUsuario(JSON.parse(sesionGuardada));
+    } else {
+      // Si entraste directo por URL sin loguearte, guardamos esta sesión por defecto
+      // para que al volver a Inicio sí aparezca iniciada
+      const usuarioDefault = { id_usuario: 1, nombre: 'Rodrigo Monroy Pastrana', rol: 'Turista' };
+      localStorage.setItem('usuario', JSON.stringify(usuarioDefault));
+      setUsuario(usuarioDefault);
+    }
+  }, []);
   // Simulamos cerrar sesión
-  const cerrarSesion = () => {
-    localStorage.removeItem('usuario');
+  const volverAlInicio = () => {
+    
     navigate('/');
   };
 
@@ -28,7 +40,7 @@ const DashboardLocatario = () => {
               <p className="dash-reputacion">⭐ {usuario.reputacion}/5</p>
             </div>
           </div>
-          <button onClick={cerrarSesion} className="dash-btn-salir">Salir</button>
+          <button onClick={volverAlInicio} className="dash-btn-salir">← Volver al Inicio</button>
         </div>
       </nav>
 

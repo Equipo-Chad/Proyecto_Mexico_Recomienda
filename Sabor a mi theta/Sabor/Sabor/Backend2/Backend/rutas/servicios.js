@@ -37,17 +37,27 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { id_locatario, nombre, descripcion, categoria, precio, limite_carga } = req.body;
-    const nuevoServicio = await ServicioTuristico.create({
-      id_locatario,
+    console.log("se entro correctamente");
+    if (!id_locatario || !nombre || !descripcion || !categoria || precio === undefined) {
+      return res.status(400).json({ error: 'Faltan campos obligatorios para crear el servicio.' });
+    }
+
+    const nuevo = await ServicioTuristico.create({
+      id_locatario: Number(id_locatario),
       nombre,
       descripcion,
       categoria,
-      precio,
-      limite_carga
+      precio: Number(precio),
+      limite_carga: limite_carga ? Number(limite_carga) : 15
     });
-    res.status(201).json(nuevoServicio);
+
+    return res.status(201).json({
+      mensaje: 'Servicio creado correctamente',
+      servicio: nuevo
+    });
   } catch (error) {
-    res.status(500).json({ error: 'Error al guardar el servicio' });
+    console.error('Error al crear servicio:', error);
+    return res.status(500).json({ error: 'Error al guardar el servicio en la base de datos.' });
   }
 });
 

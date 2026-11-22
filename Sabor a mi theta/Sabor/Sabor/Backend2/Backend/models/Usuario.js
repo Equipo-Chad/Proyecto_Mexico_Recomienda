@@ -37,7 +37,7 @@ module.exports = (sequelize) => {
       allowNull: true
     }
   }, {
-    tableName: 'usuarios',
+    tableName: 'usuario',
     timestamps: true
   });
 

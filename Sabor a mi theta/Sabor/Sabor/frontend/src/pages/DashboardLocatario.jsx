@@ -61,7 +61,13 @@ const DashboardLocatario = () => {
             <section className="dash-tarjeta">
               <div className="dash-tarjeta-header">
                 <h2>Mis Servicios Activos</h2>
-                <button className="btn-nuevo-servicio">+ Añadir Servicio</button>
+                <button
+                  type="button"
+                  className="btn-nuevo-servicio"
+                  onClick={() => navigate('/nuevo-servicio')}
+                >
+                  + Añadir Servicio
+                </button>
               </div>
               
               <div className="lista-servicios">
@@ -83,38 +89,6 @@ const DashboardLocatario = () => {
                   <span className="etiqueta-estado estado-ok">Cupo Disponible</span>
                 </div>
               </div>
-            </section>
-
-            <section className="dash-tarjeta">
-              <h2>Configuración de Oferta</h2>
-              <form className="dash-formulario">
-                <div className="dash-campo">
-                  <label>Título del Servicio</label>
-                  <input type="text" placeholder="Ej. Taller de Barro Petatillo" />
-                </div>
-                
-                <div className="dash-campo">
-                  <label>Ubicación y Límite de Carga (CONANP)</label>
-                  <input type="text" placeholder="Michoacán, México (Radio de carga: 15 pax)" />
-                </div>
-
-                <div className="dash-fila-form">
-                  <div className="dash-campo">
-                    <label>Precio (MXN)</label>
-                    <input type="number" placeholder="600" />
-                  </div>
-                  <div className="dash-campo">
-                    <label>Categoría</label>
-                    <select>
-                      <option>Hospedaje</option>
-                      <option>Taller Artesanal</option>
-                      <option>Recorrido Guiado</option>
-                    </select>
-                  </div>
-                </div>
-
-                <button type="submit" className="btn-guardar">Publicar Servicio</button>
-              </form>
             </section>
 
           </div>

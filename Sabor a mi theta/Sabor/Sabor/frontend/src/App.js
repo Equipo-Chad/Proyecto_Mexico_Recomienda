@@ -9,6 +9,9 @@ import Inicio from "./pages/Inicio";
 import DetalleServicio from "./pages/DetalleServicio";
 import Chat from "./pages/Chat";
 import PreferenciasTurista from './pages/PreferenciasTurista';
+import NuevoServicio from './pages/NuevoServicio';
+
+
 
 export default function App() {
   return (
@@ -22,7 +25,7 @@ export default function App() {
         <Route path="/turista" element={<DashboardTurista />} />
         <Route path="/servicio/:id" element={<DetalleServicio />} />
         <Route path="/preferencias" element={<PreferenciasTurista />} />
-        
+        <Route path="/nuevo-servicio" element={<NuevoServicio />} />
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
         <Route path="/chat/:idLocatario" element={<Chat />} />
       </Routes>

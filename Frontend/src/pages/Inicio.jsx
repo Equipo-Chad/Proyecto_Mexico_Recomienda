@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Inicio.css';
+const [terminoBusqueda, setTerminoBusqueda] = useState('');
+const [busquedaActiva, setBusquedaActiva] = useState('');
 
 const IMAGEN_FALLBACK =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80';
@@ -171,6 +173,30 @@ const Inicio = () => {
     setModalIA(false);
   };
 
+  const normalizarTexto = (texto = '') =>
+  String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const manejarBusqueda = (e) => {
+  e.preventDefault();
+  setBusquedaActiva(terminoBusqueda.trim());
+};
+
+const limpiarBusqueda = () => {
+  setTerminoBusqueda('');
+  setBusquedaActiva('');
+};
+
+const resultadosBusqueda = useMemo(() => {
+  if (!busquedaActiva) return [];
+  const q = normalizarTexto(busquedaActiva);
+  return servicios.filter((srv) =>
+    normalizarTexto(srv.titulo).includes(q)
+  );
+}, [servicios, busquedaActiva]);
   return (
     <div className="inicio-contenedor">
       {/* Barra de Navegación Principal */}
@@ -218,12 +244,33 @@ const Inicio = () => {
 
         {/* CENTRO: Buscador + Planificador IA solo si hay sesión iniciada */}
         <div className="seccion-centro">
-          <div className="buscador">
-            <input type="text" placeholder="¿A dónde quieres ir?" />
-            <button type="button" className="btn-buscar">
-              🔍
-            </button>
-          </div>
+          <form className="buscador" onSubmit={manejarBusqueda}>
+      <input
+        type="text"
+        placeholder="Buscar servicio por nombre..."
+        value={terminoBusqueda}
+        onChange={(e) => {
+          const valor = e.target.value;
+          setTerminoBusqueda(valor);
+          if (valor.trim() === '') {
+            setBusquedaActiva('');
+          }
+        }}
+      />
+      {terminoBusqueda && (
+        <button
+          type="button"
+          className="btn-limpiar-busqueda"
+          onClick={limpiarBusqueda}
+          title="Limpiar búsqueda"
+        >
+          ✕
+        </button>
+      )}
+      <button type="submit" className="btn-buscar" aria-label="Buscar">
+        🔍
+      </button>
+    </form>
 
           {usuario && (
             <button
@@ -241,7 +288,7 @@ const Inicio = () => {
           <h2>🌿 Mexico Recomienda</h2>
         </div>
       </nav>
-
+      
       {/* Contenido Principal con Carrusel */}
       <main className="main-content">
         <div className="encabezado-seccion">

@@ -24,8 +24,7 @@ const pagosRutas = require('./rutas/pagos');
 app.use(express.json());
 
 // Registrar ruta IA
-app.use('/api/ia', iaRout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
-es);
+app.use('/api/ia', iaRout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es);
 
 // --- DEFINIR LAS RUTAS BASE DE LA API ---
 app.use('/api', authRutas);                     // POST /api/login, POST /api/registro

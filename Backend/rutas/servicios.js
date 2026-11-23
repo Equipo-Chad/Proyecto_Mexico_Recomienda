@@ -2,14 +2,16 @@ const express = require('express');
 const router = express.Router();
 const { ServicioTuristico } = require('../models');
 
-// NUEVO: GET /api/servicios (Obtiene todos los servicios para el carrusel de Inicio.jsx)
+// GET /api/servicios (Obtiene servicios para el carrusel de Inicio.jsx o filtrados por id_locatario)
 router.get('/', async (req, res) => {
   try {
-    console.log("el de todos ");
     const { id_locatario } = req.query;
     const where = id_locatario ? { id_locatario: Number(id_locatario) } : {};
 
-    const servicios = await ServicioTuristico.findAll({ where });
+    const servicios = await ServicioTuristico.findAll({
+      where,
+      order: [['id_servicio', 'ASC']]
+    });
     res.json(servicios);
   } catch (error) {
     console.error('Error al obtener servicios:', error);
@@ -20,14 +22,14 @@ router.get('/', async (req, res) => {
 // Servicios exclusivos de un locatario (para su dashboard)
 router.get('/locatario/:id_locatario', async (req, res) => {
   try {
-    console.log("buscando unicamente para el locatario");
     const idLocatario = Number(req.params.id_locatario);
     if (!idLocatario) {
       return res.status(400).json({ error: 'id_locatario inválido' });
     }
 
     const servicios = await ServicioTuristico.findAll({
-      where: { id_locatario: idLocatario }
+      where: { id_locatario: idLocatario },
+      order: [['id_servicio', 'ASC']]
     });
     res.json(servicios);
   } catch (error) {
@@ -51,7 +53,6 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { id_locatario, nombre, descripcion, categoria, precio, limite_carga } = req.body;
-    console.log("se entro correctamente");
     if (!id_locatario || !nombre || !descripcion || !categoria || precio === undefined) {
       return res.status(400).json({ error: 'Faltan campos obligatorios para crear el servicio.' });
     }

@@ -116,7 +116,7 @@ const Inicio = () => {
         
         {/* LADO DERECHO: Logo del proyecto */}
         <div className="seccion-derecha logo">
-          <h2>🌿 Turismo Sustentable</h2>
+          <h2>🌿 Mexico Recomienda</h2>
         </div>
 
       </nav>

@@ -1,7 +1,6 @@
 const { Sequelize, DataTypes } = require('sequelize');
 const config = require('../config.js');
 
-// Leemos la configuración de 'development'
 const dbConfig = config.development || config;
 
 const sequelize = new Sequelize(
@@ -9,8 +8,10 @@ const sequelize = new Sequelize(
   dbConfig.username,
   dbConfig.password,
   {
-    host: dbConfig.host || 'localhost',
+    host: dbConfig.host,
+    port: dbConfig.port,
     dialect: dbConfig.dialect || 'mysql',
+    dialectOptions: dbConfig.dialectOptions || {},
     logging: false
   }
 );

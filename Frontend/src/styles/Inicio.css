@@ -452,3 +452,66 @@
 .btn-generar-ia:hover {
   background-color: #2F6B55 !important;
 }
+
+
+.btn-limpiar-busqueda {
+  background: transparent !important;
+  border: none !important;
+  color: #5C6660 !important;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 6px;
+}
+
+.btn-limpiar-busqueda:hover {
+  color: #1F2A24 !important;
+}
+
+.resultados-busqueda {
+  padding: 28px 40px 10px 40px;
+}
+
+.resultados-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.resultados-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #1F4E3D;
+}
+
+.btn-limpiar-resultados {
+  background-color: #F2ECE1;
+  color: #1F4E3D;
+  border: 1px solid #DDD4C4;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-limpiar-resultados:hover {
+  background-color: #E6DFD3;
+}
+
+.sin-resultados {
+  background-color: #FFFFFF;
+  border: 1px solid #EAE3D7;
+  border-radius: 14px;
+  padding: 20px;
+  color: #5C6660;
+  margin: 0;
+}
+
+.grid-resultados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+

@@ -1,6 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/NuevoServicio.css';
+
+const LISTA_PREFERENCIAS = [
+  { id: 'naturaleza', etiqueta: 'Naturaleza & Ecosistemas', emoji: '🌿' },
+  { id: 'alpinismo', etiqueta: 'Alpinismo & Senderismo', emoji: '🏔️' },
+  { id: 'natacion', etiqueta: 'Natación & Ríos', emoji: '🏊' },
+  { id: 'buceo', etiqueta: 'Buceo & Snorkel', emoji: '🤿' },
+  { id: 'extremo', etiqueta: 'Deportes Extremos', emoji: '🚵' },
+  { id: 'rapel', etiqueta: 'Rapel & Escalada', emoji: '🧗' },
+  { id: 'animales', etiqueta: 'Fauna & Avistamiento', emoji: '🐾' },
+  { id: 'arte', etiqueta: 'Arte & Exposiciones', emoji: '🎨' },
+  { id: 'pintura', etiqueta: 'Pintura & Artesanías', emoji: '🖌️' },
+  { id: 'motocicletas', etiqueta: 'Rutas en Moto / ATV', emoji: '🏍️' },
+  { id: 'gastronomia', etiqueta: 'Comida Tradicional', emoji: '☕' },
+  { id: 'camping', etiqueta: 'Camping & Glamping', emoji: '⛺' },
+  { id: 'historia', etiqueta: 'Sitios Históricos', emoji: '🏛️' },
+  { id: 'wellness', etiqueta: 'Yoga & Relajación', emoji: '🧘' },
+];
+
+const normalizarTexto = (str = '') =>
+  String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
 export default function NuevoServicio() {
   const navigate = useNavigate();
@@ -10,7 +34,12 @@ export default function NuevoServicio() {
   const [categoria, setCategoria] = useState('Hospedaje');
   const [precio, setPrecio] = useState('');
   const [limiteCarga, setLimiteCarga] = useState(15);
+  const [estado, setEstado] = useState('Activo');
   const [descripcion, setDescripcion] = useState('');
+
+  // Buscador y selección de etiquetas basadas en preferencias
+  const [filtroEtiqueta, setFiltroEtiqueta] = useState('');
+  const [etiquetasSeleccionadas, setEtiquetasSeleccionadas] = useState([]);
 
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
@@ -29,12 +58,33 @@ export default function NuevoServicio() {
     }
   }, []);
 
+  const opcionesFiltradas = useMemo(() => {
+    const q = normalizarTexto(filtroEtiqueta);
+    return LISTA_PREFERENCIAS.filter((item) => {
+      const etiquetaCompleta = `${item.emoji} ${item.etiqueta}`;
+      if (!q) return true;
+      return (
+        normalizarTexto(etiquetaCompleta).includes(q) ||
+        normalizarTexto(item.id).includes(q)
+      );
+    });
+  }, [filtroEtiqueta]);
+
+  const toggleEtiqueta = (etiquetaCompleta) => {
+    setEtiquetasSeleccionadas((prev) =>
+      prev.includes(etiquetaCompleta)
+        ? prev.filter((item) => item !== etiquetaCompleta)
+        : [...prev, etiquetaCompleta]
+    );
+  };
+
   const handleSubmit = async (e) => {
+    e.preventDefault();
     if (!idLocatario) {
       setError('No se detectó tu sesión de locatario. Vuelve a iniciar sesión.');
       return;
     }
-    e.preventDefault();
+
     setError('');
     setEnviando(true);
 
@@ -44,14 +94,16 @@ export default function NuevoServicio() {
       categoria: categoria.trim(),
       precio: Number(precio),
       limite_carga: limiteCarga === '' ? 15 : Number(limiteCarga),
-      descripcion: descripcion.trim()
+      estado,
+      etiquetas: etiquetasSeleccionadas,
+      descripcion: descripcion.trim(),
     };
 
     try {
       const res = await fetch('/api/servicios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nuevoServicio)
+        body: JSON.stringify(nuevoServicio),
       });
 
       const data = await res.json();
@@ -75,7 +127,7 @@ export default function NuevoServicio() {
         <Link to="/" className="nuevo-servicio-logo">🌿 Turismo Sustentable</Link>
         <button
           type="button"
-          onClick={() => navigate('/dashboard-locatario')}
+          onClick={() => navigate('/locatario')}
           className="nuevo-servicio-btn-volver"
         >
           ← Volver al Panel
@@ -146,6 +198,88 @@ export default function NuevoServicio() {
                   value={limiteCarga}
                   onChange={(e) => setLimiteCarga(e.target.value)}
                 />
+              </div>
+
+              <div className="nuevo-servicio-campo">
+                <label htmlFor="estado">Estado del Servicio</label>
+                <select
+                  id="estado"
+                  value={estado}
+                  onChange={(e) => setEstado(e.target.value)}
+                >
+                  <option value="Activo">Activo</option>
+                  <option value="En mantenimiento">En mantenimiento</option>
+                  <option value="Desactivado">Desactivado</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Buscador y selección de etiquetas ligadas a preferencias */}
+            <div className="nuevo-servicio-campo">
+              <label htmlFor="buscador-etiquetas">
+                Etiquetas de Preferencia ({etiquetasSeleccionadas.length} seleccionadas)
+              </label>
+              <input
+                id="buscador-etiquetas"
+                type="text"
+                placeholder="Buscar preferencia (ej. Naturaleza, Senderismo, Comida, Yoga...)"
+                value={filtroEtiqueta}
+                onChange={(e) => setFiltroEtiqueta(e.target.value)}
+              />
+
+              {etiquetasSeleccionadas.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+                  {etiquetasSeleccionadas.map((etq) => (
+                    <button
+                      key={etq}
+                      type="button"
+                      onClick={() => toggleEtiqueta(etq)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '16px',
+                        border: '1px solid #1F4E3D',
+                        backgroundColor: '#1F4E3D',
+                        color: '#FAF7F2',
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                      }}
+                      title="Quitar etiqueta"
+                    >
+                      {etq} ✕
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+                {opcionesFiltradas.map((item) => {
+                  const valor = `${item.emoji} ${item.etiqueta}`;
+                  const activa = etiquetasSeleccionadas.includes(valor);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => toggleEtiqueta(valor)}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '18px',
+                        border: activa ? '1.5px solid #1F4E3D' : '1px solid #D5CCC0',
+                        backgroundColor: activa ? '#E6F0EC' : '#FFFFFF',
+                        color: '#1F2A24',
+                        fontSize: '0.85rem',
+                        fontWeight: activa ? '600' : '400',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {valor}
+                    </button>
+                  );
+                })}
+                {opcionesFiltradas.length === 0 && (
+                  <span style={{ fontSize: '0.85rem', color: '#5C6660' }}>
+                    No hay preferencias que coincidan con “{filtroEtiqueta}”.
+                  </span>
+                )}
               </div>
             </div>
 

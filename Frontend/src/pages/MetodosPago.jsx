@@ -1,7 +1,18 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import '../styles/MetodosPago.css';
 
-export default function MetodosPago({ servicio, usuarioId }) {
+export default function MetodosPago({ servicio, usuarioId: propUsuarioId }) {
+  const usuarioGuardado = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('usuario') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+
+  const usuarioId =
+    propUsuarioId || usuarioGuardado?.id_usuario || usuarioGuardado?.id || null;
+
   const [metodoPago, setMetodoPago] = useState('tarjeta'); // 'tarjeta' | 'transferencia' | 'efectivo'
   const [modalidad, setModalidad] = useState('total'); // 'total' | 'anticipo'
   const [personas, setPersonas] = useState(1);
@@ -28,7 +39,6 @@ export default function MetodosPago({ servicio, usuarioId }) {
   }
   const montoEfectivo = montoTotal - montoEnLinea;
 
-  // Botón rápido para llenar una tarjeta válida (Luhn) durante pruebas/exposición
   const llenarTarjetaPrueba = () => {
     setTitular('Lino Romero');
     setNumero('4532 0151 1283 0366');
@@ -53,7 +63,7 @@ export default function MetodosPago({ servicio, usuarioId }) {
 
     setCargando(true);
     try {
-      const resp = await fetch('http://localhost:8080/api/pagos/procesar', {
+      const resp = await fetch('/api/pagos/procesar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -37,14 +37,15 @@ const DashboardLocatario = () => {
 
   // Consultar servicios desde el backend
   useEffect(() => {
+    const idLocatario = usuario?.id_usuario || usuario?.usuario?.id_usuario || usuario?.id;
+    if (!idLocatario) return;
+
     const cargarServicios = async () => {
       setCargandoServicios(true);
       setErrorServicios('');
 
       try {
-        // Si quieres ver SOLO los del locatario actual, usa: `/api/servicios?id_locatario=${usuario.id_usuario}`
-        // Si quieres ver TODOS los registrados en BD, usa: `/api/servicios`
-        const res = await fetch('/api/servicios');
+        const res = await fetch(`/api/servicios?id_locatario=${idLocatario}`);
         if (!res.ok) {
           throw new Error('No se pudieron cargar los servicios.');
         }
@@ -61,7 +62,7 @@ const DashboardLocatario = () => {
     };
 
     cargarServicios();
-  }, [usuario.id_usuario]);
+  }, [usuario]);
 
   // Regresar al inicio manteniendo la sesión activa
   const volverAlInicio = () => {

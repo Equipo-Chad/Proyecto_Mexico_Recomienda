@@ -5,7 +5,7 @@ import '../styles/NuevoServicio.css';
 export default function NuevoServicio() {
   const navigate = useNavigate();
 
-  const [idLocatario, setIdLocatario] = useState(1);
+  const [idLocatario, setIdLocatario] = useState(null);
   const [nombre, setNombre] = useState('');
   const [categoria, setCategoria] = useState('Hospedaje');
   const [precio, setPrecio] = useState('');
@@ -19,8 +19,9 @@ export default function NuevoServicio() {
     const sesionGuardada = localStorage.getItem('usuario');
     if (sesionGuardada) {
       try {
-        const user = JSON.parse(sesionGuardada);
-        const idDetectado = user.id_usuario || user.id || 1;
+        const parsed = JSON.parse(sesionGuardada);
+        const user = parsed.usuario || parsed;
+        const idDetectado = user.id_usuario || user.id || null;
         setIdLocatario(idDetectado);
       } catch (e) {
         console.error('Error leyendo usuario en sesión:', e);
@@ -29,6 +30,10 @@ export default function NuevoServicio() {
   }, []);
 
   const handleSubmit = async (e) => {
+    if (!idLocatario) {
+      setError('No se detectó tu sesión de locatario. Vuelve a iniciar sesión.');
+      return;
+    }
     e.preventDefault();
     setError('');
     setEnviando(true);
@@ -159,7 +164,7 @@ export default function NuevoServicio() {
             <div className="nuevo-servicio-acciones">
               <button
                 type="button"
-                onClick={() => navigate('/dashboard-locatario')}
+                onClick={() => navigate('/locatario')}
                 className="btn-cancelar-servicio"
               >
                 Cancelar

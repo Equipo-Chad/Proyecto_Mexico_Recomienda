@@ -5,32 +5,34 @@ const { ServicioTuristico } = require('../models');
 // NUEVO: GET /api/servicios (Obtiene todos los servicios para el carrusel de Inicio.jsx)
 router.get('/', async (req, res) => {
   try {
+    console.log("el de todos ");
     const { id_locatario } = req.query;
-    const where = {};
+    const where = id_locatario ? { id_locatario: Number(id_locatario) } : {};
 
-    if (id_locatario) {
-      where.id_locatario = Number(id_locatario);
-    }
-
-    const servicios = await ServicioTuristico.findAll({
-      where,
-      order: [['id_servicio', 'DESC']]
-    });
-
-    return res.json(servicios);
+    const servicios = await ServicioTuristico.findAll({ where });
+    res.json(servicios);
   } catch (error) {
     console.error('Error al obtener servicios:', error);
-    return res.status(500).json({ error: 'Error al consultar los servicios en la base de datos.' });
+    res.status(500).json({ error: 'Error al obtener servicios' });
   }
 });
 
-// GET /api/servicios/locatario/:id
-router.get('/locatario/:id', async (req, res) => {
+// Servicios exclusivos de un locatario (para su dashboard)
+router.get('/locatario/:id_locatario', async (req, res) => {
   try {
-    const servicios = await ServicioTuristico.findAll({ where: { id_locatario: req.params.id } });
+    console.log("buscando unicamente para el locatario");
+    const idLocatario = Number(req.params.id_locatario);
+    if (!idLocatario) {
+      return res.status(400).json({ error: 'id_locatario inválido' });
+    }
+
+    const servicios = await ServicioTuristico.findAll({
+      where: { id_locatario: idLocatario }
+    });
     res.json(servicios);
   } catch (error) {
-    res.status(500).json({ error: 'Error al obtener servicios' });
+    console.error('Error al obtener servicios del locatario:', error);
+    res.status(500).json({ error: 'Error al obtener servicios del locatario' });
   }
 });
 

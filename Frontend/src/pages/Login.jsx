@@ -31,7 +31,7 @@ export default function Login() {
         if (datosUsuario.token) {
           localStorage.setItem("token", datosUsuario.token);
         }
-        navigate('/'); 
+        navigate('/inicio'); 
 
         
       } else {
@@ -86,7 +86,7 @@ export default function Login() {
             type="button"
             onClick={() => {
               localStorage.setItem("usuario", JSON.stringify({ id_usuario: 1, nombre: "Turista Invitado", rol: "Turista" }));
-              navigate("/");
+              navigate("/inicio");
             }}
             style={{ padding: "10px", backgroundColor: "#ecf0f1", color: "#2c3e50", border: "1px solid #bdc3c7", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
           >

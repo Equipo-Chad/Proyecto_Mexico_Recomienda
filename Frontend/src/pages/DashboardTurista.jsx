@@ -39,7 +39,7 @@ const DashboardTurista = () => {
   ];
 
   const volverAlInicio = () => {
-    navigate('/');
+    navigate('/inicio');
   };
 
   return (

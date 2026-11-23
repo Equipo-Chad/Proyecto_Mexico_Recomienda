@@ -115,7 +115,7 @@ const DashboardLocatario = () => {
   }, [usuario]);
 
   const volverAlInicio = () => {
-    navigate('/');
+    navigate('/inicio');
   };
 
   const obtenerIconoCategoria = (categoria = '') => {

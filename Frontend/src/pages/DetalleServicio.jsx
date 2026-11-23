@@ -144,7 +144,7 @@ export default function DetalleServicio() {
       }}
     >
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => navigate("/inicio")}
         style={{
           marginBottom: "15px",
           padding: "8px 16px",

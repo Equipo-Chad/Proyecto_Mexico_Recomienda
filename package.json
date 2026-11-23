@@ -1,0 +1,10 @@
+
+{
+  "name": "proyecto-mexico-recomienda",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm install --prefix Frontend && npm run build --prefix Frontend && rm -rf Frontend/node_modules && npm install --prefix Backend",
+    "start": "node Backend/Aplicacion.js"
+  }
+}

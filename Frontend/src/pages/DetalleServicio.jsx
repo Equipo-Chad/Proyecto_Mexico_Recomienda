@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import MetodosPago from "../components/MetodosPago"; // Si está en la misma carpeta usa "./MetodosPago"
+import MetodosPago from "./MetodosPago";
+
 
 export default function DetalleServicio() {
   const { id } = useParams();

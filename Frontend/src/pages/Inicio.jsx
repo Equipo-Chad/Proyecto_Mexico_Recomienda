@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Inicio.css';
-const [terminoBusqueda, setTerminoBusqueda] = useState('');
-const [busquedaActiva, setBusquedaActiva] = useState('');
 
 const IMAGEN_FALLBACK =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80';
@@ -89,6 +87,8 @@ const Inicio = () => {
   const [usuario, setUsuario] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalIA, setModalIA] = useState(false);
+  const [terminoBusqueda, setTerminoBusqueda] = useState('');
+  const [busquedaActiva, setBusquedaActiva] = useState('');
 
   // Cargar servicios reales desde la BD; si está vacío o falla, usar los de default
   useEffect(() => {
@@ -174,29 +174,30 @@ const Inicio = () => {
   };
 
   const normalizarTexto = (texto = '') =>
-  String(texto)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+    String(texto)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
 
-const manejarBusqueda = (e) => {
-  e.preventDefault();
-  setBusquedaActiva(terminoBusqueda.trim());
-};
+  const manejarBusqueda = (e) => {
+    e.preventDefault();
+    setBusquedaActiva(terminoBusqueda.trim());
+  };
 
-const limpiarBusqueda = () => {
-  setTerminoBusqueda('');
-  setBusquedaActiva('');
-};
+  const limpiarBusqueda = () => {
+    setTerminoBusqueda('');
+    setBusquedaActiva('');
+  };
 
-const resultadosBusqueda = useMemo(() => {
-  if (!busquedaActiva) return [];
-  const q = normalizarTexto(busquedaActiva);
-  return servicios.filter((srv) =>
-    normalizarTexto(srv.titulo).includes(q)
-  );
-}, [servicios, busquedaActiva]);
+  const resultadosBusqueda = useMemo(() => {
+    if (!busquedaActiva) return [];
+    const q = normalizarTexto(busquedaActiva);
+    return servicios.filter((srv) =>
+      normalizarTexto(srv.titulo).includes(q)
+    );
+  }, [servicios, busquedaActiva]);
+
   return (
     <div className="inicio-contenedor">
       {/* Barra de Navegación Principal */}
@@ -245,32 +246,32 @@ const resultadosBusqueda = useMemo(() => {
         {/* CENTRO: Buscador + Planificador IA solo si hay sesión iniciada */}
         <div className="seccion-centro">
           <form className="buscador" onSubmit={manejarBusqueda}>
-      <input
-        type="text"
-        placeholder="Buscar servicio por nombre..."
-        value={terminoBusqueda}
-        onChange={(e) => {
-          const valor = e.target.value;
-          setTerminoBusqueda(valor);
-          if (valor.trim() === '') {
-            setBusquedaActiva('');
-          }
-        }}
-      />
-      {terminoBusqueda && (
-        <button
-          type="button"
-          className="btn-limpiar-busqueda"
-          onClick={limpiarBusqueda}
-          title="Limpiar búsqueda"
-        >
-          ✕
-        </button>
-      )}
-      <button type="submit" className="btn-buscar" aria-label="Buscar">
-        🔍
-      </button>
-    </form>
+            <input
+              type="text"
+              placeholder="Buscar servicio por nombre..."
+              value={terminoBusqueda}
+              onChange={(e) => {
+                const valor = e.target.value;
+                setTerminoBusqueda(valor);
+                if (valor.trim() === '') {
+                  setBusquedaActiva('');
+                }
+              }}
+            />
+            {terminoBusqueda && (
+              <button
+                type="button"
+                className="btn-limpiar-busqueda"
+                onClick={limpiarBusqueda}
+                title="Limpiar búsqueda"
+              >
+                ✕
+              </button>
+            )}
+            <button type="submit" className="btn-buscar" aria-label="Buscar">
+              🔍
+            </button>
+          </form>
 
           {usuario && (
             <button
@@ -288,7 +289,62 @@ const resultadosBusqueda = useMemo(() => {
           <h2>🌿 Mexico Recomienda</h2>
         </div>
       </nav>
-      
+
+      {/* Resultados de búsqueda por nombre */}
+      {busquedaActiva && (
+        <section className="resultados-busqueda">
+          <div className="resultados-header">
+            <h2>
+              Resultados para “{busquedaActiva}” ({resultadosBusqueda.length})
+            </h2>
+            <button
+              type="button"
+              className="btn-limpiar-resultados"
+              onClick={limpiarBusqueda}
+            >
+              Limpiar búsqueda
+            </button>
+          </div>
+
+          {resultadosBusqueda.length === 0 ? (
+            <p className="sin-resultados">
+              No se encontró ningún servicio con ese nombre en la base de datos.
+            </p>
+          ) : (
+            <div className="grid-resultados">
+              {resultadosBusqueda.map((servicio) => (
+                <div
+                  key={servicio.id}
+                  className="tarjeta-carrusel"
+                  onClick={() => verDetalle(servicio.id)}
+                >
+                  <img
+                    src={servicio.imagen}
+                    alt={servicio.titulo}
+                    className="imagen-servicio"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = IMAGEN_FALLBACK;
+                    }}
+                  />
+                  <div className="info-servicio">
+                    <div className="info-header">
+                      <h3>{servicio.ubicacion}</h3>
+                      <span>★ {servicio.rating}</span>
+                    </div>
+                    <p className="titulo-servicio">{servicio.titulo}</p>
+                    <p className="descripcion-servicio">{servicio.descripcion}</p>
+                    <p className="precio-servicio">
+                      <strong>${servicio.precio} MXN</strong> / persona
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Contenido Principal con Carrusel */}
       <main className="main-content">
         <div className="encabezado-seccion">

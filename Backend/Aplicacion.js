@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const puerto = 8080;
+const puerto = process.env.PORT || 3000;
 
 // Importamos la conexión a la BD
 const { sequelize } = require("./models"); 
@@ -45,7 +45,7 @@ app.get('*', (req, res) => {
     await sequelize.sync({ alter: true }); 
 
     app.listen(puerto, () => {
-      console.log(`Servidor corriendo en http://localhost:${puerto}`);
+      console.log(`Servidor corriendo en puerto :${puerto}`);
     });
   } catch (error) {
     console.error('ERROR CRÍTICO AL INICIAR:', error);

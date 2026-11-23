@@ -31,7 +31,8 @@ export default function Login() {
         if (datosUsuario.token) {
           localStorage.setItem("token", datosUsuario.token);
         }
-        navigate('/'); 
+        const rol = String(datosUsuario.usuario?.rol || '').toLowerCase();
+        navigate(rol.includes('locatario') ? '/locatario' : '/'); 
 
         
       } else {

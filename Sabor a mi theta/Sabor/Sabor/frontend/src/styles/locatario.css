@@ -1,0 +1,395 @@
+/* =========================================================
+   Panel del locatario — paleta tomada de Komuni.mx
+   Verde #10D48E · negro #000 · fondo claro #F7F8FA · rojo #ED0925
+   Todo va dentro de .loc-app para no chocar con global.css
+   ========================================================= */
+
+.loc-app {
+  --verde: #10D48E;
+  --verde-hover: #0DBF7F;
+  --verde-hondo: #087F57;   /* texto verde sobre blanco (buen contraste) */
+  --verde-claro: #E4FAF2;
+  --tinta: #04281D;         /* texto sobre el verde */
+  --negro: #000000;
+  --fondo: #F7F8FA;
+  --linea: #E6E9ED;
+  --texto: #1B2430;
+  --texto-suave: #5B6572;
+  --rojo: #ED0925;
+
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: 'Poppins', sans-serif;
+}
+
+/* global.css tiene reglas para button, span, input... que aquí estorban.
+   Las anulamos con :where() para no subir la especificidad. */
+.loc-app :where(button, span, input, select, textarea, a, p, h1, h2, h3, ul, li) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  display: revert;
+  cursor: inherit;
+}
+.loc-app :where(button, a) { cursor: pointer; }
+.loc-app :where(ul) { list-style: none; }
+
+.loc-app :focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 2px;
+}
+
+/* ---------- Barra lateral ---------- */
+.loc-lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 26px 18px;
+  background: var(--verde);
+  color: var(--tinta);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.loc-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+.loc-logo-caja {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border: 2px dashed rgba(4, 40, 29, 0.5);
+  border-radius: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.loc-logo-texto { font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
+
+.loc-nav { display: flex; flex-direction: column; gap: 6px; }
+.loc-nav-enlace {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+.loc-nav-enlace:hover { background: rgba(255, 255, 255, 0.35); }
+.loc-nav-enlace.activo { background: #fff; color: var(--verde-hondo); }
+
+.loc-nav-publicar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 999px;
+  background: var(--negro);
+  color: var(--verde);
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+.loc-nav-publicar:hover { background: #16211d; }
+
+.loc-lateral-pie {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.loc-usuario { display: flex; align-items: center; gap: 12px; padding: 0 8px 12px; }
+.loc-avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--verde-hondo);
+  font-weight: 700;
+}
+.loc-usuario-nombre { font-weight: 600; line-height: 1.2; }
+.loc-usuario-rol { font-size: 0.82rem; opacity: 0.8; }
+
+.loc-lateral-accion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(4, 40, 29, 0.35);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+.loc-lateral-accion:hover { background: rgba(255, 255, 255, 0.35); }
+
+/* ---------- Contenido ---------- */
+.loc-principal {
+  width: 100%;
+  max-width: 1120px;
+  padding: 44px 48px 64px;
+  box-sizing: border-box;
+}
+
+.loc-encabezado { margin-bottom: 28px; }
+.loc-encabezado h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.loc-encabezado p { margin-top: 6px; color: var(--texto-suave); }
+.loc-encabezado-fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.loc-seccion-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.loc-seccion-cabecera h2 { font-size: 1.2rem; font-weight: 600; }
+.loc-enlace { color: var(--verde-hondo); font-weight: 600; text-decoration: underline; }
+
+.loc-banner-ia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--verde-claro);
+  color: var(--tinta);
+}
+.loc-banner-ia strong { white-space: nowrap; }
+
+.loc-metricas {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+  background: #fff;
+}
+.loc-metrica {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 26px;
+}
+.loc-metrica + .loc-metrica { border-left: 1px solid var(--linea); }
+.loc-metrica strong { font-size: 1.6rem; font-weight: 700; }
+.loc-metrica span { color: var(--texto-suave); font-size: 0.9rem; }
+
+/* ---------- Tarjetas de servicio ---------- */
+.loc-grid-servicios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 22px;
+}
+
+.loc-servicio {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+  background: #fff;
+}
+.loc-servicio-cabecera {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 120px;
+  background: var(--verde-claro);
+}
+.loc-servicio-emoji { font-size: 2.8rem; }
+.loc-etiqueta-roja {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.loc-servicio-cuerpo { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.loc-servicio-categoria { color: var(--verde-hondo); font-size: 0.85rem; font-weight: 600; }
+.loc-servicio h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+.loc-servicio-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+.loc-servicio-pie {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 0.85rem;
+}
+.loc-servicio-pie strong { font-size: 1rem; }
+.loc-servicio-pie span { color: var(--texto-suave); }
+
+/* ---------- Estados ---------- */
+.loc-estado { color: var(--texto-suave); }
+.loc-estado-error { color: #B3261E; font-weight: 500; }
+
+.loc-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 32px;
+  border: 1.5px dashed #C7CDD4;
+  border-radius: 20px;
+  background: #fff;
+}
+.loc-vacio h3 { font-size: 1.15rem; font-weight: 600; }
+.loc-vacio p { margin-bottom: 10px; color: var(--texto-suave); }
+
+.loc-nota { margin-bottom: 14px; color: var(--texto-suave); font-size: 0.88rem; }
+
+/* ---------- Botones ---------- */
+.loc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+.loc-btn-primario { background: var(--verde); color: var(--tinta); }
+.loc-btn-primario:hover { background: var(--verde-hover); }
+.loc-btn-primario:disabled { background: #B8C0C7; color: #fff; cursor: not-allowed; }
+.loc-btn-secundario { border: 1.5px solid var(--linea); background: #fff; color: var(--texto); }
+.loc-btn-secundario:hover { background: var(--fondo); }
+
+/* ---------- Reservas ---------- */
+.loc-lista-reservas { display: flex; flex-direction: column; gap: 12px; }
+.loc-reserva {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 24px;
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  background: #fff;
+}
+.loc-reserva h3 { font-size: 1rem; font-weight: 600; }
+.loc-reserva p { color: var(--texto-suave); font-size: 0.9rem; }
+.loc-reserva-cuando { white-space: nowrap; }
+.loc-pildora {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.loc-pildora-ok { background: var(--verde-claro); color: var(--verde-hondo); }
+.loc-pildora-neutra { background: #EEF0F3; color: var(--texto-suave); }
+
+/* ---------- Formulario ---------- */
+.loc-formulario-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.loc-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+  background: #fff;
+}
+.loc-fila-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+.loc-campo { display: flex; flex-direction: column; gap: 6px; }
+.loc-campo label { font-size: 0.9rem; font-weight: 600; }
+.loc-campo input,
+.loc-campo select,
+.loc-campo textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--linea);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 0.95rem;
+}
+.loc-campo textarea { resize: vertical; }
+.loc-campo input:focus,
+.loc-campo select:focus,
+.loc-campo textarea:focus {
+  border-color: var(--verde-hondo);
+  outline: 3px solid rgba(16, 212, 142, 0.35);
+  outline-offset: 0;
+}
+.loc-acciones-form { display: flex; justify-content: flex-end; gap: 12px; }
+.loc-alerta-error {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #FDECEA;
+  color: #B3261E;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.loc-previa { position: sticky; top: 24px; }
+.loc-previa-titulo { margin-bottom: 12px; color: var(--texto-suave); font-size: 0.9rem; font-weight: 600; }
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 900px) {
+  .loc-app { grid-template-columns: 1fr; }
+
+  .loc-lateral {
+    position: static;
+    height: auto;
+    gap: 16px;
+    padding: 16px;
+  }
+  .loc-nav { flex-direction: row; flex-wrap: wrap; }
+  .loc-nav-publicar { margin-top: 0; }
+  .loc-lateral-pie { margin-top: 0; flex-direction: row; flex-wrap: wrap; }
+  .loc-usuario { width: 100%; padding-bottom: 4px; }
+
+  .loc-principal { padding: 28px 18px 48px; }
+  .loc-formulario-grid { grid-template-columns: 1fr; }
+  .loc-previa { position: static; }
+  .loc-reserva { grid-template-columns: 1fr; gap: 8px; }
+  .loc-metrica + .loc-metrica { border-left: 0; border-top: 1px solid var(--linea); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc-app * { transition: none !important; }
+}

@@ -48,6 +48,7 @@ const Inicio = () => {
 
   const cerrarSesion = () => {
     localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
     setUsuario(null);
     setMenuAbierto(false);
   };
@@ -81,12 +82,22 @@ const Inicio = () => {
                 
                 {menuAbierto && (
                   <div className="menu-desplegable">
-                    <Link 
-                      to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'} 
-                      className="item-dropdown"
-                    >
-                      Mi Panel
-                    </Link>
+                    {usuario.rol === 'Locatario' ? (
+                      // El panel del locatario se abre en una pestaña nueva
+                      <a
+                        href="/locatario"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="item-dropdown"
+                        onClick={() => setMenuAbierto(false)}
+                      >
+                        Mi Panel
+                      </a>
+                    ) : (
+                      <Link to="/turista" className="item-dropdown">
+                        Mi Panel
+                      </Link>
+                    )}
                     <button onClick={cerrarSesion} className="item-dropdown btn-salir">
                       Salir
                     </button>

@@ -26,17 +26,17 @@ export default function Register() {
       const data = await res.json();
 
       if (res.ok) {
-        // 1. Guardamos los datos del usuario en la sesión local
+        // 1. Determinamos el rol y lo guardamos junto con el usuario en la sesión local
         const usuarioGuardado = data.usuario || { nombre, correo, rol };
-        localStorage.setItem('usuario', JSON.stringify(usuarioGuardado));
+        const rolFinal = usuarioGuardado.rol || rol;
+        localStorage.setItem('usuario', JSON.stringify({ ...usuarioGuardado, rol: rolFinal }));
 
         // 2. Revisamos el rol para decidir la ruta de navegación
-        const rolFinal = usuarioGuardado.rol || rol;
 
         if (rolFinal === 'Turista') {
           navigate('/preferencias'); // 🚀 Va a la pantalla de cuestionario/chips
         } else if (rolFinal === 'Locatario') {
-          navigate('/'); // 🏺 Va directo a su panel
+          navigate('/locatario'); // 🏺 Va directo a su panel (layout propio)
         } else {
           navigate('/'); // Redirección general por defecto
         }
@@ -54,7 +54,7 @@ export default function Register() {
       if (rol === 'Turista') {
         navigate('/preferencias');
       } else {
-        navigate('/dashboard-locatario');
+        navigate('/locatario');
       }
     }
   };

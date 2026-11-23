@@ -18,17 +18,20 @@ const authRutas = require('./rutas/auth');
 const serviciosRutas = require('./rutas/servicios');
 const itinerariosRutas = require('./rutas/itinerarios');
 const iaRoutes = require('./rutas/ia');
+const pagosRutas = require('./rutas/pagos');
 
 // Asegúrate de tener esto antes de las rutas
 app.use(express.json());
 
 // Registrar ruta IA
-app.use('/api/ia', iaRoutes);
+app.use('/api/ia', iaRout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
+es);
 
 // --- DEFINIR LAS RUTAS BASE DE LA API ---
 app.use('/api', authRutas);                     // POST /api/login, POST /api/registro
 app.use('/api/servicios', serviciosRutas);      // GET/POST /api/servicios
 app.use('/api/itinerarios', itinerariosRutas);  // POST /api/itinerarios/generar, /reservar
+app.use('/api/pagos', pagosRutas);              // POST /api/pagos/procesar
 
 // --- MANEJO DE RUTAS DE REACT (COMPATIBILIDAD CON REACT ROUTER) ---
 app.get('*', (req, res) => {

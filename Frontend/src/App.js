@@ -8,18 +8,20 @@ import DashboardTurista from "./pages/DashboardTurista";
 import Inicio from "./pages/Inicio";
 import DetalleServicio from "./pages/DetalleServicio";
 import Chat from "./pages/Chat";
-import PreferenciasTurista from './pages/PreferenciasTurista';
-import NuevoServicio from './pages/NuevoServicio';
-
+import PreferenciasTurista from "./pages/PreferenciasTurista";
+import NuevoServicio from "./pages/NuevoServicio";
+import Portada from "./pages/Portada";
+import PiePagina from "./pages/PiePagina";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Inicio />} />
+        <Route path="/" element={<Portada />} />
+        <Route path="/explorar" element={<Inicio />} />
+        <Route path="/inicio" element={<Inicio />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/inicio" element={<Inicio />} />
         <Route path="/locatario" element={<DashboardLocatario />} />
         <Route path="/turista" element={<DashboardTurista />} />
         <Route path="/servicio/:id" element={<DetalleServicio />} />
@@ -28,7 +30,8 @@ export default function App() {
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
         <Route path="/chat/:idLocatario" element={<Chat />} />
       </Routes>
+
+      <PiePagina />
     </BrowserRouter>
   );
-
 }

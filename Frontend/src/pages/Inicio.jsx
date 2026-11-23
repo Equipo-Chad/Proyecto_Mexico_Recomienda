@@ -5,21 +5,6 @@ import '../styles/Inicio.css';
 const IMAGEN_FALLBACK =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80';
 
-// Datos por defecto (se usan si la BD no tiene servicios o falla la consulta, y aportan fotos por defecto)
-
-const [esMovil, setEsMovil] = useState(
-  typeof window !== 'undefined' ? window.innerWidth <= 768 : false
-);
-
-useEffect(() => {
-  const alRedimensionar = () => setEsMovil(window.innerWidth <= 768);
-  window.addEventListener('resize', alRedimensionar);
-  return () => window.removeEventListener('resize', alRedimensionar);
-}, []);
-
-const pasoCarrusel = esMovil
-  ? (typeof window !== 'undefined' ? window.innerWidth - 6 : 340)
-  : 340;
 const SERVICIOS_DEFAULT = [
   {
     id: 1,
@@ -103,6 +88,16 @@ const Inicio = () => {
   const [modalIA, setModalIA] = useState(false);
   const [terminoBusqueda, setTerminoBusqueda] = useState('');
   const [busquedaActiva, setBusquedaActiva] = useState('');
+  const [esMovil, setEsMovil] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
+
+  // Detectar cambio de tamaño de pantalla (celular vs escritorio)
+  useEffect(() => {
+    const alRedimensionar = () => setEsMovil(window.innerWidth <= 768);
+    window.addEventListener('resize', alRedimensionar);
+    return () => window.removeEventListener('resize', alRedimensionar);
+  }, []);
 
   // Cargar servicios reales desde la BD; si está vacío o falla, usar los de default
   useEffect(() => {
@@ -145,6 +140,10 @@ const Inicio = () => {
     const tarjetasVisibles = esMovil ? 1 : 3;
     return Math.max(0, servicios.length - tarjetasVisibles);
   }, [servicios.length, esMovil]);
+
+  const pasoCarrusel = esMovil
+    ? (typeof window !== 'undefined' ? window.innerWidth - 6 : 340)
+    : 340;
 
   // Efecto para animar el carrusel cada 3 segundos
   useEffect(() => {

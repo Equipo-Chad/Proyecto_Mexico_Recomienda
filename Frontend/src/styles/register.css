@@ -3,26 +3,89 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  /* Mismo degradado verde para mantener consistencia */
   background: linear-gradient(135deg, #134E5E 0%, #71B280 100%);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  margin: -8px; 
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 .register-card {
   background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 2.2rem 2.4rem;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
 }
 
-.register-card input:focus, .register-card select:focus {
+.register-card h2 {
+  margin: 0 0 6px 0;
+  text-align: center;
+  color: #134E5E;
+  font-size: 1.7rem;
+}
+
+.register-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.register-campo label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.register-card input,
+.register-card select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #d0d7de;
+  border-radius: 8px;
+  font-size: 0.98rem;
+  background-color: #f9fbfb;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.register-card input:focus,
+.register-card select:focus {
   outline: none;
-  border-color: #16a085 !important;
-  box-shadow: 0 0 5px rgba(22, 160, 133, 0.5);
+  background-color: #ffffff;
+  border-color: #16a085;
+  box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.18);
 }
 
-.register-card button:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
+.register-card button[type="submit"] {
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px;
+  background-color: #f39c12;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
   transition: all 0.2s ease-in-out;
+}
+
+.register-card button[type="submit"]:hover {
+  background-color: #e67e22;
+  transform: translateY(-1px);
+}
+
+.register-error {
+  background-color: #fdecea;
+  color: #c0392b;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  text-align: center;
+  margin: 0;
 }

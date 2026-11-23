@@ -61,7 +61,7 @@ export default function Register() {
 
   return (
     <div className="register-container">
-      <form onSubmit={handleRegister}>
+      <form onSubmit={handleRegister} className="register-card">
         <h2>Crear Cuenta</h2>
         {error && <p style={{ color: 'red' }}>{error}</p>}
 

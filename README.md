@@ -1,4 +1,4 @@
-# 🌿 Turismo Sustentable — Plataforma Digital Descentralizada (Nombre en Progreso)
+# 🌿 Turismo Sustentable — Plataforma Digital Descentralizada "México Recomienda"
 
 <div align="center">
 

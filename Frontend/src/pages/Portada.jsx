@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Portada.css';
 
+const IMAGEN_RESPALDO_GENERAL =
+  'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=1600&q=80';
+
 // Puedes poner tus clips .mp4 en Frontend/public/videos/ o dejar las imágenes de respaldo
 const ESCENAS_PORTADA = [
   {
@@ -14,7 +17,7 @@ const ESCENAS_PORTADA = [
   {
     tipo: 'video',
     videoSrc: '/videos/selva-cenotes.mp4',
-    imagenFallback: 'https://images.unsplash.com/photo-1518259169010-b74e56cb88bd?w=1600&q=80',
+    imagenFallback: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80',
     titulo: 'CONECTA CON COMUNIDADES ANFITRIONAS',
     subtitulo: 'Experiencias auténticas guiadas por quienes protegen su territorio',
   },
@@ -42,6 +45,12 @@ export default function Portada() {
   }, []);
 
   const escenaActual = ESCENAS_PORTADA[indiceEscena];
+
+  const irALogin = () => {
+    localStorage.removeItem('usuario');
+    setMenuMasAbierto(false);
+    navigate('/login');
+  };
 
   const manejarContacto = (e) => {
     e.preventDefault();
@@ -79,9 +88,12 @@ export default function Portada() {
             {menuMasAbierto && (
               <div className="portada-dropdown-menu">
                 <Link
-                  to="/explorar"
+                  to="/login"
                   className="dropdown-opcion"
-                  onClick={() => setMenuMasAbierto(false)}
+                  onClick={() => {
+                    localStorage.removeItem('usuario');
+                    setMenuMasAbierto(false);
+                  }}
                 >
                   MÉXICO RECOMIENDA
                 </Link>
@@ -103,11 +115,11 @@ export default function Portada() {
             )}
           </div>
 
-          {/* Acceso directo principal a la app México Recomienda */}
+          {/* Acceso directo antes de iniciar sesión */}
           <button
             type="button"
             className="btn-entrar-plataforma"
-            onClick={() => navigate('/explorar')}
+            onClick={irALogin}
           >
             Entrar a México Recomienda →
           </button>
@@ -116,6 +128,15 @@ export default function Portada() {
 
       {/* HERO A PANTALLA COMPLETA CON VIDEO MP4 E IMÁGENES EN ROTACIÓN */}
       <section id="inicio-portada" className="portada-hero">
+        <img
+          src={escenaActual.imagenFallback}
+          alt={escenaActual.titulo}
+          className="portada-video-fondo"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = IMAGEN_RESPALDO_GENERAL;
+          }}
+        />
         <video
           key={escenaActual.videoSrc}
           className="portada-video-fondo"
@@ -125,6 +146,9 @@ export default function Portada() {
           muted
           loop
           playsInline
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
         />
         <div className="portada-hero-overlay" />
 
@@ -136,7 +160,7 @@ export default function Portada() {
             <button
               type="button"
               className="btn-hero-naranja"
-              onClick={() => navigate('/explorar')}
+              onClick={irALogin}
             >
               Explorar México Recomienda
             </button>
@@ -176,7 +200,7 @@ export default function Portada() {
             <button
               type="button"
               className="btn-aventura-explorar"
-              onClick={() => navigate('/explorar')}
+              onClick={irALogin}
             >
               Ver experiencias disponibles
             </button>
@@ -186,6 +210,10 @@ export default function Portada() {
             <img
               src="https://images.unsplash.com/photo-1518638150340-f706e86654de?w=900&q=80"
               alt="Turismo comunitario y naturaleza en México"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = IMAGEN_RESPALDO_GENERAL;
+              }}
             />
           </div>
         </div>

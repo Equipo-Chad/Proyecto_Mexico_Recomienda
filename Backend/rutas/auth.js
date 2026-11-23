@@ -60,9 +60,13 @@ router.post('/login', async (req, res) => {
 });
 
 // Endpoint para guardar/actualizar preferencias del turista
-router.put('/api/usuarios/:id/preferencias', async (req, res) => {
+router.put('/usuarios/:id/preferencias', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'ID de usuario inválido' });
+    }
+
     const { edad, sexo, intereses } = req.body;
 
     const usuario = await Usuario.findByPk(id);
@@ -70,16 +74,24 @@ router.put('/api/usuarios/:id/preferencias', async (req, res) => {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
-    // Actualizamos las preferencias
+    const listaIntereses = Array.isArray(intereses) ? intereses : [];
+    const attrTipo = Usuario.rawAttributes?.intereses?.type?.key;
+    const valorIntereses =
+      attrTipo === 'JSON' || attrTipo === 'JSONB'
+        ? listaIntereses
+        : JSON.stringify(listaIntereses);
+
     await usuario.update({
-      edad: parseInt(edad, 10),
-      sexo,
-      intereses // Sequelize lo serializa automáticamente como JSON
+      edad: edad !== undefined && edad !== '' ? parseInt(edad, 10) : usuario.edad,
+      sexo: sexo ?? usuario.sexo,
+      intereses: valorIntereses
     });
+
+    const usuarioRecargado = await Usuario.findByPk(id);
 
     res.json({
       mensaje: 'Preferencias guardadas con éxito',
-      usuario
+      usuario: usuarioRecargado
     });
   } catch (error) {
     console.error('Error al guardar preferencias:', error);

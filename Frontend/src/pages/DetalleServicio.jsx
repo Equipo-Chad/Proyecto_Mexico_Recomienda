@@ -78,17 +78,15 @@ export default function DetalleServicio() {
     }
   };
 
-  useEffect(() => {
+ useEffect(() => {
     setCargando(true);
     
-    // Intenta obtener los datos reales desde la API del backend de tu compañero
-    fetch(`http://localhost:8080/api/servicios/${id}`)
+    fetch(`/api/servicios/${id}`)
       .then(res => {
         if (!res.ok) throw new Error("Servicio no encontrado en BD");
         return res.json();
       })
       .then(data => {
-        // Mapea las propiedades por si el backend usa nombres en español/inglés
         setServicio({
           id: data.id || data.id_servicio || id,
           titulo: data.titulo || data.nombre,
@@ -105,11 +103,11 @@ export default function DetalleServicio() {
         setCargando(false);
       })
       .catch(() => {
-        // Si el backend falla, usa automáticamente el respaldo local
         const fallback = catalogoServiciosRespaldo[id] || catalogoServiciosRespaldo["1"];
         setServicio(fallback);
         setCargando(false);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   // Función para guardar la reservación en la base de datos a través del Backend

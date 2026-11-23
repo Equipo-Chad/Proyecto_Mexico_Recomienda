@@ -48,7 +48,7 @@ export default function Login() {
     <div className="login-container">
       <div className="login-card" style={{ maxWidth: "420px", margin: "40px auto", padding: "30px", borderRadius: "12px", boxShadow: "0 4px 15px rgba(0,0,0,0.15)", textAlign: "center", backgroundColor: "#fff" }}>
         
-        <h1 style={{ color: "#16a085", margin: "0 0 5px 0", fontSize: "26px" }}>Turismo Sustentable</h1>
+        <h1 style={{ color: "#16a085", margin: "0 0 5px 0", fontSize: "26px" }}>Mexico Recomienda</h1>
         <h2 style={{ fontSize: "18px", color: "#e67e22", marginBottom: "20px" }}>Iniciar sesión</h2>
 
         {error && <p style={{ color: "#e74c3c", fontSize: "13px", fontWeight: "bold" }}>{error}</p>}
@@ -86,23 +86,13 @@ export default function Login() {
             type="button"
             onClick={() => {
               localStorage.setItem("usuario", JSON.stringify({ id_usuario: 1, nombre: "Turista Invitado", rol: "Turista" }));
-              navigate("/turista");
+              navigate("/");
             }}
             style={{ padding: "10px", backgroundColor: "#ecf0f1", color: "#2c3e50", border: "1px solid #bdc3c7", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
           >
-            ✈️ Explorar en Modo Invitado / Turista
+            Continuar sin sesion
           </button>
 
-          <button 
-            type="button" 
-            onClick={() => {
-              localStorage.setItem("usuario", JSON.stringify({ id_usuario: 2, nombre: "Locatario Demo", rol: "Locatario" }));
-              navigate("/locatario");
-            }}
-            style={{ padding: "10px", backgroundColor: "#2c3e50", color: "#1abc9c", border: "1px solid #1abc9c", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
-          >
-            🏺 Ir Directo al Panel del Locatario
-          </button>
         </div>
 
         <p style={{ marginTop: "20px", fontSize: "14px", color: "#555" }}>

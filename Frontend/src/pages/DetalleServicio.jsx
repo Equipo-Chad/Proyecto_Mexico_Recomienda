@@ -128,7 +128,7 @@ export default function DetalleServicio() {
     };
 
     try {
-      const respuesta = await fetch("http://localhost:8080/api/reservaciones", {
+      const respuesta = await fetch("/api/reservaciones", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

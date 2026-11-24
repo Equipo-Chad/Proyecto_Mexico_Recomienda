@@ -9,7 +9,19 @@ export default function DetalleServicio() {
   const [cargando, setCargando] = useState(true);
   const [mostrarPagos, setMostrarPagos] = useState(false);
 
-  // Catálogo de respaldo local por si el backend no responde o estás probando offline
+  // Estados para calificación por estrellas
+  const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(0);
+  const [estrellasHover, setEstrellasHover] = useState(0);
+  const [enviandoCalificacion, setEnviandoCalificacion] = useState(false);
+  const [mensajeCalificacion, setMensajeCalificacion] = useState("");
+
+  // Estados para sistema de reportes
+  const [mostrarReporte, setMostrarReporte] = useState(false);
+  const [motivoReporte, setMotivoReporte] = useState("Incumplimiento de normas ambientales / límite de carga");
+  const [descripcionReporte, setDescripcionReporte] = useState("");
+  const [enviandoReporte, setEnviandoReporte] = useState(false);
+  const [mensajeReporte, setMensajeReporte] = useState("");
+
   const catalogoServiciosRespaldo = {
     "1": {
       id: 1,
@@ -17,6 +29,7 @@ export default function DetalleServicio() {
       ubicacion: "Mazamitla, Jalisco",
       precio: 1200,
       rating: 4.8,
+      totalResenas: 12,
       locatarioId: "Don_Juan_Perez",
       locatarioNombre: "Don Juan Pérez",
       imagen: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80",
@@ -31,6 +44,7 @@ export default function DetalleServicio() {
       ubicacion: "Tzintzuntzan, Michoacán",
       precio: 400,
       rating: 4.9,
+      totalResenas: 8,
       locatarioId: "Dona_Maria",
       locatarioNombre: "Doña María",
       imagen: "https://media.istockphoto.com/id/2210252234/es/foto/dos-sillas-de-playa-vac%C3%ADas-en-un-d%C3%ADa-soleado-de-verano-en-la-playa-de-punta-cana-rep%C3%BAblica.jpg?s=612x612&w=0&k=20&c=iTzLFcH_lmKdMXGfhEMgJfMrfYHMb0vsciFW_TuDYew=",
@@ -45,6 +59,7 @@ export default function DetalleServicio() {
       ubicacion: "Celestún, Yucatán",
       precio: 850,
       rating: 4.7,
+      totalResenas: 15,
       locatarioId: "Don_Pedro_Guias",
       locatarioNombre: "Don Pedro Guías",
       imagen: "https://media.istockphoto.com/id/1453838542/es/foto/%C3%BAltima-luz-en-el-monte-sneffels.jpg?s=612x612&w=0&k=20&c=UkshSva1eblGAsQP_pduLIt6RtpHgCRHMzsNbLnUSm8=",
@@ -59,6 +74,7 @@ export default function DetalleServicio() {
       ubicacion: "Sierra Gorda, Querétaro",
       precio: 950,
       rating: 5.0,
+      totalResenas: 6,
       locatarioId: "Cooperativa_Sierra",
       locatarioNombre: "Cooperativa Sierra Gorda",
       imagen: "https://images.unsplash.com/photo-1449844908441-8829872d2607?w=500&q=80",
@@ -73,6 +89,7 @@ export default function DetalleServicio() {
       ubicacion: "Cuetzalan, Puebla",
       precio: 650,
       rating: 4.9,
+      totalResenas: 19,
       locatarioId: "Finca_Cuetzalan",
       locatarioNombre: "Finca Cuetzalan",
       imagen: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80",
@@ -98,7 +115,8 @@ export default function DetalleServicio() {
           titulo: data.titulo || data.nombre,
           ubicacion: data.ubicacion || "Ubicación comunitaria",
           precio: data.precio,
-          rating: data.rating || 4.8,
+          rating: Number(data.calificacion_promedio || data.rating || 5.0),
+          totalResenas: Number(data.total_resenas || 0),
           locatarioId: data.id_locatario || "Don_Juan_Perez",
           locatarioNombre: data.locatarioNombre || "Locatario Local",
           imagen:
@@ -131,6 +149,79 @@ export default function DetalleServicio() {
   const usuario = sesionUsuario ? JSON.parse(sesionUsuario) : { id: 1, nombre: "Rodrigo Monroy" };
   const usuarioId = usuario.id_usuario || usuario.id || 1;
 
+  const manejarCalificar = async (valor) => {
+    if (enviandoCalificacion) return;
+    setEstrellasSeleccionadas(valor);
+    setEnviandoCalificacion(true);
+    setMensajeCalificacion("");
+
+    try {
+      const resp = await fetch(`/api/servicios/${servicio.id}/calificar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ calificacion: valor, id_usuario: usuarioId })
+      });
+      const data = await resp.json();
+
+      if (resp.ok) {
+        setServicio((prev) => ({
+          ...prev,
+          rating: data.calificacion_promedio ?? valor,
+          totalResenas: data.total_resenas ?? (prev.totalResenas || 0) + 1
+        }));
+        setMensajeCalificacion(`¡Gracias! Calificaste este servicio con ${valor} estrella${valor > 1 ? "s" : ""}.`);
+      } else {
+        setMensajeCalificacion(data.error || "No se pudo registrar tu calificación.");
+      }
+    } catch {
+      const totalActual = servicio.totalResenas || 0;
+      const nuevoTotal = totalActual + 1;
+      const nuevoPromedio = Number(
+        (((servicio.rating || 5) * totalActual + valor) / nuevoTotal).toFixed(2)
+      );
+      setServicio((prev) => ({ ...prev, rating: nuevoPromedio, totalResenas: nuevoTotal }));
+      setMensajeCalificacion(`Calificación de ${valor} estrella${valor > 1 ? "s" : ""} registrada.`);
+    } finally {
+      setEnviandoCalificacion(false);
+    }
+  };
+
+  const manejarEnviarReporte = async (e) => {
+    e.preventDefault();
+    if (!descripcionReporte.trim()) {
+      setMensajeReporte("Por favor describe el motivo de tu reporte.");
+      return;
+    }
+
+    setEnviandoReporte(true);
+    setMensajeReporte("");
+
+    try {
+      const resp = await fetch(`/api/servicios/${servicio.id}/reportar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_usuario: usuarioId,
+          motivo: motivoReporte,
+          descripcion: descripcionReporte.trim()
+        })
+      });
+      const data = await resp.json();
+
+      if (resp.ok) {
+        setMensajeReporte(data.mensaje || "Reporte enviado correctamente.");
+        setDescripcionReporte("");
+        setTimeout(() => setMostrarReporte(false), 1800);
+      } else {
+        setMensajeReporte(data.error || "No se pudo enviar el reporte.");
+      }
+    } catch {
+      setMensajeReporte("Error de conexión al intentar enviar el reporte.");
+    } finally {
+      setEnviandoReporte(false);
+    }
+  };
+
   return (
     <div
       style={{
@@ -143,21 +234,125 @@ export default function DetalleServicio() {
         fontFamily: "sans-serif"
       }}
     >
-      <button
-        onClick={() => navigate("/inicio")}
-        style={{
-          marginBottom: "15px",
-          padding: "8px 16px",
-          backgroundColor: "#95a5a6",
-          color: "white",
-          border: "none",
-          borderRadius: "5px",
-          cursor: "pointer",
-          fontWeight: "bold"
-        }}
-      >
-        ← Volver
-      </button>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
+        <button
+          onClick={() => navigate("/inicio")}
+          style={{
+            padding: "8px 16px",
+            backgroundColor: "#95a5a6",
+            color: "white",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer",
+            fontWeight: "bold"
+          }}
+        >
+          ← Volver
+        </button>
+
+        <button
+          onClick={() => {
+            setMostrarReporte((prev) => !prev);
+            setMensajeReporte("");
+          }}
+          style={{
+            padding: "8px 14px",
+            backgroundColor: "#fff5f5",
+            color: "#c0392b",
+            border: "1px solid #e74c3c",
+            borderRadius: "5px",
+            cursor: "pointer",
+            fontSize: "13px",
+            fontWeight: "bold"
+          }}
+        >
+          {mostrarReporte ? "Cancelar reporte" : "⚠️ Reportar servicio"}
+        </button>
+      </div>
+
+      {/* Formulario desplegable de reporte */}
+      {mostrarReporte && (
+        <form
+          onSubmit={manejarEnviarReporte}
+          style={{
+            marginBottom: "20px",
+            padding: "16px",
+            backgroundColor: "#fff8f8",
+            border: "1px solid #f5c6cb",
+            borderRadius: "8px"
+          }}
+        >
+          <h3 style={{ margin: "0 0 10px 0", color: "#c0392b", fontSize: "16px" }}>
+            Reportar irregularidad en este servicio
+          </h3>
+
+          <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", color: "#333", marginBottom: "5px" }}>
+            Motivo del reporte:
+          </label>
+          <select
+            value={motivoReporte}
+            onChange={(e) => setMotivoReporte(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "8px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+              marginBottom: "10px",
+              fontSize: "13px"
+            }}
+          >
+            <option value="Incumplimiento de normas ambientales / límite de carga">
+              Incumplimiento de normas ambientales / límite de carga
+            </option>
+            <option value="Información falsa o engañosa">Información falsa o engañosa</option>
+            <option value="Cobro indebido o precio alterado">Cobro indebido o precio alterado</option>
+            <option value="Mal trato o falta de seguridad">Mal trato o falta de seguridad</option>
+            <option value="Otro">Otro</option>
+          </select>
+
+          <label style={{ display: "block", fontSize: "13px", fontWeight: "bold", color: "#333", marginBottom: "5px" }}>
+            Descripción detallada:
+          </label>
+          <textarea
+            rows="3"
+            placeholder="Describe qué ocurrió para que el equipo de supervisión lo revise..."
+            value={descripcionReporte}
+            onChange={(e) => setDescripcionReporte(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "8px",
+              borderRadius: "5px",
+              border: "1px solid #ccc",
+              marginBottom: "10px",
+              fontSize: "13px",
+              boxSizing: "border-box"
+            }}
+          />
+
+          <button
+            type="submit"
+            disabled={enviandoReporte}
+            style={{
+              padding: "9px 16px",
+              backgroundColor: "#c0392b",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              fontWeight: "bold",
+              fontSize: "13px",
+              cursor: enviandoReporte ? "not-allowed" : "pointer"
+            }}
+          >
+            {enviandoReporte ? "Enviando reporte..." : "Enviar reporte"}
+          </button>
+
+          {mensajeReporte && (
+            <p style={{ margin: "10px 0 0 0", fontSize: "13px", color: "#2c3e50", fontWeight: "bold" }}>
+              {mensajeReporte}
+            </p>
+          )}
+        </form>
+      )}
 
       <div
         style={{
@@ -177,7 +372,10 @@ export default function DetalleServicio() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1 style={{ color: "#16a085", margin: 0, fontSize: "24px" }}>{servicio.titulo}</h1>
         <span style={{ fontSize: "16px", color: "#f39c12", fontWeight: "bold" }}>
-          ⭐ {servicio.rating}
+          ⭐ {Number(servicio.rating).toFixed(1)}{" "}
+          <span style={{ fontSize: "12px", color: "#7f8c8d", fontWeight: "normal" }}>
+            ({servicio.totalResenas || 0})
+          </span>
         </span>
       </div>
 
@@ -228,6 +426,61 @@ export default function DetalleServicio() {
               ))}
             </ul>
           </div>
+        )}
+      </div>
+
+      {/* Sistema de calificación interactivo de 5 estrellas */}
+      <div
+        style={{
+          margin: "0 0 20px 0",
+          padding: "14px 16px",
+          backgroundColor: "#fef9e7",
+          borderRadius: "8px",
+          border: "1px solid #f9e79f",
+          display: "flex",
+          flexDirection: "column",
+          gap: "6px"
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+          <strong style={{ fontSize: "14px", color: "#7d6608" }}>
+            Califica esta experiencia sustentable:
+          </strong>
+
+          <div style={{ display: "flex", gap: "4px" }}>
+            {[1, 2, 3, 4, 5].map((estrella) => {
+              const activa = estrella <= (estrellasHover || estrellasSeleccionadas);
+              return (
+                <button
+                  key={estrella}
+                  type="button"
+                  title={`Calificar con ${estrella} estrella${estrella > 1 ? "s" : ""}`}
+                  onMouseEnter={() => setEstrellasHover(estrella)}
+                  onMouseLeave={() => setEstrellasHover(0)}
+                  onClick={() => manejarCalificar(estrella)}
+                  disabled={enviandoCalificacion}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "24px",
+                    lineHeight: 1,
+                    padding: "2px",
+                    color: activa ? "#f39c12" : "#d0d3d4",
+                    transition: "transform 0.1s ease"
+                  }}
+                >
+                  ★
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {mensajeCalificacion && (
+          <span style={{ fontSize: "13px", color: "#1e8449", fontWeight: "bold" }}>
+            {mensajeCalificacion}
+          </span>
         )}
       </div>
 

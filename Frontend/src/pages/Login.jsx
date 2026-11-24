@@ -8,7 +8,11 @@ export default function Login() {
   const [error, setError] = useState("");
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
-
+  
+  const entrarSinCuenta = () => {
+    localStorage.removeItem('usuario');
+    navigate('/inicio');
+  };
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -84,10 +88,7 @@ export default function Login() {
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           <button 
             type="button"
-            onClick={() => {
-              localStorage.setItem("usuario", JSON.stringify({ id_usuario: 1, nombre: "Turista Invitado", rol: "Turista" }));
-              navigate("/inicio");
-            }}
+            onClick={entrarSinCuenta}
             style={{ padding: "10px", backgroundColor: "#ecf0f1", color: "#2c3e50", border: "1px solid #bdc3c7", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
           >
             Continuar sin sesion

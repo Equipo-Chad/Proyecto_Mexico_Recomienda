@@ -98,7 +98,30 @@ const Inicio = () => {
     window.addEventListener('resize', alRedimensionar);
     return () => window.removeEventListener('resize', alRedimensionar);
   }, []);
+  // Leer sesión guardada en localStorage (ignorando invitados sin cuenta real)
+  useEffect(() => {
+    const sesionGuardada = localStorage.getItem('usuario');
+    if (sesionGuardada) {
+      try {
+        const datosUsuario = JSON.parse(sesionGuardada);
+        const esCuentaReal =
+          datosUsuario &&
+          datosUsuario.nombre &&
+          datosUsuario.nombre.trim().toLowerCase() !== 'turista' &&
+          (datosUsuario.id_usuario || datosUsuario.id || datosUsuario.correo || datosUsuario.email);
 
+        if (esCuentaReal) {
+          setUsuario(datosUsuario);
+        } else {
+          localStorage.removeItem('usuario');
+          setUsuario(null);
+        }
+      } catch (e) {
+        console.error('Error leyendo sesión:', e);
+        localStorage.removeItem('usuario');
+      }
+    }
+  }, []);
   // Cargar servicios reales desde la BD; si está vacío o falla, usar los de default
   useEffect(() => {
     let activo = true;
@@ -155,20 +178,6 @@ const Inicio = () => {
     }
   }, [pausado, maxIndice]);
 
-  // Leer sesión guardada en localStorage
-  useEffect(() => {
-    const sesionGuardada = localStorage.getItem('usuario');
-    if (sesionGuardada) {
-      try {
-        const datosUsuario = JSON.parse(sesionGuardada);
-        if (datosUsuario && datosUsuario.nombre) {
-          setUsuario(datosUsuario);
-        }
-      } catch (e) {
-        console.error('Error leyendo sesión:', e);
-      }
-    }
-  }, []);
 
   const cerrarSesion = () => {
     localStorage.removeItem('usuario');

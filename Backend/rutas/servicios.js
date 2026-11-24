@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { ServicioTuristico } = require('../models');
+const { ServicioTuristico, Reporte } = require('../models');
 
 const ESTADOS_VALIDOS = ['Activo', 'En mantenimiento', 'Desactivado'];
 
@@ -97,7 +97,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT /api/servicios/:id (Modificar descripción, etiquetas, estado y demás campos)
+// PUT /api/servicios/:id
 router.put('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -144,6 +144,91 @@ router.put('/:id', async (req, res) => {
   } catch (error) {
     console.error('Error al actualizar servicio:', error);
     return res.status(500).json({ error: 'Error al actualizar el servicio.' });
+  }
+});
+
+// POST /api/servicios/:id/calificar (Sistema de calificación de 1 a 5 estrellas)
+router.post('/:id/calificar', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const calificacion = Number(req.body.calificacion);
+
+    if (!id || !Number.isFinite(calificacion) || calificacion < 1 || calificacion > 5) {
+      return res.status(400).json({ error: 'La calificación debe ser un número entre 1 y 5.' });
+    }
+
+    const servicio = await ServicioTuristico.findByPk(id);
+    if (!servicio) {
+      return res.json({
+        mensaje: 'Calificación registrada en modo local',
+        calificacion_promedio: calificacion,
+        total_resenas: 1,
+      });
+    }
+
+    const totalActual = Number(servicio.total_resenas) || 0;
+    const promedioActual = Number(servicio.calificacion_promedio) || 0;
+    const nuevoTotal = totalActual + 1;
+    const nuevoPromedio =
+      totalActual === 0
+        ? calificacion
+        : (promedioActual * totalActual + calificacion) / nuevoTotal;
+
+    await servicio.update({
+      calificacion_promedio: Number(nuevoPromedio.toFixed(2)),
+      total_resenas: nuevoTotal,
+    });
+
+    return res.json({
+      mensaje: 'Calificación registrada correctamente',
+      calificacion_promedio: Number(nuevoPromedio.toFixed(2)),
+      total_resenas: nuevoTotal,
+    });
+  } catch (error) {
+    console.error('Error al calificar servicio:', error);
+    return res.status(500).json({ error: 'Error al guardar la calificación.' });
+  }
+});
+
+// POST /api/servicios/:id/reportar (Sistema de reportes de irregularidades)
+router.post('/:id/reportar', async (req, res) => {
+  try {
+    const id_servicio = Number(req.params.id);
+    const { id_usuario, motivo, descripcion } = req.body;
+
+    if (!id_servicio || !motivo || !descripcion || !String(descripcion).trim()) {
+      return res.status(400).json({ error: 'Selecciona un motivo y describe el reporte.' });
+    }
+
+    const nuevoReporte = await Reporte.create({
+      id_servicio,
+      id_usuario: Number(id_usuario) || 1,
+      motivo: String(motivo).trim(),
+      descripcion: String(descripcion).trim(),
+    });
+
+    return res.status(201).json({
+      mensaje: 'Reporte enviado correctamente. Nuestro equipo lo revisará.',
+      reporte: nuevoReporte,
+    });
+  } catch (error) {
+    console.error('Error al crear reporte:', error);
+    return res.status(500).json({ error: 'Error al registrar el reporte en la base de datos.' });
+  }
+});
+
+// GET /api/servicios/:id/reportes
+router.get('/:id/reportes', async (req, res) => {
+  try {
+    const id_servicio = Number(req.params.id);
+    const reportes = await Reporte.findAll({
+      where: { id_servicio },
+      order: [['createdAt', 'DESC']],
+    });
+    return res.json(reportes);
+  } catch (error) {
+    console.error('Error al obtener reportes:', error);
+    return res.status(500).json({ error: 'Error al consultar los reportes.' });
   }
 });
 

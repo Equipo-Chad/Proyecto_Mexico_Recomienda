@@ -35,7 +35,7 @@ module.exports = (sequelize) => {
         defaultValue: 15,
       },
       etiquetas: {
-        type: DataTypes.TEXT, // Guardamos JSON stringificado para compatibilidad amplia en MySQL
+        type: DataTypes.TEXT,
         allowNull: true,
         defaultValue: '[]',
         get() {
@@ -65,12 +65,22 @@ module.exports = (sequelize) => {
       estado: {
         type: DataTypes.STRING(30),
         allowNull: false,
-        defaultValue: 'Activo', // 'Activo' | 'En mantenimiento' | 'Desactivado'
+        defaultValue: 'Activo',
+      },
+      calificacion_promedio: {
+        type: DataTypes.DECIMAL(3, 2),
+        allowNull: false,
+        defaultValue: 5.0,
+      },
+      total_resenas: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
       },
     },
     {
-      tableName: 'servicios_turisticos',
-      timestamps: true,
+      tableName: 'servicio_turistico',
+      timestamps: false,
     }
   );
 

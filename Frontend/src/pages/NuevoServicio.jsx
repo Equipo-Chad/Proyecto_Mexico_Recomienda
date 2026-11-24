@@ -37,6 +37,10 @@ export default function NuevoServicio() {
   const [estado, setEstado] = useState('Activo');
   const [descripcion, setDescripcion] = useState('');
 
+  // Imagen del servicio
+  const [archivoImagen, setArchivoImagen] = useState(null);
+  const [previewImagen, setPreviewImagen] = useState(null);
+
   // Buscador y selección de etiquetas basadas en preferencias
   const [filtroEtiqueta, setFiltroEtiqueta] = useState('');
   const [etiquetasSeleccionadas, setEtiquetasSeleccionadas] = useState([]);
@@ -57,6 +61,33 @@ export default function NuevoServicio() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewImagen) {
+        URL.revokeObjectURL(previewImagen);
+      }
+    };
+  }, [previewImagen]);
+
+  const manejarCambioImagen = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('Selecciona un archivo de imagen válido (JPG, PNG o WEBP).');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('La imagen no debe superar los 5 MB.');
+      return;
+    }
+
+    setError('');
+    setArchivoImagen(file);
+    setPreviewImagen(URL.createObjectURL(file));
+  };
 
   const opcionesFiltradas = useMemo(() => {
     const q = normalizarTexto(filtroEtiqueta);
@@ -88,22 +119,24 @@ export default function NuevoServicio() {
     setError('');
     setEnviando(true);
 
-    const nuevoServicio = {
-      id_locatario: Number(idLocatario),
-      nombre: nombre.trim(),
-      categoria: categoria.trim(),
-      precio: Number(precio),
-      limite_carga: limiteCarga === '' ? 15 : Number(limiteCarga),
-      estado,
-      etiquetas: etiquetasSeleccionadas,
-      descripcion: descripcion.trim(),
-    };
+    const formData = new FormData();
+    formData.append('id_locatario', String(Number(idLocatario)));
+    formData.append('nombre', nombre.trim());
+    formData.append('categoria', categoria.trim());
+    formData.append('precio', String(Number(precio)));
+    formData.append('limite_carga', String(limiteCarga === '' ? 15 : Number(limiteCarga)));
+    formData.append('estado', estado);
+    formData.append('etiquetas', JSON.stringify(etiquetasSeleccionadas));
+    formData.append('descripcion', descripcion.trim());
+
+    if (archivoImagen) {
+      formData.append('imagen', archivoImagen);
+    }
 
     try {
       const res = await fetch('/api/servicios', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nuevoServicio),
+        body: formData,
       });
 
       const data = await res.json();
@@ -293,6 +326,30 @@ export default function NuevoServicio() {
                 onChange={(e) => setDescripcion(e.target.value)}
                 required
               />
+            </div>
+
+            {/* Carga de imagen del servicio */}
+            <div className="nuevo-servicio-campo">
+              <label htmlFor="imagen-servicio">Fotografía del Servicio</label>
+              <input
+                id="imagen-servicio"
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                onChange={manejarCambioImagen}
+              />
+              {previewImagen && (
+                <img
+                  src={previewImagen}
+                  alt="Vista previa del servicio"
+                  style={{
+                    width: '100%',
+                    maxHeight: '220px',
+                    objectFit: 'cover',
+                    borderRadius: '10px',
+                    marginTop: '10px',
+                  }}
+                />
+              )}
             </div>
 
             <div className="nuevo-servicio-acciones">

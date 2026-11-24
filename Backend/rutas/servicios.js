@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { ServicioTuristico, Reporte } = require('../models');
+const multer = require('multer');
+const { subirImagenAzure } = require('../utils/azureStorage');
 
 const ESTADOS_VALIDOS = ['Activo', 'En mantenimiento', 'Desactivado'];
 
@@ -8,6 +10,18 @@ const normalizarEtiquetas = (etiquetas) => {
   if (!Array.isArray(etiquetas)) return [];
   return [...new Set(etiquetas.map((e) => String(e).trim()).filter(Boolean))];
 };
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // Máximo 5 MB
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Solo se permiten archivos de imagen (JPG, PNG, WEBP).'));
+    }
+  },
+});
 
 // GET /api/servicios
 router.get('/', async (req, res) => {
@@ -57,7 +71,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/servicios
-router.post('/', async (req, res) => {
+router.post('/', upload.single('imagen'), async (req, res) => {
   try {
     const {
       id_locatario,
@@ -70,11 +84,36 @@ router.post('/', async (req, res) => {
       estado,
     } = req.body;
 
-    if (!id_locatario || !nombre || !descripcion || !categoria || precio === undefined) {
-      return res.status(400).json({ error: 'Faltan campos obligatorios para crear el servicio.' });
+    if (
+      !id_locatario ||
+      !nombre ||
+      !descripcion ||
+      !categoria ||
+      precio === undefined ||
+      precio === ''
+    ) {
+      return res.status(400).json({
+        error: 'Faltan campos obligatorios para crear el servicio.',
+      });
     }
 
     const estadoLimpio = ESTADOS_VALIDOS.includes(estado) ? estado : 'Activo';
+
+    // Si FormData mandó "etiquetas" como JSON string, lo parseamos antes de normalizar
+    let etiquetasParseadas = etiquetas;
+    if (typeof etiquetas === 'string') {
+      try {
+        etiquetasParseadas = JSON.parse(etiquetas);
+      } catch {
+        etiquetasParseadas = etiquetas;
+      }
+    }
+
+    // Subir imagen a Azure Blob Storage si se adjuntó archivo
+    let urlImagen = null;
+    if (req.file) {
+      urlImagen = await subirImagenAzure(req.file);
+    }
 
     const nuevo = await ServicioTuristico.create({
       id_locatario: Number(id_locatario),
@@ -83,8 +122,9 @@ router.post('/', async (req, res) => {
       categoria: String(categoria).trim(),
       precio: Number(precio),
       limite_carga: limite_carga ? Number(limite_carga) : 15,
-      etiquetas: normalizarEtiquetas(etiquetas),
+      etiquetas: normalizarEtiquetas(etiquetasParseadas),
       estado: estadoLimpio,
+      imagen: urlImagen,
     });
 
     return res.status(201).json({
@@ -93,7 +133,9 @@ router.post('/', async (req, res) => {
     });
   } catch (error) {
     console.error('Error al crear servicio:', error);
-    return res.status(500).json({ error: 'Error al guardar el servicio en la base de datos.' });
+    return res.status(500).json({
+      error: error.message || 'Error al guardar el servicio en la base de datos.',
+    });
   }
 });
 

@@ -10,9 +10,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@azure/storage-blob": "^12.34.0",
     "@google/generative-ai": "^0.24.1",
     "dotenv": "^18.0.10",
     "express": "^4.21.1",
+    "multer": "^2.5.0",
     "mysql": "^2.18.1",
     "mysql2": "^3.16.0",
     "sequelize": "^6.37.7",

@@ -3,6 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import MetodosPago from "./MetodosPago";
 
 export default function DetalleServicio() {
+  
+  
   const { id } = useParams();
   const navigate = useNavigate();
   const [servicio, setServicio] = useState(null);
@@ -14,7 +16,9 @@ export default function DetalleServicio() {
   const [estrellasHover, setEstrellasHover] = useState(0);
   const [enviandoCalificacion, setEnviandoCalificacion] = useState(false);
   const [mensajeCalificacion, setMensajeCalificacion] = useState("");
-
+ 
+  const IMAGEN_RESPALDO_SERVICIO =
+  "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80";
   // Estados para sistema de reportes
   const [mostrarReporte, setMostrarReporte] = useState(false);
   const [motivoReporte, setMotivoReporte] = useState("Incumplimiento de normas ambientales / límite de carga");
@@ -120,8 +124,9 @@ export default function DetalleServicio() {
           locatarioId: data.id_locatario || "Don_Juan_Perez",
           locatarioNombre: data.locatarioNombre || "Locatario Local",
           imagen:
-            data.imagen ||
-            "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80",
+            data.imagen && String(data.imagen).trim() !== ""
+              ? data.imagen
+              : IMAGEN_RESPALDO_SERVICIO,
           descripcion: data.descripcion,
           incluye: data.incluye || ["Guía certificado", "Acceso a la experiencia"],
           cupoMaximo: data.cupoMaximo || data.limite_carga || "Cupo estándar",
@@ -144,10 +149,10 @@ export default function DetalleServicio() {
       </p>
     );
   }
-
+  
   const sesionUsuario = localStorage.getItem("usuario");
-  const usuario = sesionUsuario ? JSON.parse(sesionUsuario) : { id: 1, nombre: "Rodrigo Monroy" };
-  const usuarioId = usuario.id_usuario || usuario.id || 1;
+  const usuario = sesionUsuario ? JSON.parse(sesionUsuario) : null;
+  const usuarioId = usuario?.id_usuario || usuario?.id || null;
 
   const manejarCalificar = async (valor) => {
     if (enviandoCalificacion) return;
@@ -363,9 +368,13 @@ export default function DetalleServicio() {
         }}
       >
         <img
-          src={servicio.imagen}
+          src={servicio.imagen || IMAGEN_RESPALDO_SERVICIO}
           alt={servicio.titulo}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = IMAGEN_RESPALDO_SERVICIO;
+          }}
         />
       </div>
 

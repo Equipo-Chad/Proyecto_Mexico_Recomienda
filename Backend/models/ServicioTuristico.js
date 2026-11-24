@@ -72,6 +72,10 @@ module.exports = (sequelize) => {
         allowNull: false,
         defaultValue: 5.0,
       },
+      imagen: {
+        type: DataTypes.STRING(500),
+        allowNull: true,
+     },
       total_resenas: {
         type: DataTypes.INTEGER,
         allowNull: false,

@@ -5,18 +5,18 @@ const crypto = require('crypto');
 const CONTAINER_NAME = 'servicios-imagenes';
 
 async function subirImagenAzure(file) {
-  const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
-  if (!connectionString) {
-    throw new Error('Falta AZURE_STORAGE_CONNECTION_STRING en las variables de entorno.');
+  const rawConn = process.env.AZURE_STORAGE_CONNECTION_STRING || '';
+  const connectionString = rawConn.trim().replace(/^["']|["']$/g, '');
+
+  if (!connectionString || !connectionString.includes('AccountName=')) {
+    throw new Error('AZURE_STORAGE_CONNECTION_STRING no está configurada o es inválida.');
   }
 
   const blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
   const containerClient = blobServiceClient.getContainerClient(CONTAINER_NAME);
 
-  // Nombre único para evitar colisiones si dos usuarios suben "foto.jpg"
-  const extension = path.extname(file.originalname || '.jpg').toLowerCase();
+  const extension = path.extname(file.originalname || '.jpg').toLowerCase() || '.jpg';
   const nombreUnico = `${Date.now()}-${crypto.randomUUID()}${extension}`;
-
   const blockBlobClient = containerClient.getBlockBlobClient(nombreUnico);
 
   await blockBlobClient.uploadData(file.buffer, {

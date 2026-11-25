@@ -173,24 +173,6 @@ const Inicio = () => {
   const [soloMisPreferencias, setSoloMisPreferencias] = useState(false);
   const idUsuarioSesion = usuario?.id_usuario || usuario?.id || null;
 
-  const cargarFavoritos = async () => {
-    if (!idUsuarioSesion) return;
-    setCargandoFavoritos(true);
-    try {
-      const res = await fetch(`/api/servicios/favoritos/${idUsuarioSesion}`);
-      if (res.ok) {
-        const data = await res.json();
-        setServiciosFavoritos(Array.isArray(data) ? data.map(normalizarServicioBD) : []);
-      } else {
-        setServiciosFavoritos([]);
-      }
-    } catch {
-      setServiciosFavoritos([]);
-    } finally {
-      setCargandoFavoritos(false);
-    }
-  };
-
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );

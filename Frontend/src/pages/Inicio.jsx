@@ -157,8 +157,7 @@ const Inicio = () => {
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
   const [favoritosAbiertos, setFavoritosAbiertos] = useState(false);
-  const [serviciosFavoritos, setServiciosFavoritos] = useState([]);
-  const [cargandoFavoritos, setCargandoFavoritos] = useState(false);
+  
   const [servicios, setServicios] = useState(SERVICIOS_DEFAULT);
   const [pausado, setPausado] = useState(false);
   const [arrastrando, setArrastrando] = useState(false);
@@ -192,14 +191,6 @@ const Inicio = () => {
     }
   };
 
-  const toggleFavoritosDropdown = () => {
-    const siguiente = !favoritosAbiertos;
-    setFavoritosAbiertos(siguiente);
-    setMenuAbierto(false);
-    if (siguiente) {
-      cargarFavoritos();
-    }
-  };
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );

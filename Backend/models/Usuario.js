@@ -32,6 +32,11 @@ module.exports = (sequelize) => {
       type: DataTypes.ENUM('Masculino', 'Femenino', 'Otro', 'Prefiero no decir'),
       allowNull: true
     },
+    favoritos: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: []
+    },
     intereses: {
       type: DataTypes.JSON,
       allowNull: true

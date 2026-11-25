@@ -324,23 +324,133 @@ router.get('/:id/comentarios', async (req, res) => {
 router.post('/:id/comentarios', async (req, res) => {
   try {
     const id_servicio = Number(req.params.id);
-    const { id_usuario, autor_nombre, contenido } = req.body;
+    const { id_usuario, autor_nombre, contenido, calificacion } = req.body;
 
     if (!id_servicio || !contenido || !String(contenido).trim()) {
       return res.status(400).json({ error: 'Escribe un comentario antes de publicar.' });
     }
 
+    const califNum = Number(calificacion);
+    const calificacionValida =
+      Number.isFinite(califNum) && califNum >= 1 && califNum <= 5 ? califNum : null;
+
     const nuevo = await Comentario.create({
       id_servicio,
       id_usuario: id_usuario ? Number(id_usuario) : null,
-      autor_nombre: autor_nombre && String(autor_nombre).trim() ? String(autor_nombre).trim() : 'Viajero',
+      autor_nombre:
+        autor_nombre && String(autor_nombre).trim()
+          ? String(autor_nombre).trim()
+          : 'Viajero',
       contenido: String(contenido).trim(),
+      calificacion: calificacionValida,
+      likes: 0,
     });
 
     return res.status(201).json(nuevo);
   } catch (error) {
     console.error('Error al guardar comentario:', error);
     return res.status(500).json({ error: 'Error al guardar el comentario en la base de datos.' });
+  }
+});
+
+// GET /api/servicios/favoritos/:id_usuario
+router.get('/favoritos/:id_usuario', async (req, res) => {
+  try {
+    const idUsuario = Number(req.params.id_usuario);
+    if (!idUsuario) {
+      return res.status(400).json({ error: 'id_usuario inválido' });
+    }
+
+    const usuario = await Usuario.findByPk(idUsuario, {
+      attributes: ['id_usuario', 'nombre', 'favoritos'],
+    });
+
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    const idsFavoritos = Array.isArray(usuario.favoritos)
+      ? usuario.favoritos.map(Number).filter(Boolean)
+      : [];
+
+    if (idsFavoritos.length === 0) {
+      return res.json([]);
+    }
+
+    const serviciosFavoritos = await ServicioTuristico.findAll({
+      where: { id_servicio: idsFavoritos },
+    });
+
+    return res.json(serviciosFavoritos);
+  } catch (error) {
+    console.error('Error al obtener favoritos:', error);
+    return res.status(500).json({ error: 'Error al consultar favoritos' });
+  }
+});
+
+// POST /api/servicios/:id/favorito (Agregar o quitar de favoritos del usuario)
+router.post('/:id/favorito', async (req, res) => {
+  try {
+    const idServicio = Number(req.params.id);
+    const idUsuario = Number(req.body.id_usuario);
+
+    if (!idServicio || !idUsuario) {
+      return res.status(400).json({ error: 'Faltan id_servicio o id_usuario' });
+    }
+
+    const usuario = await Usuario.findByPk(idUsuario);
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    const actuales = Array.isArray(usuario.favoritos)
+      ? usuario.favoritos.map(Number).filter(Boolean)
+      : [];
+
+    const existe = actuales.includes(idServicio);
+    const actualizados = existe
+      ? actuales.filter((item) => item !== idServicio)
+      : [...actuales, idServicio];
+
+    await usuario.update({ favoritos: actualizados });
+
+    return res.json({
+      favorito: !existe,
+      favoritos: actualizados,
+    });
+  } catch (error) {
+    console.error('Error al actualizar favorito:', error);
+    return res.status(500).json({ error: 'Error al actualizar favoritos' });
+  }
+});
+
+
+router.post('/:id/comentarios/:idComentario/like', async (req, res) => {
+  try {
+    const id_servicio = Number(req.params.id);
+    const id_comentario = Number(req.params.idComentario);
+    const quitar = Boolean(req.body?.quitar);
+
+    const comentario = await Comentario.findOne({
+      where: { id_comentario, id_servicio },
+    });
+
+    if (!comentario) {
+      return res.status(404).json({ error: 'Comentario no encontrado' });
+    }
+
+    const actualLikes = Number(comentario.likes) || 0;
+    const nuevosLikes = quitar ? Math.max(0, actualLikes - 1) : actualLikes + 1;
+
+    await comentario.update({ likes: nuevosLikes });
+
+    return res.json({
+      id_comentario,
+      likes: nuevosLikes,
+    });
+  } catch (error) {
+    console.error('Error al actualizar like del comentario:', error);
+    return res.status(500).json({ error: 'Error al actualizar el like del comentario.' });
   }
 });
 

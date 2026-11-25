@@ -26,6 +26,15 @@ module.exports = (sequelize) => {
                 type: DataTypes.TEXT,
                 allowNull: false,
             },
+            calificacion: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+            },
+            likes: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0,
+            },
         },
         {
             tableName: 'comentarios',

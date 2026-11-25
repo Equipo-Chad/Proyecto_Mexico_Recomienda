@@ -557,43 +557,125 @@ const Inicio = () => {
       <nav className="navbar">
         <div className="seccion-izquierda">
           {usuario ? (
-            <div className="usuario-sesion-activa">
-              <div className="contenedor-dropdown">
-                <button
-                  type="button"
-                  className="icono-solo"
-                  onClick={() => setMenuAbierto(!menuAbierto)}
-                >
-                  👤
-                </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
+              <div className="usuario-sesion-activa">
+                <div className="contenedor-dropdown">
+                  <button
+                    type="button"
+                    className="icono-solo"
+                    onClick={() => {
+                      setMenuAbierto(!menuAbierto);
+                      setFavoritosAbiertos(false);
+                    }}
+                  >
+                    👤
+                  </button>
 
-                {menuAbierto && (
-                  <div className="menu-desplegable">
-                    <Link
-                      to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'}
-                      className="item-dropdown"
-                    >
-                      Mi Panel
-                    </Link>
-                    <Link
-                      to="/favoritos"
-                      className="item-dropdown"
-                      onClick={() => setMenuAbierto(false)}
-                    >
-                      ❤️ Mis Favoritos
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={cerrarSesion}
-                      className="item-dropdown btn-salir"
-                    >
-                      Salir
-                    </button>
-                  </div>
-                )}
+                  {menuAbierto && (
+                    <div className="menu-desplegable">
+                      <Link
+                        to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'}
+                        className="item-dropdown"
+                        onClick={() => setMenuAbierto(false)}
+                      >
+                        Mi Panel
+                      </Link>
+                      <Link
+                        to="/favoritos"
+                        className="item-dropdown"
+                        onClick={() => setMenuAbierto(false)}
+                      >
+                        ❤️ Mis Favoritos
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={cerrarSesion}
+                        className="item-dropdown btn-salir"
+                      >
+                        Salir
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <span className="nombre-usuario-suelto">{usuario.nombre.split(' ')[0]}</span>
               </div>
-                          
-              <span className="nombre-usuario-suelto">{usuario.nombre.split(' ')[0]}</span>
+
+              <button
+                type="button"
+                onClick={toggleFavoritosDropdown}
+                style={{
+                  width: 'auto',
+                  margin: 0,
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: '1.5px solid #C8DDD4',
+                  backgroundColor: favoritosAbiertos ? '#1F4E3D' : '#EFF7F3',
+                  color: favoritosAbiertos ? '#FAF7F2' : '#1F4E3D',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ❤️ Favoritos ({serviciosFavoritos.length})
+              </button>
+
+              {favoritosAbiertos && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 8px)',
+                    left: 0,
+                    width: '280px',
+                    maxHeight: '320px',
+                    overflowY: 'auto',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #CFE2D9',
+                    borderRadius: '12px',
+                    boxShadow: '0 10px 25px rgba(27, 77, 56, 0.14)',
+                    padding: '10px',
+                    zIndex: 50,
+                  }}
+                >
+                  {cargandoFavoritos ? (
+                    <p style={{ fontSize: '0.82rem', color: '#5C6660', margin: '6px 0' }}>
+                      Cargando favoritos...
+                    </p>
+                  ) : serviciosFavoritos.length === 0 ? (
+                    <p style={{ fontSize: '0.82rem', color: '#5C6660', margin: '6px 0' }}>
+                      Aún no tienes favoritos guardados.
+                    </p>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      {serviciosFavoritos.map((fav) => (
+                        <button
+                          key={fav.id}
+                          type="button"
+                          onClick={() => {
+                            setFavoritosAbiertos(false);
+                            navigate(`/servicio/${fav.id}`);
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '7px 9px',
+                            borderRadius: '8px',
+                            border: '1px solid #E3EFE9',
+                            backgroundColor: '#F8FBF9',
+                            cursor: 'pointer',
+                            fontSize: '0.82rem',
+                            fontWeight: 600,
+                            color: '#1F2A24',
+                          }}
+                        >
+                          {fav.titulo} · ${fav.precio} MXN
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <Link to="/login" className="btn-panel">

@@ -141,8 +141,8 @@ router.post('/', upload.single('imagen'), async (req, res) => {
   }
 });
 
-// PUT /api/servicios/:id
-router.put('/:id', async (req, res) => {
+// PUT /api/servicios/:id (Edición completa: datos, etiquetas e imagen opcional)
+router.put('/:id', upload.single('imagen'), async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) {
@@ -165,17 +165,44 @@ router.put('/:id', async (req, res) => {
     } = req.body;
 
     const updates = {};
-    if (nombre !== undefined) updates.nombre = String(nombre).trim();
-    if (descripcion !== undefined) updates.descripcion = String(descripcion).trim();
-    if (categoria !== undefined) updates.categoria = String(categoria).trim();
-    if (precio !== undefined) updates.precio = Number(precio);
-    if (limite_carga !== undefined) updates.limite_carga = Number(limite_carga);
-    if (etiquetas !== undefined) updates.etiquetas = normalizarEtiquetas(etiquetas);
+    if (nombre !== undefined && String(nombre).trim() !== '') {
+      updates.nombre = String(nombre).trim();
+    }
+    if (descripcion !== undefined && String(descripcion).trim() !== '') {
+      updates.descripcion = String(descripcion).trim();
+    }
+    if (categoria !== undefined && String(categoria).trim() !== '') {
+      updates.categoria = String(categoria).trim();
+    }
+    if (precio !== undefined && precio !== '') {
+      updates.precio = Number(precio);
+    }
+    if (limite_carga !== undefined && limite_carga !== '') {
+      updates.limite_carga = Number(limite_carga);
+    }
+    if (etiquetas !== undefined) {
+      let etiquetasParseadas = etiquetas;
+      if (typeof etiquetas === 'string') {
+        try {
+          etiquetasParseadas = JSON.parse(etiquetas);
+        } catch {
+          etiquetasParseadas = etiquetas
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+      }
+      updates.etiquetas = normalizarEtiquetas(etiquetasParseadas);
+    }
     if (estado !== undefined) {
       if (!ESTADOS_VALIDOS.includes(estado)) {
         return res.status(400).json({ error: 'Estado de servicio no válido' });
       }
       updates.estado = estado;
+    }
+
+    if (req.file) {
+      updates.imagen = await subirImagenAzure(req.file);
     }
 
     await servicio.update(updates);
@@ -187,7 +214,9 @@ router.put('/:id', async (req, res) => {
     });
   } catch (error) {
     console.error('Error al actualizar servicio:', error);
-    return res.status(500).json({ error: 'Error al actualizar el servicio.' });
+    return res.status(500).json({
+      error: error.message || 'Error al actualizar el servicio.',
+    });
   }
 });
 

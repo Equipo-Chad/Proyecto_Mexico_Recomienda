@@ -19,6 +19,14 @@ const PREFERENCIAS_DISPONIBLES = [
   { id: 'wellness', etiqueta: 'Yoga & Relajación', emoji: '🧘' },
 ];
 
+const CATEGORIAS_SERVICIO = [
+  'Hospedaje',
+  'Taller Artesanal',
+  'Recorrido Guiado',
+  'Gastronomía',
+  'Aventura',
+];
+
 const normalizarTexto = (txt = '') =>
   String(txt)
     .normalize('NFD')
@@ -57,16 +65,21 @@ const DashboardLocatario = () => {
   const [cargandoServicios, setCargandoServicios] = useState(true);
   const [errorServicios, setErrorServicios] = useState('');
 
-  // Estados del modal de edición de servicio
+  // Estados del modal de edición completa del servicio
   const [servicioEditando, setServicioEditando] = useState(null);
+  const [nombreEdit, setNombreEdit] = useState('');
+  const [categoriaEdit, setCategoriaEdit] = useState('Hospedaje');
+  const [precioEdit, setPrecioEdit] = useState('');
+  const [limiteCargaEdit, setLimiteCargaEdit] = useState('15');
   const [descripcionEdit, setDescripcionEdit] = useState('');
   const [estadoEdit, setEstadoEdit] = useState('Activo');
   const [etiquetasEdit, setEtiquetasEdit] = useState([]);
   const [busquedaEtiquetaEdit, setBusquedaEtiquetaEdit] = useState('');
+  const [archivoImagenEdit, setArchivoImagenEdit] = useState(null);
+  const [previewImagenEdit, setPreviewImagenEdit] = useState('');
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState('');
 
-  // Cargar sesión desde localStorage
   useEffect(() => {
     const sesionGuardada = localStorage.getItem('usuario');
     if (sesionGuardada) {
@@ -87,7 +100,6 @@ const DashboardLocatario = () => {
     }
   }, []);
 
-  // Consultar servicios y mensajes desde el backend
   useEffect(() => {
     const idLocatario = usuario?.id_usuario || usuario?.usuario?.id_usuario || usuario?.id;
     if (!idLocatario) return;
@@ -142,16 +154,51 @@ const DashboardLocatario = () => {
 
   const abrirModalEdicion = (srv) => {
     setServicioEditando(srv);
+    setNombreEdit(srv.nombre || srv.titulo || '');
+    setCategoriaEdit(srv.categoria || 'Hospedaje');
+    setPrecioEdit(srv.precio !== undefined && srv.precio !== null ? String(srv.precio) : '');
+    setLimiteCargaEdit(
+      srv.limite_carga !== undefined && srv.limite_carga !== null ? String(srv.limite_carga) : '15'
+    );
     setDescripcionEdit(srv.descripcion || '');
     setEstadoEdit(srv.estado || 'Activo');
     setEtiquetasEdit(parsearEtiquetasServicio(srv.etiquetas));
     setBusquedaEtiquetaEdit('');
+    setArchivoImagenEdit(null);
+    setPreviewImagenEdit(srv.imagen || '');
     setErrorEdicion('');
   };
 
   const cerrarModalEdicion = () => {
+    if (previewImagenEdit && previewImagenEdit.startsWith('blob:')) {
+      URL.revokeObjectURL(previewImagenEdit);
+    }
     setServicioEditando(null);
+    setArchivoImagenEdit(null);
+    setPreviewImagenEdit('');
     setErrorEdicion('');
+  };
+
+  const manejarImagenEdicion = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setErrorEdicion('Selecciona un archivo de imagen válido (JPG, PNG o WEBP).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorEdicion('La imagen no debe superar los 5 MB.');
+      return;
+    }
+
+    if (previewImagenEdit && previewImagenEdit.startsWith('blob:')) {
+      URL.revokeObjectURL(previewImagenEdit);
+    }
+
+    setErrorEdicion('');
+    setArchivoImagenEdit(file);
+    setPreviewImagenEdit(URL.createObjectURL(file));
   };
 
   const opcionesEtiquetaFiltradas = useMemo(() => {
@@ -187,14 +234,22 @@ const DashboardLocatario = () => {
     setErrorEdicion('');
 
     try {
+      const formData = new FormData();
+      formData.append('nombre', nombreEdit.trim());
+      formData.append('categoria', categoriaEdit.trim());
+      formData.append('precio', String(Number(precioEdit)));
+      formData.append('limite_carga', String(limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit)));
+      formData.append('estado', estadoEdit);
+      formData.append('descripcion', descripcionEdit.trim());
+      formData.append('etiquetas', JSON.stringify(etiquetasEdit));
+
+      if (archivoImagenEdit) {
+        formData.append('imagen', archivoImagenEdit);
+      }
+
       const res = await fetch(`/api/servicios/${idSrv}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          descripcion: descripcionEdit.trim(),
-          estado: estadoEdit,
-          etiquetas: etiquetasEdit,
-        }),
+        body: formData,
       });
 
       const data = await res.json().catch(() => ({}));
@@ -204,9 +259,14 @@ const DashboardLocatario = () => {
 
       const actualizado = data.servicio || {
         ...servicioEditando,
+        nombre: nombreEdit.trim(),
+        categoria: categoriaEdit.trim(),
+        precio: Number(precioEdit),
+        limite_carga: limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit),
         descripcion: descripcionEdit.trim(),
         estado: estadoEdit,
         etiquetas: etiquetasEdit,
+        imagen: previewImagenEdit || servicioEditando.imagen,
       };
 
       setServicios((prev) =>
@@ -219,6 +279,13 @@ const DashboardLocatario = () => {
       setGuardandoEdicion(false);
     }
   };
+
+  const categoriasDisponiblesModal = useMemo(() => {
+    if (categoriaEdit && !CATEGORIAS_SERVICIO.includes(categoriaEdit)) {
+      return [categoriaEdit, ...CATEGORIAS_SERVICIO];
+    }
+    return CATEGORIAS_SERVICIO;
+  }, [categoriaEdit]);
 
   return (
     <div className="dashboard-locatario">
@@ -336,6 +403,7 @@ const DashboardLocatario = () => {
                             type="button"
                             onClick={() => abrirModalEdicion(srv)}
                             style={{
+                              width: 'auto',
                               padding: '6px 12px',
                               borderRadius: '8px',
                               border: '1px solid #1F4E3D',
@@ -420,13 +488,13 @@ const DashboardLocatario = () => {
         </div>
       </main>
 
-      {/* Modal para editar descripción, estado y etiquetas */}
+      {/* Modal completo para editar todos los campos del servicio */}
       {servicioEditando && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(31, 42, 36, 0.55)',
+            backgroundColor: 'rgba(31, 42, 36, 0.58)',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -438,18 +506,35 @@ const DashboardLocatario = () => {
             style={{
               backgroundColor: '#FAF7F2',
               border: '1px solid #E6DFD3',
-              borderRadius: '16px',
-              padding: '24px',
+              borderRadius: '18px',
+              padding: '26px',
               width: '100%',
-              maxWidth: '520px',
+              maxWidth: '640px',
               maxHeight: '90vh',
               overflowY: 'auto',
-              boxShadow: '0 16px 36px rgba(0, 0, 0, 0.2)',
+              boxShadow: '0 18px 42px rgba(0, 0, 0, 0.24)',
             }}
           >
-            <h2 style={{ marginTop: 0, color: '#1F4E3D' }}>
-              Editar: {servicioEditando.nombre}
-            </h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h2 style={{ margin: 0, color: '#1F4E3D', fontSize: '1.35rem' }}>
+                Editar Servicio: {servicioEditando.nombre}
+              </h2>
+              <button
+                type="button"
+                onClick={cerrarModalEdicion}
+                style={{
+                  width: 'auto',
+                  background: 'transparent',
+                  border: 'none',
+                  fontSize: '1.2rem',
+                  cursor: 'pointer',
+                  color: '#5C6660',
+                  padding: '4px 8px',
+                }}
+              >
+                ✕
+              </button>
+            </div>
 
             {errorEdicion && (
               <div
@@ -458,7 +543,7 @@ const DashboardLocatario = () => {
                   color: '#A93226',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  marginBottom: '12px',
+                  marginBottom: '14px',
                   fontSize: '0.88rem',
                   fontWeight: 600,
                 }}
@@ -468,33 +553,130 @@ const DashboardLocatario = () => {
             )}
 
             <form onSubmit={guardarCambiosServicio} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {/* Nombre del servicio */}
               <div>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24' }}>
-                  Estado del Servicio
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                  Nombre del Servicio *
                 </label>
-                <select
-                  value={estadoEdit}
-                  onChange={(e) => setEstadoEdit(e.target.value)}
+                <input
+                  type="text"
+                  maxLength={150}
+                  value={nombreEdit}
+                  onChange={(e) => setNombreEdit(e.target.value)}
+                  required
                   style={{
                     width: '100%',
                     padding: '10px 12px',
                     borderRadius: '8px',
                     border: '1px solid #D5CCC0',
                     backgroundColor: '#FFFFFF',
+                    boxSizing: 'border-box',
                   }}
-                >
-                  <option value="Activo">Activo</option>
-                  <option value="En mantenimiento">En mantenimiento</option>
-                  <option value="Desactivado">Desactivado</option>
-                </select>
+                />
               </div>
 
+              {/* Categoría y Estado */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                    Categoría *
+                  </label>
+                  <select
+                    value={categoriaEdit}
+                    onChange={(e) => setCategoriaEdit(e.target.value)}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #D5CCC0',
+                      backgroundColor: '#FFFFFF',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    {categoriasDisponiblesModal.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                    Estado del Servicio
+                  </label>
+                  <select
+                    value={estadoEdit}
+                    onChange={(e) => setEstadoEdit(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #D5CCC0',
+                      backgroundColor: '#FFFFFF',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <option value="Activo">Activo</option>
+                    <option value="En mantenimiento">En mantenimiento</option>
+                    <option value="Desactivado">Desactivado</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Precio y Límite de carga */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                    Precio (MXN) *
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={precioEdit}
+                    onChange={(e) => setPrecioEdit(e.target.value)}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #D5CCC0',
+                      backgroundColor: '#FFFFFF',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                    Límite de Carga (Personas)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={limiteCargaEdit}
+                    onChange={(e) => setLimiteCargaEdit(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #D5CCC0',
+                      backgroundColor: '#FFFFFF',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Descripción */}
               <div>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24' }}>
-                  Descripción
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                  Descripción *
                 </label>
                 <textarea
-                  rows="4"
+                  rows="3"
                   value={descripcionEdit}
                   onChange={(e) => setDescripcionEdit(e.target.value)}
                   required
@@ -509,13 +691,14 @@ const DashboardLocatario = () => {
                 />
               </div>
 
+              {/* Etiquetas de Preferencias */}
               <div>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24' }}>
-                  Etiquetas de Preferencias (buscar, agregar o quitar)
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                  Etiquetas de Preferencia ({etiquetasEdit.length} seleccionadas)
                 </label>
                 <input
                   type="text"
-                  placeholder="Buscar preferencia..."
+                  placeholder="Buscar preferencia para agregar o quitar..."
                   value={busquedaEtiquetaEdit}
                   onChange={(e) => setBusquedaEtiquetaEdit(e.target.value)}
                   style={{
@@ -536,11 +719,12 @@ const DashboardLocatario = () => {
                         type="button"
                         onClick={() => quitarEtiquetaEdicion(tag)}
                         style={{
+                          width: 'auto',
                           backgroundColor: '#1F4E3D',
                           color: '#FAF7F2',
                           border: 'none',
                           borderRadius: '20px',
-                          padding: '5px 11px',
+                          padding: '5px 12px',
                           fontSize: '0.82rem',
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -561,11 +745,12 @@ const DashboardLocatario = () => {
                         type="button"
                         onClick={() => agregarEtiquetaEdicion(valorCompleto)}
                         style={{
+                          width: 'auto',
                           backgroundColor: '#FFFFFF',
                           color: '#1F2A24',
                           border: '1px solid #D5CCC0',
                           borderRadius: '20px',
-                          padding: '5px 11px',
+                          padding: '5px 12px',
                           fontSize: '0.82rem',
                           cursor: 'pointer',
                         }}
@@ -577,11 +762,39 @@ const DashboardLocatario = () => {
                 </div>
               </div>
 
+              {/* Fotografía del servicio */}
+              <div>
+                <label style={{ display: 'block', fontWeight: 600, marginBottom: '6px', color: '#1F2A24', fontSize: '0.9rem' }}>
+                  Fotografía del Servicio (opcional: selecciona una nueva para reemplazar)
+                </label>
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp"
+                  onChange={manejarImagenEdicion}
+                  style={{ width: '100%' }}
+                />
+                {previewImagenEdit && (
+                  <img
+                    src={previewImagenEdit}
+                    alt="Vista previa del servicio"
+                    style={{
+                      width: '100%',
+                      maxHeight: '190px',
+                      objectFit: 'cover',
+                      borderRadius: '10px',
+                      marginTop: '10px',
+                      border: '1px solid #DDD4C4',
+                    }}
+                  />
+                )}
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
                 <button
                   type="button"
                   onClick={cerrarModalEdicion}
                   style={{
+                    width: 'auto',
                     padding: '10px 16px',
                     borderRadius: '8px',
                     border: '1px solid #D5CCC0',
@@ -597,7 +810,8 @@ const DashboardLocatario = () => {
                   type="submit"
                   disabled={guardandoEdicion}
                   style={{
-                    padding: '10px 18px',
+                    width: 'auto',
+                    padding: '10px 20px',
                     borderRadius: '8px',
                     border: 'none',
                     backgroundColor: '#1F4E3D',

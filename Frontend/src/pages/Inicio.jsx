@@ -5,6 +5,35 @@ import '../styles/Inicio.css';
 const IMAGEN_FALLBACK =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80';
 
+const CHEVRON_SELECT_SVG =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F4E3D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")";
+
+const CATEGORIAS_BASE = [
+  'Todas',
+  'Hospedaje',
+  'Aventura',
+  'Gastronomía',
+  'Taller Artesanal',
+  'Recorrido Guiado',
+];
+
+const ETIQUETAS_FILTRO = [
+  '🌿 Naturaleza & Ecosistemas',
+  '🏔️ Alpinismo & Senderismo',
+  '🏊 Natación & Ríos',
+  '🤿 Buceo & Snorkel',
+  '🚵 Deportes Extremos',
+  '🧗 Rapel & Escalada',
+  '🐾 Fauna & Avistamiento',
+  '🎨 Arte & Exposiciones',
+  '🖌️ Pintura & Artesanías',
+  '🏍️ Rutas en Moto / ATV',
+  '☕ Comida Tradicional',
+  '⛺ Camping & Glamping',
+  '🏛️ Sitios Históricos',
+  '🧘 Yoga & Relajación',
+];
+
 const SERVICIOS_DEFAULT = [
   {
     id: 1,
@@ -22,7 +51,7 @@ const SERVICIOS_DEFAULT = [
     id: 2,
     titulo: 'Taller de Alfarería Tradicional',
     ubicacion: 'Tzintzuntzan, Michoacán',
-    categoria: 'Artesanía',
+    categoria: 'Taller Artesanal',
     descripcion: 'Moldea y decora piezas de barro guiado por maestros artesanos de la comunidad.',
     precio: 400,
     limiteCarga: 8,
@@ -68,7 +97,17 @@ const SERVICIOS_DEFAULT = [
   },
 ];
 
-const parsearEtiquetas = (raw) => {
+const normalizarTexto = (texto = '') =>
+  String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const limpiarEtiquetaBase = (txt = '') =>
+  normalizarTexto(txt).replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+const parsearListaJSON = (raw) => {
   if (Array.isArray(raw)) return raw;
   if (!raw) return [];
   if (typeof raw === 'string') {
@@ -103,7 +142,7 @@ const normalizarServicioBD = (item, index) => {
     descripcion: descripcionLimpia,
     precio: Number(item.precio ?? 0),
     limiteCarga: item.limite_carga ?? 15,
-    etiquetas: parsearEtiquetas(item.etiquetas),
+    etiquetas: parsearListaJSON(item.etiquetas),
     imagen: imagenValida,
     rating: Number(item.calificacion_promedio ?? item.rating ?? defaultRef?.rating ?? 4.9).toFixed(1),
   };
@@ -123,8 +162,14 @@ const Inicio = () => {
   const [usuario, setUsuario] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalIA, setModalIA] = useState(false);
+
+  // Búsqueda manual y filtros
   const [terminoBusqueda, setTerminoBusqueda] = useState('');
   const [busquedaActiva, setBusquedaActiva] = useState('');
+  const [categoriaActiva, setCategoriaActiva] = useState('Todas');
+  const [etiquetaActiva, setEtiquetaActiva] = useState('');
+  const [soloMisPreferencias, setSoloMisPreferencias] = useState(false);
+
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );
@@ -141,18 +186,31 @@ const Inicio = () => {
       try {
         const parsed = JSON.parse(sesionGuardada);
         const datosUsuario = parsed?.usuario || parsed;
+        const idUsuario = datosUsuario?.id_usuario || datosUsuario?.id;
         const esCuentaReal =
           datosUsuario &&
           datosUsuario.nombre &&
-          Boolean(
-            datosUsuario.id_usuario ||
-            datosUsuario.id ||
-            datosUsuario.correo ||
-            datosUsuario.email
-          );
+          Boolean(idUsuario || datosUsuario.correo || datosUsuario.email);
 
         if (esCuentaReal) {
-          setUsuario(datosUsuario);
+          const normalizado = {
+            ...datosUsuario,
+            intereses: parsearListaJSON(datosUsuario.intereses),
+          };
+          setUsuario(normalizado);
+
+          if (idUsuario) {
+            fetch(`/api/usuarios/${idUsuario}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((perfil) => {
+                if (perfil && Array.isArray(perfil.intereses)) {
+                  const actualizado = { ...normalizado, ...perfil };
+                  setUsuario(actualizado);
+                  localStorage.setItem('usuario', JSON.stringify(actualizado));
+                }
+              })
+              .catch(() => { });
+          }
         } else {
           localStorage.removeItem('usuario');
           setUsuario(null);
@@ -188,13 +246,112 @@ const Inicio = () => {
     };
   }, []);
 
+  const interesesUsuario = useMemo(
+    () => parsearListaJSON(usuario?.intereses),
+    [usuario]
+  );
+
+  const serviciosRecomendados = useMemo(() => {
+    const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase).filter(Boolean);
+
+    return [...servicios]
+      .map((srv) => {
+        let coincidencias = 0;
+
+        if (interesesLimpios.length > 0) {
+          const tagsServicio = (srv.etiquetas || []).map(limpiarEtiquetaBase);
+          const textoServicio = limpiarEtiquetaBase(
+            `${srv.categoria} ${srv.titulo} ${srv.descripcion}`
+          );
+
+          interesesLimpios.forEach((interes) => {
+            const matchTag = tagsServicio.some(
+              (t) => t === interes || t.includes(interes) || interes.includes(t)
+            );
+            if (matchTag) {
+              coincidencias += 2;
+            } else {
+              const palabrasClave = interes.split(' ').filter((p) => p.length > 3);
+              if (palabrasClave.some((p) => textoServicio.includes(p))) {
+                coincidencias += 1;
+              }
+            }
+          });
+        }
+
+        const puntajeTotal = coincidencias * 10 + Number(srv.rating || 0);
+        return {
+          ...srv,
+          coincidencias,
+          puntajeTotal,
+          esRecomendado: coincidencias > 0,
+        };
+      })
+      .sort((a, b) => b.puntajeTotal - a.puntajeTotal);
+  }, [servicios, interesesUsuario]);
+
+  const categoriasDisponibles = useMemo(() => {
+    const extras = servicios
+      .map((s) => s.categoria)
+      .filter((c) => c && !CATEGORIAS_BASE.includes(c));
+    return [...CATEGORIAS_BASE, ...new Set(extras)];
+  }, [servicios]);
+
+  const hayFiltrosActivos =
+    Boolean(busquedaActiva) ||
+    categoriaActiva !== 'Todas' ||
+    Boolean(etiquetaActiva) ||
+    soloMisPreferencias;
+
+  const serviciosFiltrados = useMemo(() => {
+    const q = normalizarTexto(busquedaActiva);
+    const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase);
+
+    return serviciosRecomendados.filter((srv) => {
+      if (q) {
+        const coincideTexto =
+          normalizarTexto(srv.titulo).includes(q) ||
+          normalizarTexto(srv.descripcion).includes(q) ||
+          normalizarTexto(srv.categoria).includes(q) ||
+          (srv.etiquetas || []).some((t) => normalizarTexto(t).includes(q));
+        if (!coincideTexto) return false;
+      }
+
+      if (categoriaActiva !== 'Todas') {
+        if (normalizarTexto(srv.categoria) !== normalizarTexto(categoriaActiva)) {
+          return false;
+        }
+      }
+
+      if (etiquetaActiva) {
+        const target = limpiarEtiquetaBase(etiquetaActiva);
+        const tieneTag = (srv.etiquetas || []).some((t) =>
+          limpiarEtiquetaBase(t).includes(target)
+        );
+        if (!tieneTag) return false;
+      }
+
+      if (soloMisPreferencias && interesesLimpios.length > 0) {
+        if (!srv.esRecomendado) return false;
+      }
+
+      return true;
+    });
+  }, [
+    serviciosRecomendados,
+    busquedaActiva,
+    categoriaActiva,
+    etiquetaActiva,
+    soloMisPreferencias,
+    interesesUsuario,
+  ]);
+
   const pasoCarrusel = esMovil
     ? (typeof window !== 'undefined' ? window.innerWidth - 20 : 340)
     : 340;
 
-  // Avance automático suave cada 3s cuando el usuario no está interactuando
   useEffect(() => {
-    if (pausado || arrastrando || servicios.length <= 1) return;
+    if (pausado || arrastrando || hayFiltrosActivos || serviciosRecomendados.length <= 1) return;
 
     const intervalo = setInterval(() => {
       const el = visorCarruselRef.current;
@@ -211,7 +368,7 @@ const Inicio = () => {
     }, 3000);
 
     return () => clearInterval(intervalo);
-  }, [pausado, arrastrando, servicios.length, pasoCarrusel]);
+  }, [pausado, arrastrando, hayFiltrosActivos, serviciosRecomendados.length, pasoCarrusel]);
 
   const desplazarCarrusel = (direccion) => {
     const el = visorCarruselRef.current;
@@ -222,7 +379,6 @@ const Inicio = () => {
     });
   };
 
-  // Arrastre horizontal con clic del mouse
   const iniciarArrastre = (e) => {
     const el = visorCarruselRef.current;
     if (!el) return;
@@ -258,6 +414,7 @@ const Inicio = () => {
     setUsuario(null);
     setMenuAbierto(false);
     setModalIA(false);
+    setSoloMisPreferencias(false);
   };
 
   const verDetalle = (id) => {
@@ -271,33 +428,35 @@ const Inicio = () => {
     setModalIA(false);
   };
 
-  const normalizarTexto = (texto = '') =>
-    String(texto)
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
-
   const manejarBusqueda = (e) => {
     e.preventDefault();
     setBusquedaActiva(terminoBusqueda.trim());
   };
 
-  const limpiarBusqueda = () => {
+  const limpiarTodosLosFiltros = () => {
     setTerminoBusqueda('');
     setBusquedaActiva('');
+    setCategoriaActiva('Todas');
+    setEtiquetaActiva('');
+    setSoloMisPreferencias(false);
   };
 
-  const resultadosBusqueda = useMemo(() => {
-    if (!busquedaActiva) return [];
-    const q = normalizarTexto(busquedaActiva);
-    return servicios.filter(
-      (srv) =>
-        normalizarTexto(srv.titulo).includes(q) ||
-        normalizarTexto(srv.descripcion).includes(q) ||
-        normalizarTexto(srv.categoria).includes(q)
-    );
-  }, [servicios, busquedaActiva]);
+  const estiloChipCategoria = (activo) => ({
+    width: 'auto',
+    margin: 0,
+    padding: '7px 15px',
+    borderRadius: '999px',
+    border: activo ? '1.5px solid #1F4E3D' : '1.5px solid #DDD4C4',
+    backgroundColor: activo ? '#1F4E3D' : '#FFFFFF',
+    color: activo ? '#FAF7F2' : '#1F2A24',
+    fontSize: '0.84rem',
+    fontWeight: 600,
+    lineHeight: 1.2,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    boxShadow: activo ? '0 2px 6px rgba(31, 78, 61, 0.2)' : '0 1px 2px rgba(0, 0, 0, 0.04)',
+    transition: 'all 0.18s ease',
+  });
 
   const renderTarjetaServicio = (servicio) => (
     <div
@@ -305,16 +464,37 @@ const Inicio = () => {
       className="tarjeta-carrusel"
       onClick={() => verDetalle(servicio.id)}
     >
-      <img
-        src={servicio.imagen}
-        alt={servicio.titulo}
-        className="imagen-servicio"
-        draggable={false}
-        onError={(e) => {
-          e.currentTarget.onerror = null;
-          e.currentTarget.src = IMAGEN_FALLBACK;
-        }}
-      />
+      <div style={{ position: 'relative', width: '100%' }}>
+        <img
+          src={servicio.imagen}
+          alt={servicio.titulo}
+          className="imagen-servicio"
+          draggable={false}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = IMAGEN_FALLBACK;
+          }}
+        />
+        {servicio.esRecomendado && (
+          <span
+            style={{
+              position: 'absolute',
+              top: '10px',
+              left: '10px',
+              backgroundColor: 'rgba(31, 78, 61, 0.92)',
+              color: '#FAF7F2',
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              padding: '4px 10px',
+              borderRadius: '999px',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
+            }}
+          >
+            ✨ Para ti
+          </span>
+        )}
+      </div>
+
       <div className="info-servicio">
         <div className="info-header">
           <h3>{servicio.ubicacion}</h3>
@@ -345,7 +525,6 @@ const Inicio = () => {
     <div className="inicio-contenedor">
       {/* Barra de Navegación Principal */}
       <nav className="navbar">
-        {/* LADO IZQUIERDO */}
         <div className="seccion-izquierda">
           {usuario ? (
             <div className="usuario-sesion-activa">
@@ -386,7 +565,6 @@ const Inicio = () => {
           )}
         </div>
 
-        {/* CENTRO */}
         <div className="seccion-centro">
           <form className="buscador" onSubmit={manejarBusqueda}>
             <span className="icono-lupa-input" aria-hidden="true">🔍</span>
@@ -406,7 +584,10 @@ const Inicio = () => {
               <button
                 type="button"
                 className="btn-limpiar-busqueda"
-                onClick={limpiarBusqueda}
+                onClick={() => {
+                  setTerminoBusqueda('');
+                  setBusquedaActiva('');
+                }}
                 title="Limpiar búsqueda"
               >
                 ✕
@@ -428,7 +609,6 @@ const Inicio = () => {
           )}
         </div>
 
-        {/* LADO DERECHO */}
         <div className="seccion-derecha logo">
           <Link to="/" className="btn-pagina-principal" title="Ir a la portada principal">
             🏛️ Página Principal
@@ -438,7 +618,7 @@ const Inicio = () => {
             to="/inicio"
             className="logo-link-inicio"
             onClick={() => {
-              limpiarBusqueda();
+              limpiarTodosLosFiltros();
               setMenuAbierto(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -449,78 +629,178 @@ const Inicio = () => {
         </div>
       </nav>
 
-      {/* Resultados de búsqueda */}
-      {busquedaActiva && (
-        <section className="resultados-busqueda">
-          <div className="resultados-header">
-            <h2>
-              Resultados para “{busquedaActiva}” ({resultadosBusqueda.length})
-            </h2>
-            <button
-              type="button"
-              className="btn-limpiar-resultados"
-              onClick={limpiarBusqueda}
-            >
-              Limpiar búsqueda
-            </button>
-          </div>
-
-          {resultadosBusqueda.length === 0 ? (
-            <p className="sin-resultados">
-              No se encontró ningún servicio con ese término en la base de datos.
-            </p>
-          ) : (
-            <div className="grid-resultados">
-              {resultadosBusqueda.map(renderTarjetaServicio)}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Contenido Principal con Carrusel Deslizable */}
+      {/* Contenido Principal */}
       <main className="main-content">
         <div className="encabezado-seccion encabezado-con-controles">
           <div>
-            <span className="etiqueta-komuni">Comunidades anfitrionas</span>
+            <span className="etiqueta-komuni">
+              {interesesUsuario.length > 0
+                ? 'Recomendado según tus preferencias'
+                : 'Comunidades anfitrionas'}
+            </span>
             <h1>Descubre experiencias auténticas</h1>
           </div>
 
-          <div className="controles-carrusel" aria-label="Controles del carrusel">
-            <button
-              type="button"
-              className="btn-flecha-carrusel"
-              onClick={() => desplazarCarrusel(-1)}
-              title="Deslizar a la izquierda"
+          {!hayFiltrosActivos && (
+            <div className="controles-carrusel" aria-label="Controles del carrusel">
+              <button
+                type="button"
+                className="btn-flecha-carrusel"
+                onClick={() => desplazarCarrusel(-1)}
+                title="Deslizar a la izquierda"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="btn-flecha-carrusel"
+                onClick={() => desplazarCarrusel(1)}
+                title="Deslizar a la derecha"
+              >
+                ›
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Barra compacta de filtros por categoría y actividad */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            marginBottom: '20px',
+            paddingBottom: '14px',
+            borderBottom: '1px solid #EAE2D3',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            {categoriasDisponibles.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                style={estiloChipCategoria(categoriaActiva === cat)}
+                onClick={() => setCategoriaActiva(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+
+            {interesesUsuario.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSoloMisPreferencias((prev) => !prev)}
+                style={{
+                  width: 'auto',
+                  margin: 0,
+                  padding: '7px 15px',
+                  borderRadius: '999px',
+                  border: '1.5px solid #C86D3B',
+                  backgroundColor: soloMisPreferencias ? '#C86D3B' : '#FFF8F3',
+                  color: soloMisPreferencias ? '#FFFFFF' : '#C86D3B',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ✨ Mis Preferencias
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <select
+              value={etiquetaActiva}
+              onChange={(e) => setEtiquetaActiva(e.target.value)}
+              aria-label="Filtrar por actividad"
+              style={{
+                width: 'auto',
+                margin: 0,
+                padding: '7px 34px 7px 14px',
+                borderRadius: '999px',
+                border: etiquetaActiva ? '1.5px solid #1F4E3D' : '1.5px solid #DDD4C4',
+                backgroundColor: etiquetaActiva ? '#E8F2EE' : '#FFFFFF',
+                color: '#1F2A24',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+                lineHeight: 1.2,
+                cursor: 'pointer',
+                outline: 'none',
+                appearance: 'none',
+                WebkitAppearance: 'none',
+                backgroundImage: CHEVRON_SELECT_SVG,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 12px center',
+                boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+              }}
             >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="btn-flecha-carrusel"
-              onClick={() => desplazarCarrusel(1)}
-              title="Deslizar a la derecha"
-            >
-              ›
-            </button>
+              <option value="">🏷️ Todas las actividades</option>
+              {ETIQUETAS_FILTRO.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </select>
+
+            {hayFiltrosActivos && (
+              <button
+                type="button"
+                onClick={limpiarTodosLosFiltros}
+                style={{
+                  width: 'auto',
+                  margin: 0,
+                  padding: '7px 13px',
+                  borderRadius: '999px',
+                  border: '1px solid #D5CCC0',
+                  backgroundColor: '#F2ECE1',
+                  color: '#1F4E3D',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ✕ Limpiar ({serviciosFiltrados.length})
+              </button>
+            )}
           </div>
         </div>
 
-        <div
-          ref={visorCarruselRef}
-          className={`visor-carrusel ${arrastrando ? 'arrastrando' : ''}`}
-          onMouseEnter={() => setPausado(true)}
-          onMouseLeave={() => {
-            setPausado(false);
-            terminarArrastre();
-          }}
-          onMouseDown={iniciarArrastre}
-          onMouseMove={moverArrastre}
-          onMouseUp={terminarArrastre}
-        >
-          <div className="track-carrusel">
-            {servicios.map(renderTarjetaServicio)}
+        {/* Vista Filtrada en Grid o Carrusel Recomendado */}
+        {hayFiltrosActivos ? (
+          <section className="seccion-filtrada-grid">
+            {serviciosFiltrados.length === 0 ? (
+              <p className="sin-resultados">
+                No se encontraron experiencias con los filtros seleccionados. Prueba limpiando los filtros.
+              </p>
+            ) : (
+              <div className="grid-resultados">
+                {serviciosFiltrados.map(renderTarjetaServicio)}
+              </div>
+            )}
+          </section>
+        ) : (
+          <div
+            ref={visorCarruselRef}
+            className={`visor-carrusel ${arrastrando ? 'arrastrando' : ''}`}
+            onMouseEnter={() => setPausado(true)}
+            onMouseLeave={() => {
+              setPausado(false);
+              terminarArrastre();
+            }}
+            onMouseDown={iniciarArrastre}
+            onMouseMove={moverArrastre}
+            onMouseUp={terminarArrastre}
+          >
+            <div className="track-carrusel">
+              {serviciosRecomendados.map(renderTarjetaServicio)}
+            </div>
           </div>
-        </div>
+        )}
       </main>
 
       {/* MODAL PLANIFICADOR IA */}

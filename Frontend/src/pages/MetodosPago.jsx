@@ -53,7 +53,7 @@ export default function MetodosPago({ servicio, usuarioId }) {
 
     setCargando(true);
     try {
-      const resp = await fetch('http://localhost:3000/api/pagos/procesar', {
+      const resp = await fetch('/api/pagos/procesar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -239,8 +239,8 @@ export default function MetodosPago({ servicio, usuarioId }) {
           {cargando
             ? 'Procesando transacción...'
             : montoEnLinea > 0
-            ? `Confirmar y Pagar $${montoEnLinea.toFixed(2)} MXN`
-            : 'Confirmar Apartado en Efectivo'}
+              ? `Confirmar y Pagar $${montoEnLinea.toFixed(2)} MXN`
+              : 'Confirmar Apartado en Efectivo'}
         </button>
       </form>
 

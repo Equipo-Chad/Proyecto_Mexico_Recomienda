@@ -197,10 +197,26 @@ export default function DetalleServicio() {
             ? Number(data.rating)
             : null;
 
+        const latRaw =
+          data.latitud !== undefined && data.latitud !== null && data.latitud !== ""
+            ? Number(data.latitud)
+            : null;
+        const lngRaw =
+          data.longitud !== undefined && data.longitud !== null && data.longitud !== ""
+            ? Number(data.longitud)
+            : null;
+
+        const coordsValidas =
+          Number.isFinite(latRaw) &&
+          Number.isFinite(lngRaw) &&
+          !(latRaw === 0 && lngRaw === 0);
+
         setServicio({
           id: data.id || data.id_servicio || id,
           titulo: data.titulo || data.nombre,
           ubicacion: data.ubicacion || "Ubicación comunitaria",
+          latitud: coordsValidas ? latRaw : null,
+          longitud: coordsValidas ? lngRaw : null,
           precio: data.precio,
           rating:
             totalResenasNum > 0 && Number.isFinite(promedioRaw)
@@ -237,7 +253,33 @@ export default function DetalleServicio() {
       .catch(() => setComentarios([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+  useEffect(() => {
+    if (!servicio) return;
+    const tieneCoords =
+      Number.isFinite(Number(servicio.latitud)) &&
+      Number.isFinite(Number(servicio.longitud)) &&
+      !(Number(servicio.latitud) === 0 && Number(servicio.longitud) === 0);
 
+    if (tieneCoords || !servicio.ubicacion) return;
+
+    fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
+        servicio.ubicacion
+      )}`
+    )
+      .then((res) => (res.ok ? res.json() : []))
+      .then((res) => {
+        if (Array.isArray(res) && res[0]?.lat && res[0]?.lon) {
+          setServicio((prev) => ({
+            ...prev,
+            latitud: Number(res[0].lat),
+            longitud: Number(res[0].lon),
+          }));
+        }
+      })
+      .catch(() => {});
+  }, [servicio?.id, servicio?.latitud, servicio?.longitud, servicio?.ubicacion]);
+  
   useEffect(() => {
     if (!servicio) return;
     const srvIdNum = Number(servicio.id);

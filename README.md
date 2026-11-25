@@ -1,11 +1,11 @@
-# 🌿 Turismo Sustentable — Plataforma Digital Descentralizada "México Recomienda"
+# 🌿 Turismo Sustentable — Plataforma Digital "México Recomienda"
 
 <div align="center">
 
 [![IPN - ESCOM](https://img.shields.io/badge/IPN-ESCOM-claret?style=for-the-badge&logo=icloud)](https://www.escom.ipn.mx/)
 [![Ingeniería en Inteligencia Artificial](https://img.shields.io/badge/Carrera-Ingeniería%20en%20Inteligencia%20Artificial-blue?style=for-the-badge)](https://www.escom.ipn.mx/)
-[![Status](https://img.shields.io/badge/Status-En%20Desarrollo-success?style=for-the-badge)]()
-[![Architecture](https://img.shields.io/badge/Arquitectura-Microservicios%20y%20por%20Capas-informational?style=for-the-badge)]()
+[![Status](https://img.shields.io/badge/Status-Funcional%20%2F%20En%20Integración-success?style=for-the-badge)]()
+[![Architecture](https://img.shields.io/badge/Arquitectura-Modular%20por%20Capas%20%26%20API%20REST-informational?style=for-the-badge)]()
 
 </div>
 
@@ -16,8 +16,8 @@
 2. [Justificación del Proyecto](#-justificación-del-proyecto)
 3. [Objetivos](#-objetivos)
 4. [Arquitectura del Sistema](#-arquitectura-del-sistema)
-5. [Módulos Principales](#-módulos-principales)
-6. [Flujo de Datos y Repositorios](#-flujo-de-datos-y-repositorios)
+5. [Módulos Implementados](#-módulos-implementados)
+6. [Persistencia de Datos y Servicios Cloud](#-persistencia-de-datos-y-servicios-cloud)
 7. [Stack Tecnológico](#-stack-tecnológico)
 8. [Equipo de Desarrollo](#-equipo-de-desarrollo)
 
@@ -31,52 +31,56 @@ Asimismo, las agencias de viajes tradicionales (*OTA's*) imponen comisiones elev
 ---
 
 ## 💡 2. Justificación del Proyecto
-* **Impacto Social y Ambiental:** El proyecto busca empoderar económicamente a comunidades locales y cooperativas indígenas, fomentando el comercio justo, prácticas de bajo impacto ambiental, concientización ecológica y monitoreo de parámetros sustentables.
-* **Viabilidad Económica:** Presenta una relación beneficio-costo atractiva de **1.25**. Por cada peso invertido en el desarrollo, se proyecta obtener $1.25 MXN en retornos durante el primer año, logrando sostenibilidad financiera mediante comisiones justas (15%) y modelos de suscripción.
+* **Impacto Social y Ambiental:** Empodera económicamente a comunidades locales y anfitriones independientes, fomentando el comercio justo, prácticas de bajo impacto ambiental y el respeto al límite de carga de cada actividad.
+* **Viabilidad Económica:** Presenta una relación beneficio-costo de **1.25** proyectada durante el primer año, logrando sostenibilidad financiera mediante esquemas de comisión justa (15%).
 
 ---
 
 ## 🎯 3. Objetivos
 
 ### **Objetivo General**
-Desarrollar una plataforma digital escalable basada en una **arquitectura de microservicios y por capas** que funcione como directorio y enlace directo entre turistas y prestadores de servicios locales en México, con el fin de promover el turismo sustentable y reducir la fuga de valor por intermediarios.
+Desarrollar una plataforma web basada en una **arquitectura modular por capas y API REST** que funcione como directorio y enlace directo entre turistas y prestadores de servicios locales en México, promoviendo el turismo sustentable y reduciendo la fuga de valor por intermediarios.
 
 ### **Objetivos Específicos**
-* Integrar geolocalización para potenciar destinos alternativos.
-* Implementar un sistema inteligente (IA) capaz de generar planes de viaje ajustados dinámicamente a los intereses y presupuesto del usuario[cite: 14].
-* Fomentar la redistribución del turismo respetando estrictamente los límites de carga ecológica (SEMARNAT / CONANP).
+* Integrar geolocalización interactiva para visibilizar destinos y experiencias comunitarias alternativas.
+* Implementar recomendaciones personalizadas e inteligencia artificial para armar planes de viaje ajustados a los intereses y presupuesto del usuario.
+* Fomentar la redistribución del turismo respetando los límites de capacidad de carga definidos por cada anfitrión.
 
 ---
 
 ## 🏗️ 4. Arquitectura del Sistema
-El sistema se encuentra estructurado bajo una **Arquitectura de Microservicios y por Capas**, implementando un patrón de diseño *API-First*:
-* **Capa de Presentación:** Desarrollada en React, gestionando dashboards independientes para turistas, locatarios y vistas dinámicas de servicios.
-* **Capa de Negocio / API Gateway:** Orquestada en Node.js y Express para la intercomunicación segura de servicios.
-* **Capa de Datos:** Repositorios relacionales y bases especializadas para la persistencia de perfiles, transacciones y catálogos.
+El sistema está construido bajo una **Arquitectura Modular por Capas (Cliente-Servidor)** con comunicación mediante **API REST**:
+* **Capa de Presentación (Frontend):** Aplicación SPA desarrollada en **React 19** y **React Router**, con vistas diferenciadas para turistas, locatarios, detalle de servicios, favoritos y chat.
+* **Capa de Lógica de Negocio (Backend):** Servidor **Node.js** con **Express** que expone los endpoints `/api`, `/api/servicios`, `/api/chat`, `/api/itinerarios`, `/api/pagos` y `/api/ia`, además de servir la compilación estática de producción.
+* **Módulo de Inteligencia Artificial:** Integración con **Google Gemini** (vía FastAPI / backend) para la generación asistida de itinerarios personalizados.
+* **Capa de Datos:** Persistencia relacional en **MySQL** mediante **Sequelize ORM** y almacenamiento multimedia en **Azure Blob Storage**.
 
 ---
 
-## 🧩 5. Módulos Principales
-* **Búsqueda y Mapas:** Buscador interactivo dotado con API cartográfica y filtros multicriterio avanzados (presupuesto, intereses específicos, ubicación).
-* **IA y Recomendaciones:** Generación automatizada de itinerarios asistida por Machine Learning y algoritmos de optimización presupuestal.
-* **Productos y Pagos:** Catálogo autogestionable por los locatarios locales y procesamiento seguro de transacciones.
-* **Comunicación:** Asistente virtual (Chatbot NLP) y canales de mensajería directa en tiempo real entre el turista y el prestador de servicios.
+## 🧩 5. Módulos Implementados
+* **Exploración, Filtros y Recomendaciones:** Catálogo dinámico que ordena los servicios según las preferencias registradas por el turista (`✨ Para ti`), con filtros por categoría, etiquetas de actividad y búsqueda por texto.
+* **Geolocalización con Mapas Interactivos:** Selección y visualización de ubicaciones mediante **Leaflet** y **OpenStreetMap (Nominatim)** con búsqueda de direcciones y ajuste de marcador.
+* **Gestión de Servicios (Panel Locatario):** Alta, edición completa (precio, cupo máximo, estado, etiquetas, ubicación y fotografía) y control de disponibilidad.
+* **Reseñas, Favoritos y Moderación:** Lista de favoritos por usuario, sistema de calificación con estrellas, reacciones (*likes*) en comentarios y módulo de reportes de servicio.
+* **Reservaciones y Pagos:** Cálculo por número de personas respetando el límite de carga, simulación de procesamiento de pago y generación de comprobante/folio.
+* **Comunicación Directa:** Mensajería integrada entre turista y locatario asociada al servicio de interés.
+* **Planificador Inteligente (IA):** Formulario de generación de itinerarios por destino, días, presupuesto y número de viajeros.
 
 ---
 
-## 💾 6. Flujo de Datos y Repositorios
-Para garantizar la seguridad de la información (cumpliendo con la **LFPDPPP**) y un rendimiento óptimo, el almacenamiento se divide en:
-1. **Base Relacional (MySQL):** Gestión de perfiles de usuarios, catálogo oficial de ofertas y transacciones financieras.
-2. **Base Vectorial (ChromaDB):** Almacenamiento de *embeddings* optimizados para el motor de recomendación inteligente.
-3. **Base Documental / Almacenamiento (MongoDB / AWS S3):** Historial de chats interactivos, registros multimedia y evidencias fotográficas.
+## 💾 6. Persistencia de Datos y Servicios Cloud
+1. **Base de Datos Relacional (MySQL + Sequelize):** Almacena perfiles de usuarios y preferencias, catálogo de servicios turísticos, coordenadas geográficas, favoritos, reseñas/comentarios, reportes, mensajes de chat y reservaciones.
+2. **Almacenamiento Multimedia (Azure Blob Storage):** Gestión y hospedaje en la nube de las fotografías subidas por los locatarios para sus servicios.
+3. **Servicios Cartográficos (OpenStreetMap / Nominatim):** Geocodificación directa e inversa sin dependencia de claves propietarias.
 
 ---
 
 ## 🛠️ 7. Stack Tecnológico
-* **Frontend:** React, React Router, JavaScript, CSS Modules / Estilos personalizados.
-* **Backend:** Node.js, Express, Sequelize ORM.
-* **Base de Datos:** MySQL (con soporte de conexión mediante pool y sockets).
-* **Entorno de Trabajo:** Linux WSL / GitHub Codespaces, Git y VS Code.
+* **Frontend:** React 19, React Router v7, Leaflet, React-Leaflet, Lucide Icons, CSS3.
+* **Backend:** Node.js, Express, Sequelize ORM, Multer.
+* **Base de Datos y Nube:** MySQL, Azure Blob Storage, Azure App Service.
+* **Inteligencia Artificial:** Google Gemini API / Python FastAPI.
+* **Control de Versiones:** Git y GitHub.
 
 ---
 
@@ -86,7 +90,7 @@ Para garantizar la seguridad de la información (cumpliendo con la **LFPDPPP**) 
 **Unidad de Aprendizaje:** Ingeniería de Software para Sistemas Inteligentes  
 **Equipo 1:** Turismo Sustentable  
 
-* **Monroy Pastrana Rodrigo**.
-* **Herrera Monroy Abraham Andre**.
-* **Romero Rosales Lino Ehecatl**.
-* **Martinez Perez Bryan Adrian**.
+* **Monroy Pastrana Rodrigo**
+* **Herrera Monroy Abraham Andre**
+* **Romero Rosales Lino Ehecatl**
+* **Martinez Perez Bryan Adrian**

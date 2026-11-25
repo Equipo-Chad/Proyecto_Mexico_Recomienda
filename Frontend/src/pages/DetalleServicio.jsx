@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import MetodosPago from "./MetodosPago";
 import "../styles/DetalleServicio.css";
+import SelectorMapa from "../components/SelectorMapa";
 
 const IMAGEN_RESPALDO_SERVICIO =
   "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80";

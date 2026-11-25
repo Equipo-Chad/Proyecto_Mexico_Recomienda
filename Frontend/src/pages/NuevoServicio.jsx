@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/NuevoServicio.css';
 
+import SelectorMapa from "../components/SelectorMapa";
 const LISTA_PREFERENCIAS = [
   { id: 'naturaleza', etiqueta: 'Naturaleza & Ecosistemas', emoji: '🌿' },
   { id: 'alpinismo', etiqueta: 'Alpinismo & Senderismo', emoji: '🏔️' },
@@ -315,7 +316,16 @@ export default function NuevoServicio() {
                 )}
               </div>
             </div>
-
+            <SelectorMapa
+              editable={true}
+              direccion={form.ubicacion}
+              latitud={form.latitud}
+              longitud={form.longitud}
+              tituloLugar={form.nombre || "Nuevo servicio"}
+              onCambioUbicacion={({ ubicacion, latitud, longitud }) =>
+                setForm((prev) => ({ ...prev, ubicacion, latitud, longitud }))
+              }
+            />
             <div className="nuevo-servicio-campo">
               <label htmlFor="descripcion">Descripción *</label>
               <textarea

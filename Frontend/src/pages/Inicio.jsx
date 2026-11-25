@@ -156,7 +156,7 @@ const Inicio = () => {
   const hasDraggedRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
-  const [favoritosAbiertos, setFavoritosAbiertos] = useState(false);
+
   
   const [servicios, setServicios] = useState(SERVICIOS_DEFAULT);
   const [pausado, setPausado] = useState(false);
@@ -171,7 +171,7 @@ const Inicio = () => {
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
   const [etiquetaActiva, setEtiquetaActiva] = useState('');
   const [soloMisPreferencias, setSoloMisPreferencias] = useState(false);
-  const idUsuarioSesion = usuario?.id_usuario || usuario?.id || null;
+
 
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false

@@ -538,7 +538,6 @@ const Inicio = () => {
                     className="icono-solo"
                     onClick={() => {
                       setMenuAbierto(!menuAbierto);
-                      setFavoritosAbiertos(false);
                     }}
                   >
                     👤

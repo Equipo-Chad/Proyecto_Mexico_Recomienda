@@ -27,7 +27,6 @@ export default function DetalleServicio() {
   const [cargando, setCargando] = useState(true);
   const [mostrarPagos, setMostrarPagos] = useState(false);
 
-  // Sesión del usuario
   const [usuario, setUsuario] = useState(() => {
     try {
       const raw = localStorage.getItem("usuario");
@@ -48,21 +47,16 @@ export default function DetalleServicio() {
   const [actualizandoFavorito, setActualizandoFavorito] = useState(false);
   const [mensajeFavorito, setMensajeFavorito] = useState("");
 
-  // Calificación por estrellas
-  const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(0);
+  // Reseñas fusionadas (estrellas + comentario + likes)
+  const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(5);
   const [estrellasHover, setEstrellasHover] = useState(0);
-  const [enviandoCalificacion, setEnviandoCalificacion] = useState(false);
-  const [mensajeCalificacion, setMensajeCalificacion] = useState("");
-
-  // Comentarios fusionados con calificación y likes
   const [comentarios, setComentarios] = useState([]);
   const [nuevoComentario, setNuevoComentario] = useState("");
-  const [estrellasComentario, setEstrellasComentario] = useState(5);
   const [comentariosLikeados, setComentariosLikeados] = useState([]);
   const [enviandoComentario, setEnviandoComentario] = useState(false);
   const [mensajeComentario, setMensajeComentario] = useState("");
 
-  // Sistema de reportes
+  // Reportes
   const [mostrarReporte, setMostrarReporte] = useState(false);
   const [motivoReporte, setMotivoReporte] = useState(
     "Incumplimiento de normas ambientales / límite de carga"
@@ -182,7 +176,6 @@ export default function DetalleServicio() {
   useEffect(() => {
     setCargando(true);
     setMensajeFavorito("");
-    setMensajeCalificacion("");
     setMensajeComentario("");
 
     fetch(`/api/servicios/${id}`)
@@ -192,9 +185,12 @@ export default function DetalleServicio() {
       })
       .then((data) => {
         const cupoNum = Number(data.limite_carga || data.cupoMaximo);
-        const totalResenasNum = Number(data.total_resenas ?? data.totalResenas ?? 0);
+        const totalResenasNum = Number(
+          data.total_resenas ?? data.totalResenas ?? 0
+        );
         const promedioRaw =
-          data.calificacion_promedio !== undefined && data.calificacion_promedio !== null
+          data.calificacion_promedio !== undefined &&
+          data.calificacion_promedio !== null
             ? Number(data.calificacion_promedio)
             : data.rating !== undefined && data.rating !== null
             ? Number(data.rating)
@@ -206,7 +202,9 @@ export default function DetalleServicio() {
           ubicacion: data.ubicacion || "Ubicación comunitaria",
           precio: data.precio,
           rating:
-            totalResenasNum > 0 && Number.isFinite(promedioRaw) ? promedioRaw : null,
+            totalResenasNum > 0 && Number.isFinite(promedioRaw)
+              ? promedioRaw
+              : null,
           totalResenas: totalResenasNum,
           locatarioId: data.id_locatario || "Don_Juan_Perez",
           locatarioNombre:
@@ -239,7 +237,6 @@ export default function DetalleServicio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // Sincronizar estado de favorito con el usuario y servicio actual
   useEffect(() => {
     if (!servicio) return;
     const srvIdNum = Number(servicio.id);
@@ -318,9 +315,6 @@ export default function DetalleServicio() {
         const actualizado = { ...usuario, favoritos: listaActualizada };
         setUsuario(actualizado);
         localStorage.setItem("usuario", JSON.stringify(actualizado));
-        setMensajeFavorito(
-          nuevoEstado ? "Guardado en tus favoritos." : "Eliminado de favoritos."
-        );
       } else {
         setMensajeFavorito(data.error || "No se pudo actualizar favoritos.");
       }
@@ -331,95 +325,81 @@ export default function DetalleServicio() {
     }
   };
 
-  const manejarCalificar = async (valor) => {
-    if (enviandoCalificacion) return;
-    setEstrellasSeleccionadas(valor);
-    setEstrellasComentario(valor);
-    setEnviandoCalificacion(true);
-    setMensajeCalificacion("");
-
-    try {
-      const resp = await fetch(`/api/servicios/${servicio.id}/calificar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calificacion: valor, id_usuario: usuarioId }),
-      });
-      const data = await resp.json();
-
-      if (resp.ok) {
-        setServicio((prev) => ({
-          ...prev,
-          rating: data.calificacion_promedio ?? valor,
-          totalResenas: data.total_resenas ?? (prev.totalResenas || 0) + 1,
-        }));
-        setMensajeCalificacion(
-          `¡Gracias! Calificaste este servicio con ${valor} estrella${
-            valor > 1 ? "s" : ""
-          }.`
-        );
-      } else {
-        setMensajeCalificacion(
-          data.error || "No se pudo registrar tu calificación."
-        );
-      }
-    } catch {
-      const totalActual = servicio.totalResenas || 0;
-      const nuevoTotal = totalActual + 1;
-      const baseActual = totalActual > 0 && servicio.rating != null ? servicio.rating : valor;
-      const nuevoPromedio = Number(
-        ((baseActual * totalActual + valor) / nuevoTotal).toFixed(2)
-      );
-      setServicio((prev) => ({
-        ...prev,
-        rating: nuevoPromedio,
-        totalResenas: nuevoTotal,
-      }));
-      setMensajeCalificacion(
-        `Calificación de ${valor} estrella${valor > 1 ? "s" : ""} registrada.`
-      );
-    } finally {
-      setEnviandoCalificacion(false);
-    }
-  };
-
+  // Fusiona calificación + comentario en un solo envío y actualiza el promedio general
   const manejarPublicarComentario = async (e) => {
     e.preventDefault();
     if (!nuevoComentario.trim() || enviandoComentario) return;
 
     setEnviandoComentario(true);
     setMensajeComentario("");
-
-    const calificacionAsignada = estrellasSeleccionadas || estrellasComentario || null;
+    const calificacionElegida = Number(estrellasSeleccionadas) || 5;
 
     try {
-      const resp = await fetch(`/api/servicios/${servicio.id}/comentarios`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id_usuario: usuarioId,
-          autor_nombre: usuario?.nombre || "Viajero",
-          contenido: nuevoComentario.trim(),
-          calificacion: calificacionAsignada,
+      const [respCom, respCalif] = await Promise.all([
+        fetch(`/api/servicios/${servicio.id}/comentarios`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id_usuario: usuarioId,
+            autor_nombre: usuario?.nombre || "Viajero",
+            contenido: nuevoComentario.trim(),
+            calificacion: calificacionElegida,
+          }),
         }),
-      });
-      const data = await resp.json();
+        fetch(`/api/servicios/${servicio.id}/calificar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            calificacion: calificacionElegida,
+            id_usuario: usuarioId,
+          }),
+        }),
+      ]);
 
-      if (resp.ok) {
+      const dataCom = await respCom.json();
+      const dataCalif = respCalif.ok ? await respCalif.json() : null;
+
+      if (respCom.ok) {
         const comentarioCreado = {
-          ...data,
-          calificacion: data.calificacion ?? calificacionAsignada,
-          likes: Number(data.likes ?? 0),
+          ...dataCom,
+          calificacion: dataCom.calificacion ?? calificacionElegida,
+          likes: Number(dataCom.likes ?? 0),
         };
         setComentarios((prev) => [comentarioCreado, ...prev]);
         setNuevoComentario("");
-        setMensajeComentario("Comentario publicado correctamente.");
+
+        if (dataCalif) {
+          setServicio((prev) => ({
+            ...prev,
+            rating: dataCalif.calificacion_promedio ?? calificacionElegida,
+            totalResenas:
+              dataCalif.total_resenas ?? (prev.totalResenas || 0) + 1,
+          }));
+        } else {
+          const totalActual = servicio.totalResenas || 0;
+          const nuevoTotal = totalActual + 1;
+          const baseActual =
+            totalActual > 0 && servicio.rating != null
+              ? servicio.rating
+              : calificacionElegida;
+          const nuevoPromedio = Number(
+            ((baseActual * totalActual + calificacionElegida) / nuevoTotal).toFixed(2)
+          );
+          setServicio((prev) => ({
+            ...prev,
+            rating: nuevoPromedio,
+            totalResenas: nuevoTotal,
+          }));
+        }
+
+        setMensajeComentario("Reseña publicada correctamente.");
       } else {
         setMensajeComentario(
-          data.error || "No se pudo publicar el comentario."
+          dataCom.error || "No se pudo publicar la reseña."
         );
       }
     } catch {
-      setMensajeComentario("Error de conexión al publicar tu comentario.");
+      setMensajeComentario("Error de conexión al publicar tu reseña.");
     } finally {
       setEnviandoComentario(false);
     }
@@ -467,7 +447,7 @@ export default function DetalleServicio() {
         }
       }
     } catch {
-      // Mantiene actualización visual en el cliente
+      // Mantiene estado visual
     }
   };
 
@@ -526,9 +506,15 @@ export default function DetalleServicio() {
               type="button"
               onClick={manejarToggleFavorito}
               disabled={actualizandoFavorito}
-              className={`btn-favorito ${esFavorito ? "activo" : ""}`}
+              className="btn-favorito-icono"
+              title={
+                esFavorito ? "Quitar de favoritos" : "Guardar en favoritos"
+              }
+              aria-label={
+                esFavorito ? "Quitar de favoritos" : "Guardar en favoritos"
+              }
             >
-              {esFavorito ? "❤️ En favoritos" : "🤍 Guardar en favorito"}
+              {esFavorito ? "❤️" : "🤍"}
             </button>
 
             <button
@@ -548,7 +534,6 @@ export default function DetalleServicio() {
           <p className="detalle-mensaje-aviso">{mensajeFavorito}</p>
         )}
 
-        {/* Formulario desplegable de reporte */}
         {mostrarReporte && (
           <form onSubmit={manejarEnviarReporte} className="detalle-reporte-box">
             <h3>Reportar irregularidad en este servicio</h3>
@@ -614,7 +599,6 @@ export default function DetalleServicio() {
 
         <p className="detalle-descripcion">{servicio.descripcion}</p>
 
-        {/* Detalles adicionales */}
         <div className="detalle-info-box">
           <p>
             <strong>Ofrecido por:</strong> {servicio.locatarioNombre}
@@ -623,8 +607,7 @@ export default function DetalleServicio() {
             <strong>Capacidad máxima:</strong> {servicio.cupoMaximo}
           </p>
           <p className="detalle-precio">
-            ${servicio.precio} MXN{" "}
-            <span>/ precio por actividad</span>
+            ${servicio.precio} MXN <span>/ precio por actividad</span>
           </p>
 
           {servicio.incluye && (
@@ -639,41 +622,6 @@ export default function DetalleServicio() {
           )}
         </div>
 
-        {/* Sistema de calificación interactivo de 5 estrellas */}
-        <div className="detalle-calificar-box">
-          <div className="detalle-estrellas-fila">
-            <strong>Califica esta experiencia sustentable:</strong>
-
-            <div className="detalle-estrellas-grupo">
-              {[1, 2, 3, 4, 5].map((estrella) => {
-                const activa =
-                  estrella <= (estrellasHover || estrellasSeleccionadas);
-                return (
-                  <button
-                    key={estrella}
-                    type="button"
-                    title={`Calificar con ${estrella} estrella${
-                      estrella > 1 ? "s" : ""
-                    }`}
-                    onMouseEnter={() => setEstrellasHover(estrella)}
-                    onMouseLeave={() => setEstrellasHover(0)}
-                    onClick={() => manejarCalificar(estrella)}
-                    disabled={enviandoCalificacion}
-                    className={`detalle-estrella-btn ${activa ? "activa" : ""}`}
-                  >
-                    ★
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {mensajeCalificacion && (
-            <span className="detalle-mensaje-exito">{mensajeCalificacion}</span>
-          )}
-        </div>
-
-        {/* Acciones principales */}
         <div className="detalle-acciones-principales">
           <button
             type="button"
@@ -700,38 +648,43 @@ export default function DetalleServicio() {
           </button>
         </div>
 
-        {/* Módulo de métodos de pago */}
         {mostrarPagos && (
           <MetodosPago servicio={servicio} usuarioId={usuarioId} />
         )}
 
-        {/* Sección fusionada de calificación, comentarios y corazoncitos */}
+        {/* Reseñas fusionadas: estrellas interactivas + caja fija + corazoncito */}
         <div className="detalle-comentarios-section">
-          <h3>
-            💬 Reseñas y comentarios ({comentariosOrdenados.length})
-          </h3>
+          <h3>💬 Reseñas y comentarios ({comentariosOrdenados.length})</h3>
 
           <form onSubmit={manejarPublicarComentario} className="comentario-form">
-            <div className="comentario-selector-estrellas">
-              <span>Tu calificación en esta reseña:</span>
-              <select
-                value={estrellasSeleccionadas || estrellasComentario}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setEstrellasComentario(val);
-                  setEstrellasSeleccionadas(val);
-                }}
-              >
-                <option value={5}>★★★★★ (5/5)</option>
-                <option value={4}>★★★★☆ (4/5)</option>
-                <option value={3}>★★★☆☆ (3/5)</option>
-                <option value={2}>★★☆☆☆ (2/5)</option>
-                <option value={1}>★☆☆☆☆ (1/5)</option>
-              </select>
+            <div className="comentario-estrellas-selector">
+              <span>Califica esta experiencia:</span>
+
+              <div className="comentario-estrellas-fila">
+                {[1, 2, 3, 4, 5].map((estrella) => {
+                  const activa =
+                    estrella <= (estrellasHover || estrellasSeleccionadas);
+                  return (
+                    <button
+                      key={estrella}
+                      type="button"
+                      title={`${estrella} estrella${estrella > 1 ? "s" : ""}`}
+                      onMouseEnter={() => setEstrellasHover(estrella)}
+                      onMouseLeave={() => setEstrellasHover(0)}
+                      onClick={() => setEstrellasSeleccionadas(estrella)}
+                      className={`btn-estrella-resena ${
+                        activa ? "activa" : ""
+                      }`}
+                    >
+                      ★
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <textarea
-              rows="2"
+              className="comentario-textarea-fija"
               placeholder={
                 usuario
                   ? `Comparte tu experiencia como ${usuario.nombre}...`
@@ -763,7 +716,9 @@ export default function DetalleServicio() {
                 const idCom = com.id_comentario ?? com.id ?? idx;
                 const likesTotal = Number(com.likes ?? com.total_likes ?? 0);
                 const liked = comentariosLikeados.includes(idCom);
-                const estrellasCom = Number(com.calificacion ?? com.estrellas ?? 0);
+                const estrellasCom = Number(
+                  com.calificacion ?? com.estrellas ?? 0
+                );
 
                 return (
                   <div key={idCom} className="comentario-card">
@@ -778,24 +733,27 @@ export default function DetalleServicio() {
                         )}
                       </div>
 
-                      {com.createdAt && (
-                        <span className="comentario-fecha">
-                          {new Date(com.createdAt).toLocaleDateString("es-MX")}
-                        </span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => manejarLikeComentario(com)}
+                        className="btn-like-corazon"
+                        title="Me gusta"
+                        aria-label="Me gusta"
+                      >
+                        <span>{liked ? "❤️" : "🤍"}</span>
+                        <span className="like-contador">{likesTotal}</span>
+                      </button>
                     </div>
 
                     <p className="comentario-texto">{com.contenido}</p>
 
-                    <button
-                      type="button"
-                      onClick={() => manejarLikeComentario(com)}
-                      className={`btn-like-comentario ${liked ? "liked" : ""}`}
-                      title="Marcar comentario como útil"
-                    >
-                      <span>{liked ? "❤️" : "🤍"}</span>
-                      <span>{likesTotal}</span>
-                    </button>
+                    {com.createdAt && (
+                      <div className="comentario-footer-fecha">
+                        <span className="comentario-fecha">
+                          {new Date(com.createdAt).toLocaleDateString("es-MX")}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 );
               })}

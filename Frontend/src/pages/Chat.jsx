@@ -63,8 +63,8 @@ export default function Chat() {
   const [modoHumano, setModoHumano] = useState(miRol === "Locatario");
   const [mensajeInput, setMensajeInput] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [borrando, setBorrando] = useState(false);
 
-  // Asegurar que la ventana principal siempre inicie arriba al entrar al chat
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -91,7 +91,6 @@ export default function Chat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idTuristaNum, idLocatarioStr]);
 
-  // Desplazar únicamente el contenedor interno cuando llegan mensajes nuevos
   useEffect(() => {
     const totalActual = historialBot.length + mensajesBD.length;
     if (totalActual !== totalPrevioRef.current && contenedorMensajesRef.current) {
@@ -155,6 +154,33 @@ export default function Chat() {
     }
   };
 
+  const borrarConversacion = async () => {
+    if (borrando) return;
+    const confirmado = window.confirm(
+      `¿Seguro que deseas borrar todo el historial de chat con ${nombreEncabezado}? Esta acción eliminará la conversación para ambos.`
+    );
+    if (!confirmado) return;
+
+    setBorrando(true);
+    try {
+      const resp = await fetch(
+        `/api/chat/conversacion?id_turista=${idTuristaNum}&id_locatario=${encodeURIComponent(idLocatarioStr)}`,
+        { method: "DELETE" }
+      );
+      if (resp.ok) {
+        setMensajesBD([]);
+        totalPrevioRef.current = 0;
+        navigate("/locatario");
+      } else {
+        alert("No se pudo borrar la conversación.");
+      }
+    } catch (err) {
+      console.error("Error al borrar chat:", err);
+    } finally {
+      setBorrando(false);
+    }
+  };
+
   return (
     <div
       style={{
@@ -195,25 +221,50 @@ export default function Chat() {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          title="Cerrar chat"
-          style={{
-            width: "auto",
-            flexShrink: 0,
-            padding: "6px 12px",
-            backgroundColor: "rgba(255,255,255,0.18)",
-            border: "none",
-            borderRadius: "8px",
-            color: "white",
-            cursor: "pointer",
-            fontWeight: "bold",
-            fontSize: "14px"
-          }}
-        >
-          ← Volver
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+          {miRol === "Locatario" && (
+            <button
+              type="button"
+              onClick={borrarConversacion}
+              disabled={borrando}
+              title="Eliminar esta conversación"
+              style={{
+                width: "auto",
+                flexShrink: 0,
+                padding: "6px 12px",
+                backgroundColor: "#c0392b",
+                border: "none",
+                borderRadius: "8px",
+                color: "white",
+                cursor: "pointer",
+                fontWeight: "bold",
+                fontSize: "13px"
+              }}
+            >
+              {borrando ? "Borrando..." : "🗑️ Borrar chat"}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            title="Cerrar chat"
+            style={{
+              width: "auto",
+              flexShrink: 0,
+              padding: "6px 12px",
+              backgroundColor: "rgba(255,255,255,0.18)",
+              border: "none",
+              borderRadius: "8px",
+              color: "white",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "14px"
+            }}
+          >
+            ← Volver
+          </button>
+        </div>
       </div>
 
       {/* Área de mensajes con scroll interno */}
@@ -296,7 +347,7 @@ export default function Chat() {
         })}
       </div>
 
-      {/* Pie del chat: opciones rápidas o formulario de envío */}
+      {/* Pie del chat */}
       {!modoHumano ? (
         <div
           style={{

@@ -41,14 +41,21 @@ const DashboardTurista = () => {
 
   return (
     <div className="turista-dashboard">
-      {/* Navbar limpia y alineada */}
+      {/* Barra superior unificada con la Página Principal */}
       <nav className="turista-navbar">
         <div className="turista-logo">
-          <Link to="/inicio">🌿 Mexico Recomienda</Link>
+          <Link to="/inicio">
+            <span className="turista-logo-icono">🌿</span>
+            <div>
+              <strong>Mexico Recomienda</strong>
+              <small>Alianza Turismo Komuni</small>
+            </div>
+          </Link>
         </div>
 
         <div className="turista-perfil">
           <span className="turista-rol">Panel de Turista</span>
+
           <div className="turista-usuario-info">
             <span className="turista-icono">👤</span>
             <div>
@@ -56,9 +63,15 @@ const DashboardTurista = () => {
               <p className="turista-estado">🟢 Sesión Activa</p>
             </div>
           </div>
-          <button type="button" onClick={volverAlInicio} className="turista-btn-salir">
-            ← Volver al Inicio
-          </button>
+
+          <div className="turista-nav-acciones">
+            <Link to="/" className="turista-btn-principal">
+              🏛️ Página Principal
+            </Link>
+            <button type="button" onClick={volverAlInicio} className="turista-btn-salir">
+              ← Volver al Inicio
+            </button>
+          </div>
         </div>
       </nav>
 

@@ -149,4 +149,28 @@ router.post('/enviar', async (req, res) => {
     }
 });
 
+// DELETE /api/chat/conversacion?id_turista=4&id_locatario=2
+router.delete('/conversacion', async (req, res) => {
+    try {
+        const id_turista = Number(req.query.id_turista);
+        const id_locatario = String(req.query.id_locatario || '').trim();
+
+        if (!id_turista || !id_locatario) {
+            return res.status(400).json({ error: 'Faltan parámetros para borrar la conversación' });
+        }
+
+        const eliminados = await Mensaje.destroy({
+            where: { id_turista, id_locatario },
+        });
+
+        res.json({
+            mensaje: 'Conversación eliminada correctamente',
+            eliminados,
+        });
+    } catch (error) {
+        console.error('Error al borrar conversación:', error);
+        res.status(500).json({ error: 'Error al borrar la conversación' });
+    }
+});
+
 module.exports = router;

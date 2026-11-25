@@ -71,7 +71,8 @@ const DashboardLocatario = () => {
     const sesionGuardada = localStorage.getItem('usuario');
     if (sesionGuardada) {
       try {
-        const datos = JSON.parse(sesionGuardada);
+        const parsed = JSON.parse(sesionGuardada);
+        const datos = parsed?.usuario || parsed;
         if (datos && datos.nombre) {
           setUsuario((prev) => ({
             ...prev,
@@ -86,7 +87,7 @@ const DashboardLocatario = () => {
     }
   }, []);
 
-  // Consultar servicios desde el backend
+  // Consultar servicios y mensajes desde el backend
   useEffect(() => {
     const idLocatario = usuario?.id_usuario || usuario?.usuario?.id_usuario || usuario?.id;
     if (!idLocatario) return;
@@ -103,6 +104,7 @@ const DashboardLocatario = () => {
         const data = await res.json();
         const lista = Array.isArray(data) ? data : (data.servicios || []);
         setServicios(lista);
+
         fetch(`/api/chat/locatario/${idLocatario}`)
           .then((r) => (r.ok ? r.json() : []))
           .then((chats) => setConversaciones(Array.isArray(chats) ? chats : []))
@@ -220,12 +222,21 @@ const DashboardLocatario = () => {
 
   return (
     <div className="dashboard-locatario">
+      {/* Barra superior unificada con la Página Principal */}
       <nav className="dash-navbar">
         <div className="dash-logo">
-          <Link to="/inicio">🌿 Mexico Recomienda</Link>
+          <Link to="/inicio">
+            <span className="dash-logo-icono">🌿</span>
+            <div>
+              <strong>Mexico Recomienda</strong>
+              <small>Alianza Turismo Komuni</small>
+            </div>
+          </Link>
         </div>
+
         <div className="dash-perfil">
           <span className="dash-rol">Panel de Locatario</span>
+
           <div className="dash-usuario-info">
             <span className="dash-icono">👤</span>
             <div>
@@ -233,9 +244,15 @@ const DashboardLocatario = () => {
               <p className="dash-reputacion">⭐ {usuario.reputacion}/5</p>
             </div>
           </div>
-          <button type="button" onClick={volverAlInicio} className="dash-btn-salir">
-            ← Volver al Inicio
-          </button>
+
+          <div className="dash-nav-acciones">
+            <Link to="/" className="dash-btn-principal">
+              🏛️ Página Principal
+            </Link>
+            <button type="button" onClick={volverAlInicio} className="dash-btn-salir">
+              ← Volver al Inicio
+            </button>
+          </div>
         </div>
       </nav>
 

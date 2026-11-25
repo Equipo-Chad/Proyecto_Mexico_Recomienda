@@ -2,39 +2,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Inicio.css';
 
-// Dentro de Inicio():
-const [favoritosAbiertos, setFavoritosAbiertos] = useState(false);
-const [serviciosFavoritos, setServiciosFavoritos] = useState([]);
-const [cargandoFavoritos, setCargandoFavoritos] = useState(false);
-
-const idUsuarioSesion = usuario?.id_usuario || usuario?.id || null;
-
-const cargarFavoritos = async () => {
-  if (!idUsuarioSesion) return;
-  setCargandoFavoritos(true);
-  try {
-    const res = await fetch(`/api/servicios/favoritos/${idUsuarioSesion}`);
-    if (res.ok) {
-      const data = await res.json();
-      setServiciosFavoritos(Array.isArray(data) ? data.map(normalizarServicioBD) : []);
-    } else {
-      setServiciosFavoritos([]);
-    }
-  } catch {
-    setServiciosFavoritos([]);
-  } finally {
-    setCargandoFavoritos(false);
-  }
-};
-
-const toggleFavoritosDropdown = () => {
-  const siguiente = !favoritosAbiertos;
-  setFavoritosAbiertos(siguiente);
-  setMenuAbierto(false);
-  if (siguiente) {
-    cargarFavoritos();
-  }
-};
 
 const IMAGEN_FALLBACK =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80';
@@ -189,7 +156,9 @@ const Inicio = () => {
   const hasDraggedRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
-
+  const [favoritosAbiertos, setFavoritosAbiertos] = useState(false);
+  const [serviciosFavoritos, setServiciosFavoritos] = useState([]);
+  const [cargandoFavoritos, setCargandoFavoritos] = useState(false);
   const [servicios, setServicios] = useState(SERVICIOS_DEFAULT);
   const [pausado, setPausado] = useState(false);
   const [arrastrando, setArrastrando] = useState(false);
@@ -203,7 +172,34 @@ const Inicio = () => {
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
   const [etiquetaActiva, setEtiquetaActiva] = useState('');
   const [soloMisPreferencias, setSoloMisPreferencias] = useState(false);
+  const idUsuarioSesion = usuario?.id_usuario || usuario?.id || null;
 
+  const cargarFavoritos = async () => {
+    if (!idUsuarioSesion) return;
+    setCargandoFavoritos(true);
+    try {
+      const res = await fetch(`/api/servicios/favoritos/${idUsuarioSesion}`);
+      if (res.ok) {
+        const data = await res.json();
+        setServiciosFavoritos(Array.isArray(data) ? data.map(normalizarServicioBD) : []);
+      } else {
+        setServiciosFavoritos([]);
+      }
+    } catch {
+      setServiciosFavoritos([]);
+    } finally {
+      setCargandoFavoritos(false);
+    }
+  };
+
+  const toggleFavoritosDropdown = () => {
+    const siguiente = !favoritosAbiertos;
+    setFavoritosAbiertos(siguiente);
+    setMenuAbierto(false);
+    if (siguiente) {
+      cargarFavoritos();
+    }
+  };
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );

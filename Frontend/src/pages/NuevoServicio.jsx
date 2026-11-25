@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/NuevoServicio.css';
 
-import SelectorMapa from "../components/SelectorMapa";
+import SelectorMapa from "./SelectorMapa";
+
 const LISTA_PREFERENCIAS = [
   { id: 'naturaleza', etiqueta: 'Naturaleza & Ecosistemas', emoji: '🌿' },
   { id: 'alpinismo', etiqueta: 'Alpinismo & Senderismo', emoji: '🏔️' },

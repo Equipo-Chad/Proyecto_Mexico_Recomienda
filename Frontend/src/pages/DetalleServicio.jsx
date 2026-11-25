@@ -253,6 +253,7 @@ export default function DetalleServicio() {
       .catch(() => setComentarios([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+  
   useEffect(() => {
     if (!servicio) return;
     const tieneCoords =
@@ -278,8 +279,8 @@ export default function DetalleServicio() {
         }
       })
       .catch(() => {});
-  }, [servicio?.id, servicio?.latitud, servicio?.longitud, servicio?.ubicacion]);
-  
+  }, [servicio]);
+
   useEffect(() => {
     if (!servicio) return;
     const srvIdNum = Number(servicio.id);

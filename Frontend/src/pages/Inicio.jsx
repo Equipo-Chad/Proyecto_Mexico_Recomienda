@@ -557,7 +557,7 @@ const Inicio = () => {
                         className="item-dropdown"
                         onClick={() => setMenuAbierto(false)}
                       >
-                        ❤️ Mis Favoritos
+                        ❤️Favoritos
                       </Link>
                       <button
                         type="button"

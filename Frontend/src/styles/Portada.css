@@ -6,12 +6,14 @@
 
 /* --- Navbar Verde Esmeralda --- */
 .portada-navbar {
-  background-color: #46a575;
-  color: #ffffff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 42px;
+  background-color: #46a575 !important;
+  color: #ffffff !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 20px !important;
+  padding: 14px 42px !important;
   position: sticky;
   top: 0;
   z-index: 200;
@@ -19,58 +21,76 @@
 }
 
 .portada-marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
 }
 
 .marca-icono {
   font-size: 1.8rem;
+  line-height: 1;
 }
 
 .portada-marca strong {
   display: block;
-  font-size: 1rem;
-  line-height: 1.1;
+  font-size: 1.05rem;
+  line-height: 1.15;
 }
 
 .portada-marca small {
+  display: block;
   font-size: 0.78rem;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .portada-nav-links {
-  display: flex;
-  align-items: center;
-  gap: 22px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 24px !important;
+  flex-shrink: 0 !important;
 }
 
-.portada-nav-links > a {
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.portada-nav-links>a {
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
   transition: opacity 0.2s;
 }
 
-.portada-nav-links > a:hover {
-  opacity: 0.8;
+.portada-nav-links>a:hover {
+  opacity: 0.82;
 }
 
-/* --- Desplegable "Más" --- */
+/* --- Desplegable "Más" alineado en una sola línea --- */
 .portada-dropdown {
   position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
 }
 
 .btn-mas-dropdown {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 6px 10px;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  padding: 6px 10px !important;
+  border-radius: 6px !important;
+}
+
+.btn-mas-dropdown:hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .portada-dropdown-menu {
@@ -79,6 +99,8 @@
   right: 0;
   background-color: #46a575;
   border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  overflow: hidden;
   min-width: 195px;
   display: flex;
   flex-direction: column;
@@ -95,6 +117,11 @@
   text-align: right;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   transition: background-color 0.2s;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  cursor: pointer;
 }
 
 .dropdown-opcion:hover {
@@ -102,21 +129,24 @@
 }
 
 .btn-entrar-plataforma {
-  background-color: #f37021;
-  color: #ffffff;
-  border: none;
-  padding: 9px 18px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.86rem;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: background-color 0.2s, transform 0.2s;
+  width: auto !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background-color: #f37021 !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  font-size: 0.86rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  transition: background-color 0.2s, transform 0.2s !important;
 }
 
 .btn-entrar-plataforma:hover {
-  background-color: #d95d14;
-  transform: translateY(-1px);
+  background-color: #d95d14 !important;
+  transform: translateY(-1px) !important;
 }
 
 /* --- Hero Video / Imágenes --- */
@@ -144,11 +174,9 @@
 .portada-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(18, 42, 32, 0.28) 0%,
-    rgba(18, 42, 32, 0.52) 100%
-  );
+  background: linear-gradient(to bottom,
+      rgba(18, 42, 32, 0.28) 0%,
+      rgba(18, 42, 32, 0.52) 100%);
   z-index: 1;
 }
 
@@ -426,7 +454,7 @@
     width: 100%;
   }
 
-  .portada-nav-links > a,
+  .portada-nav-links>a,
   .btn-mas-dropdown {
     font-size: 0.8rem;
     padding: 4px 6px;

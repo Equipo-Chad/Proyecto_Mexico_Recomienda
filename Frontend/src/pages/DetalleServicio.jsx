@@ -3,8 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import MetodosPago from "./MetodosPago";
 
 export default function DetalleServicio() {
-  
-  
   const { id } = useParams();
   const navigate = useNavigate();
   const [servicio, setServicio] = useState(null);
@@ -16,9 +14,16 @@ export default function DetalleServicio() {
   const [estrellasHover, setEstrellasHover] = useState(0);
   const [enviandoCalificacion, setEnviandoCalificacion] = useState(false);
   const [mensajeCalificacion, setMensajeCalificacion] = useState("");
- 
+
+  // Estados para comentarios entre clientes
+  const [comentarios, setComentarios] = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState("");
+  const [enviandoComentario, setEnviandoComentario] = useState(false);
+  const [mensajeComentario, setMensajeComentario] = useState("");
+
   const IMAGEN_RESPALDO_SERVICIO =
-  "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80";
+    "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80";
+
   // Estados para sistema de reportes
   const [mostrarReporte, setMostrarReporte] = useState(false);
   const [motivoReporte, setMotivoReporte] = useState("Incumplimiento de normas ambientales / límite de carga");
@@ -122,7 +127,7 @@ export default function DetalleServicio() {
           rating: Number(data.calificacion_promedio || data.rating || 5.0),
           totalResenas: Number(data.total_resenas || 0),
           locatarioId: data.id_locatario || "Don_Juan_Perez",
-          locatarioNombre: data.locatarioNombre || "Locatario Local",
+          locatarioNombre: data.Usuario?.nombre || data.locatarioNombre || "Locatario Local",
           imagen:
             data.imagen && String(data.imagen).trim() !== ""
               ? data.imagen
@@ -139,6 +144,11 @@ export default function DetalleServicio() {
         setServicio(fallback);
         setCargando(false);
       });
+
+    fetch(`/api/servicios/${id}/comentarios`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((lista) => setComentarios(Array.isArray(lista) ? lista : []))
+      .catch(() => setComentarios([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -149,7 +159,7 @@ export default function DetalleServicio() {
       </p>
     );
   }
-  
+
   const sesionUsuario = localStorage.getItem("usuario");
   const usuario = sesionUsuario ? JSON.parse(sesionUsuario) : null;
   const usuarioId = usuario?.id_usuario || usuario?.id || null;
@@ -188,6 +198,39 @@ export default function DetalleServicio() {
       setMensajeCalificacion(`Calificación de ${valor} estrella${valor > 1 ? "s" : ""} registrada.`);
     } finally {
       setEnviandoCalificacion(false);
+    }
+  };
+
+  const manejarPublicarComentario = async (e) => {
+    e.preventDefault();
+    if (!nuevoComentario.trim() || enviandoComentario) return;
+
+    setEnviandoComentario(true);
+    setMensajeComentario("");
+
+    try {
+      const resp = await fetch(`/api/servicios/${servicio.id}/comentarios`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_usuario: usuarioId,
+          autor_nombre: usuario?.nombre || "Viajero",
+          contenido: nuevoComentario.trim()
+        })
+      });
+      const data = await resp.json();
+
+      if (resp.ok) {
+        setComentarios((prev) => [data, ...prev]);
+        setNuevoComentario("");
+        setMensajeComentario("Comentario publicado correctamente.");
+      } else {
+        setMensajeComentario(data.error || "No se pudo publicar el comentario.");
+      }
+    } catch {
+      setMensajeComentario("Error de conexión al publicar tu comentario.");
+    } finally {
+      setEnviandoComentario(false);
     }
   };
 
@@ -496,7 +539,15 @@ export default function DetalleServicio() {
       {/* Acciones principales */}
       <div style={{ display: "flex", gap: "12px" }}>
         <button
-          onClick={() => navigate(`/chat/${servicio.locatarioId}`)}
+          onClick={() =>
+            navigate(
+              `/chat/${servicio.locatarioId}?locatarioNombre=${encodeURIComponent(
+                servicio.locatarioNombre || ""
+              )}&servicioId=${encodeURIComponent(servicio.id)}&servicioNombre=${encodeURIComponent(
+                servicio.titulo || ""
+              )}`
+            )
+          }
           style={{
             flex: 1,
             padding: "12px",
@@ -532,6 +583,96 @@ export default function DetalleServicio() {
 
       {/* Módulo de métodos de pago */}
       {mostrarPagos && <MetodosPago servicio={servicio} usuarioId={usuarioId} />}
+
+      {/* Sección de comentarios entre clientes */}
+      <div
+        style={{
+          marginTop: "24px",
+          paddingTop: "18px",
+          borderTop: "1px solid #ecf0f1"
+        }}
+      >
+        <h3 style={{ margin: "0 0 12px 0", fontSize: "17px", color: "#2c3e50" }}>
+          💬 Comentarios de viajeros ({comentarios.length})
+        </h3>
+
+        <form onSubmit={manejarPublicarComentario} style={{ marginBottom: "16px" }}>
+          <textarea
+            rows="2"
+            placeholder={
+              usuario
+                ? `Comparte tu experiencia como ${usuario.nombre}...`
+                : "Escribe tu opinión o recomendación sobre este servicio..."
+            }
+            value={nuevoComentario}
+            onChange={(e) => setNuevoComentario(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "10px",
+              borderRadius: "6px",
+              border: "1px solid #ccc",
+              fontSize: "13px",
+              boxSizing: "border-box",
+              marginBottom: "8px"
+            }}
+          />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: "12px", color: "#16a085", fontWeight: "bold" }}>
+              {mensajeComentario}
+            </span>
+            <button
+              type="submit"
+              disabled={enviandoComentario || !nuevoComentario.trim()}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "#16a085",
+                color: "white",
+                border: "none",
+                borderRadius: "6px",
+                fontSize: "13px",
+                fontWeight: "bold",
+                cursor: enviandoComentario ? "not-allowed" : "pointer"
+              }}
+            >
+              {enviandoComentario ? "Publicando..." : "Publicar comentario"}
+            </button>
+          </div>
+        </form>
+
+        {comentarios.length === 0 ? (
+          <p style={{ fontSize: "13px", color: "#7f8c8d", margin: 0 }}>
+            Aún no hay comentarios. ¡Sé el primero en compartir tu experiencia!
+          </p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            {comentarios.map((com) => (
+              <div
+                key={com.id_comentario}
+                style={{
+                  padding: "12px",
+                  backgroundColor: "#f8f9fa",
+                  borderRadius: "8px",
+                  border: "1px solid #ebedef"
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
+                  <strong style={{ fontSize: "13px", color: "#2c3e50" }}>
+                    👤 {com.autor_nombre}
+                  </strong>
+                  {com.createdAt && (
+                    <span style={{ fontSize: "11px", color: "#7f8c8d" }}>
+                      {new Date(com.createdAt).toLocaleDateString("es-MX")}
+                    </span>
+                  )}
+                </div>
+                <p style={{ margin: 0, fontSize: "13px", color: "#444", lineHeight: "1.45" }}>
+                  {com.contenido}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

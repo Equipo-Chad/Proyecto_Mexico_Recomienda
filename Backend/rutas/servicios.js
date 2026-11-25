@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { ServicioTuristico, Reporte } = require('../models');
+const { ServicioTuristico, Reporte, Comentario, Usuario } = require('../models');
 const multer = require('multer');
 const { subirImagenAzure } = require('../utils/azureStorage');
 
@@ -62,7 +62,9 @@ router.get('/locatario/:id_locatario', async (req, res) => {
 // GET /api/servicios/:id
 router.get('/:id', async (req, res) => {
   try {
-    const servicio = await ServicioTuristico.findByPk(req.params.id);
+    const servicio = await ServicioTuristico.findByPk(req.params.id, {
+      include: [{ model: Usuario, attributes: ['id_usuario', 'nombre'] }]
+    });
     if (!servicio) return res.status(404).json({ error: 'Servicio no encontrado' });
     res.json(servicio);
   } catch (error) {
@@ -271,6 +273,45 @@ router.get('/:id/reportes', async (req, res) => {
   } catch (error) {
     console.error('Error al obtener reportes:', error);
     return res.status(500).json({ error: 'Error al consultar los reportes.' });
+  }
+});
+
+// GET /api/servicios/:id/comentarios
+router.get('/:id/comentarios', async (req, res) => {
+  try {
+    const id_servicio = Number(req.params.id);
+    const comentarios = await Comentario.findAll({
+      where: { id_servicio },
+      order: [['createdAt', 'DESC']],
+    });
+    return res.json(comentarios);
+  } catch (error) {
+    console.error('Error al obtener comentarios:', error);
+    return res.status(500).json({ error: 'Error al consultar los comentarios.' });
+  }
+});
+
+// POST /api/servicios/:id/comentarios
+router.post('/:id/comentarios', async (req, res) => {
+  try {
+    const id_servicio = Number(req.params.id);
+    const { id_usuario, autor_nombre, contenido } = req.body;
+
+    if (!id_servicio || !contenido || !String(contenido).trim()) {
+      return res.status(400).json({ error: 'Escribe un comentario antes de publicar.' });
+    }
+
+    const nuevo = await Comentario.create({
+      id_servicio,
+      id_usuario: id_usuario ? Number(id_usuario) : null,
+      autor_nombre: autor_nombre && String(autor_nombre).trim() ? String(autor_nombre).trim() : 'Viajero',
+      contenido: String(contenido).trim(),
+    });
+
+    return res.status(201).json(nuevo);
+  } catch (error) {
+    console.error('Error al guardar comentario:', error);
+    return res.status(500).json({ error: 'Error al guardar el comentario en la base de datos.' });
   }
 });
 

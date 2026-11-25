@@ -5,7 +5,7 @@ const app = express();
 const puerto = process.env.PORT || 3000;
 
 // Importamos la conexión a la BD
-const { sequelize } = require("./models"); 
+const { sequelize } = require("./models");
 
 // --- MIDDLEWARES GLOBALES ---
 app.use(express.json());
@@ -20,9 +20,7 @@ const serviciosRutas = require('./rutas/servicios');
 const itinerariosRutas = require('./rutas/itinerarios');
 const iaRoutes = require('./rutas/ia');
 const pagosRutas = require('./rutas/pagos');
-
-// Asegúrate de tener esto antes de las rutas
-app.use(express.json());
+const chatRutas = require('./rutas/chat');
 
 // Registrar ruta IA
 app.use('/api/ia', iaRoutes);
@@ -30,6 +28,7 @@ app.use('/api/ia', iaRoutes);
 // --- DEFINIR LAS RUTAS BASE DE LA API ---
 app.use('/api', authRutas);                     // POST /api/login, POST /api/registro
 app.use('/api/servicios', serviciosRutas);      // GET/POST /api/servicios
+app.use('/api/chat', chatRutas);
 app.use('/api/itinerarios', itinerariosRutas);  // POST /api/itinerarios/generar, /reservar
 app.use('/api/pagos', pagosRutas);              // POST /api/pagos/procesar
 
@@ -45,7 +44,7 @@ app.get('*', (req, res) => {
     console.log('--- CONEXION EXITOSA A LA BD DE TURISMO SUSTENTABLE ---');
 
     // Sincroniza los modelos con la base de datos
-    await sequelize.sync({ alter: true }); 
+    await sequelize.sync({ alter: true });
 
     app.listen(puerto, () => {
       console.log(`Servidor corriendo en puerto :${puerto}`);

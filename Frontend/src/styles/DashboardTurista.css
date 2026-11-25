@@ -1,84 +1,108 @@
 /* --- Contenedor Principal --- */
 .turista-dashboard {
-  background-color: #f7f9fa !important;
+  background-color: #FAF7F2 !important;
   min-height: 100vh !important;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-  color: #333 !important;
+  color: #1F2A24 !important;
 }
 
-/* --- Navbar (Idéntica a la del Locatario para consistencia) --- */
+/* --- Navbar limpia y proporcionada --- */
 .turista-navbar {
   display: flex !important;
+  flex-direction: row !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 15px 40px !important;
-  background-color: white !important;
-  border-bottom: 1px solid #eaeaea !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.02) !important;
+  gap: 20px !important;
+  padding: 14px 40px !important;
+  background-color: #FFFFFF !important;
+  border-bottom: 1px solid #E6DFD3 !important;
+  box-shadow: 0 2px 10px rgba(31, 42, 36, 0.04) !important;
 }
 
 .turista-logo a {
-  color: #2E7D32 !important;
-  font-size: 1.3rem !important;
-  font-weight: bold !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #1F4E3D !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
   text-decoration: none !important;
+  white-space: nowrap !important;
 }
 
 .turista-perfil {
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
-  gap: 20px !important;
+  gap: 18px !important;
+  flex-shrink: 0 !important;
 }
 
 .turista-rol {
-  color: #777 !important;
+  color: #5C6660 !important;
   font-size: 0.9rem !important;
-  border-right: 1px solid #ddd !important;
-  padding-right: 20px !important;
+  font-weight: 600 !important;
+  border-right: 1px solid #DDD4C4 !important;
+  padding-right: 18px !important;
+  white-space: nowrap !important;
 }
 
 .turista-usuario-info {
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
   gap: 10px !important;
+  white-space: nowrap !important;
 }
 
 .turista-icono {
-  background-color: #f0f0f0 !important;
-  padding: 8px !important;
+  background-color: #F2ECE1 !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   border-radius: 50% !important;
-  font-size: 1.2rem !important;
+  font-size: 1.1rem !important;
+  flex-shrink: 0 !important;
 }
 
 .turista-nombre {
   margin: 0 !important;
-  font-weight: bold !important;
-  color: #333 !important;
-  line-height: 1 !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  color: #1F2A24 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
 }
 
 .turista-estado {
-  margin: 4px 0 0 0 !important;
-  font-size: 0.8rem !important;
-  color: #2E7D32 !important;
+  margin: 2px 0 0 0 !important;
+  font-size: 0.78rem !important;
+  color: #1F4E3D !important;
   font-weight: 600 !important;
+  white-space: nowrap !important;
 }
 
 .turista-btn-salir {
-  background: none !important;
-  border: 1px solid #ddd !important;
-  padding: 6px 12px !important;
-  border-radius: 8px !important;
-  color: #555 !important;
+  width: auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  background-color: #FAF7F2 !important;
+  border: 1px solid #D5CCC0 !important;
+  padding: 8px 16px !important;
+  border-radius: 10px !important;
+  color: #1F2A24 !important;
   cursor: pointer !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
+  font-size: 0.88rem !important;
   transition: all 0.2s !important;
 }
 
 .turista-btn-salir:hover {
-  background-color: #fff0f0 !important;
-  color: #d32f2f !important;
-  border-color: #ffcdd2 !important;
+  background-color: #1F4E3D !important;
+  color: #FAF7F2 !important;
+  border-color: #1F4E3D !important;
 }
 
 /* --- Layout a 3 Columnas --- */
@@ -90,7 +114,8 @@
 
 .turista-grid {
   display: grid !important;
-  grid-template-columns: 1fr 1fr 1.2fr !important; /* La última columna (itinerarios) un poco más ancha */
+  grid-template-columns: 1fr 1fr 1.2fr !important;
+  /* La última columna (itinerarios) un poco más ancha */
   gap: 25px !important;
   align-items: start !important;
 }
@@ -101,7 +126,7 @@
   border: 1px solid #eaeaea !important;
   border-radius: 12px !important;
   padding: 25px !important;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
 }
 
 .turista-tarjeta h2 {
@@ -154,8 +179,15 @@
   margin-bottom: 8px !important;
 }
 
-.badge-alta { background-color: #fff3e0 !important; color: #e65100 !important; }
-.badge-media { background-color: #e8f5e9 !important; color: #2e7d32 !important; }
+.badge-alta {
+  background-color: #fff3e0 !important;
+  color: #e65100 !important;
+}
+
+.badge-media {
+  background-color: #e8f5e9 !important;
+  color: #2e7d32 !important;
+}
 
 .item-preferencia p {
   margin: 0 !important;
@@ -258,7 +290,7 @@
 
 .item-itinerario:hover {
   transform: translateY(-3px) !important;
-  box-shadow: 0 6px 12px rgba(0,0,0,0.05) !important;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05) !important;
   border-color: #c8e6c9 !important;
 }
 

@@ -48,53 +48,79 @@
   flex: 0 0 auto !important;
 }
 
-.logo h2 {
+.logo-link-inicio {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
   color: #1F4E3D !important;
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  white-space: nowrap;
+  text-decoration: none !important;
+  font-size: 1.38rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: opacity 0.2s ease !important;
 }
 
-/* --- Buscador central --- */
+.logo-link-inicio:hover {
+  opacity: 0.85 !important;
+}
+
+.logo-icono {
+  font-size: 1.45rem !important;
+  line-height: 1 !important;
+}
+
+/* --- Buscador central moderno --- */
 .buscador {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   background-color: #FFFFFF !important;
-  border: 1px solid #DDD4C4 !important;
-  border-radius: 30px !important;
-  padding: 5px 8px 5px 18px !important;
-  box-shadow: 0 4px 14px rgba(31, 78, 61, 0.06);
-  transition: box-shadow 0.2s, border-color 0.2s;
+  border: 1.5px solid #DDD4C4 !important;
+  border-radius: 999px !important;
+  padding: 5px 6px 5px 16px !important;
+  box-shadow: 0 4px 14px rgba(31, 78, 61, 0.07) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
   flex: 1 1 auto !important;
-  max-width: 380px !important;
+  max-width: 440px !important;
+  gap: 8px !important;
 }
 
 .buscador:hover,
 .buscador:focus-within {
-  border-color: #2F6B55 !important;
-  box-shadow: 0 6px 18px rgba(31, 78, 61, 0.1);
+  border-color: #1F4E3D !important;
+  box-shadow: 0 6px 20px rgba(31, 78, 61, 0.13) !important;
+}
+
+.icono-lupa-input {
+  font-size: 0.95rem !important;
+  opacity: 0.65 !important;
+  flex-shrink: 0 !important;
+  user-select: none !important;
 }
 
 .buscador input {
   border: none !important;
   outline: none !important;
+  flex: 1 1 auto !important;
   width: 100% !important;
   min-width: 0 !important;
-  font-size: 0.95rem;
-  color: #1F2A24;
-  background: transparent;
-  padding: 0;
+  font-size: 0.94rem !important;
+  color: #1F2A24 !important;
+  background: transparent !important;
+  padding: 6px 0 !important;
 }
 
 .btn-limpiar-busqueda {
+  width: auto !important;
+  flex-shrink: 0 !important;
   background: transparent !important;
   border: none !important;
   color: #5C6660 !important;
-  cursor: pointer;
-  font-size: 0.9rem;
-  padding: 0 6px;
+  cursor: pointer !important;
+  font-size: 0.9rem !important;
+  padding: 4px 6px !important;
+  line-height: 1 !important;
 }
 
 .btn-limpiar-busqueda:hover {
@@ -102,19 +128,23 @@
 }
 
 .btn-buscar {
+  width: auto !important;
+  height: auto !important;
+  min-width: unset !important;
+  flex-shrink: 0 !important;
   background-color: #1F4E3D !important;
   color: #FAF7F2 !important;
   border: none !important;
-  border-radius: 50% !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  cursor: pointer;
-  display: flex !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
   justify-content: center !important;
   align-items: center !important;
-  margin-left: 8px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease !important;
 }
 
 .btn-buscar:hover {
@@ -329,6 +359,7 @@
     gap: 16px;
   }
 }
+
 /* --- Contenido Principal y Carrusel --- */
 .main-content {
   padding: 36px 40px;

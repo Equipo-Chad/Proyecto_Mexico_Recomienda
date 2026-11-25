@@ -21,6 +21,8 @@ const Usuario = require('./Usuario.js')(sequelize, DataTypes);
 const ServicioTuristico = require('./ServicioTuristico')(sequelize, DataTypes);
 const Reserva = require('./Reserva')(sequelize, DataTypes);
 const Reporte = require('./Reporte')(sequelize, DataTypes);
+const Comentario = require('./Comentario')(sequelize, DataTypes);
+const Mensaje = require('./Mensaje')(sequelize, DataTypes);
 
 // Relaciones
 Usuario.hasMany(ServicioTuristico, { foreignKey: 'id_locatario' });
@@ -29,13 +31,13 @@ ServicioTuristico.belongsTo(Usuario, { foreignKey: 'id_locatario' });
 Usuario.hasMany(Reserva, { foreignKey: 'id_usuario' });
 Reserva.belongsTo(Usuario, { foreignKey: 'id_usuario' });
 
-
-
 module.exports = {
   sequelize,
   Sequelize,
   Usuario,
   ServicioTuristico,
   Reserva,
-  Reporte
+  Reporte,
+  Comentario,
+  Mensaje
 };

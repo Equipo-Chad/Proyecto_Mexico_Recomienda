@@ -74,7 +74,7 @@ const normalizarServicioBD = (item, index) => {
     precio: Number(item.precio ?? 0),
     limiteCarga: item.limite_carga ?? null,
     imagen: imagenValida,
-    rating: item.rating ?? defaultRef?.rating ?? 4.9,
+    rating: Number(item.calificacion_promedio ?? item.rating ?? defaultRef?.rating ?? 4.9).toFixed(1),
   };
 };
 
@@ -92,23 +92,28 @@ const Inicio = () => {
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );
 
-  // Detectar cambio de tamaño de pantalla (celular vs escritorio)
   useEffect(() => {
     const alRedimensionar = () => setEsMovil(window.innerWidth <= 768);
     window.addEventListener('resize', alRedimensionar);
     return () => window.removeEventListener('resize', alRedimensionar);
   }, []);
-  // Leer sesión guardada en localStorage (ignorando invitados sin cuenta real)
+
+  // Leer sesión guardada en localStorage (acepta cuentas reales aunque se llamen "turista")
   useEffect(() => {
     const sesionGuardada = localStorage.getItem('usuario');
     if (sesionGuardada) {
       try {
-        const datosUsuario = JSON.parse(sesionGuardada);
+        const parsed = JSON.parse(sesionGuardada);
+        const datosUsuario = parsed?.usuario || parsed;
         const esCuentaReal =
           datosUsuario &&
           datosUsuario.nombre &&
-          datosUsuario.nombre.trim().toLowerCase() !== 'turista' &&
-          (datosUsuario.id_usuario || datosUsuario.id || datosUsuario.correo || datosUsuario.email);
+          Boolean(
+            datosUsuario.id_usuario ||
+            datosUsuario.id ||
+            datosUsuario.correo ||
+            datosUsuario.email
+          );
 
         if (esCuentaReal) {
           setUsuario(datosUsuario);
@@ -122,7 +127,8 @@ const Inicio = () => {
       }
     }
   }, []);
-  // Cargar servicios reales desde la BD; si está vacío o falla, usar los de default
+
+  // Cargar servicios reales desde la BD
   useEffect(() => {
     let activo = true;
 
@@ -168,7 +174,6 @@ const Inicio = () => {
     ? (typeof window !== 'undefined' ? window.innerWidth - 6 : 340)
     : 340;
 
-  // Efecto para animar el carrusel cada 3 segundos
   useEffect(() => {
     if (!pausado && maxIndice > 0) {
       const intervalo = setInterval(() => {
@@ -177,7 +182,6 @@ const Inicio = () => {
       return () => clearInterval(intervalo);
     }
   }, [pausado, maxIndice]);
-
 
   const cerrarSesion = () => {
     localStorage.removeItem('usuario');
@@ -266,12 +270,13 @@ const Inicio = () => {
           )}
         </div>
 
-        {/* CENTRO: Buscador + Planificador IA solo si hay sesión iniciada */}
+        {/* CENTRO: Buscador moderno + Planificador IA */}
         <div className="seccion-centro">
           <form className="buscador" onSubmit={manejarBusqueda}>
+            <span className="icono-lupa-input" aria-hidden="true">🔍</span>
             <input
               type="text"
-              placeholder="Buscar servicio por nombre..."
+              placeholder="Buscar experiencias, talleres o destinos..."
               value={terminoBusqueda}
               onChange={(e) => {
                 const valor = e.target.value;
@@ -292,7 +297,7 @@ const Inicio = () => {
               </button>
             )}
             <button type="submit" className="btn-buscar" aria-label="Buscar">
-              🔍
+              Buscar
             </button>
           </form>
 
@@ -307,9 +312,20 @@ const Inicio = () => {
           )}
         </div>
 
-        {/* LADO DERECHO: Logo del proyecto */}
+        {/* LADO DERECHO: Logo e ícono clicables hacia /inicio */}
         <div className="seccion-derecha logo">
-          <h2>🌿 Mexico Recomienda</h2>
+          <Link
+            to="/inicio"
+            className="logo-link-inicio"
+            onClick={() => {
+              limpiarBusqueda();
+              setMenuAbierto(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <span className="logo-icono">🌿</span>
+            <span>Mexico Recomienda</span>
+          </Link>
         </div>
       </nav>
 

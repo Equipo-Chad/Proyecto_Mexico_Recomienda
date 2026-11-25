@@ -52,6 +52,7 @@ const DashboardLocatario = () => {
     reputacion: '4.8'
   });
 
+  const [conversaciones, setConversaciones] = useState([]);
   const [servicios, setServicios] = useState([]);
   const [cargandoServicios, setCargandoServicios] = useState(true);
   const [errorServicios, setErrorServicios] = useState('');
@@ -102,6 +103,10 @@ const DashboardLocatario = () => {
         const data = await res.json();
         const lista = Array.isArray(data) ? data : (data.servicios || []);
         setServicios(lista);
+        fetch(`/api/chat/locatario/${idLocatario}`)
+          .then((r) => (r.ok ? r.json() : []))
+          .then((chats) => setConversaciones(Array.isArray(chats) ? chats : []))
+          .catch(() => setConversaciones([]));
       } catch (err) {
         console.warn('Error al cargar servicios:', err);
         setErrorServicios('No se pudieron cargar los servicios desde la base de datos.');
@@ -217,7 +222,7 @@ const DashboardLocatario = () => {
     <div className="dashboard-locatario">
       <nav className="dash-navbar">
         <div className="dash-logo">
-          <Link to="/">🌿 Mexico Recomienda</Link>
+          <Link to="/inicio">🌿 Mexico Recomienda</Link>
         </div>
         <div className="dash-perfil">
           <span className="dash-rol">Panel de Locatario</span>
@@ -336,6 +341,43 @@ const DashboardLocatario = () => {
           </div>
 
           <div className="dash-col-secundaria">
+            <section className="dash-tarjeta" style={{ marginBottom: '20px' }}>
+              <h2>Mensajes de Turistas ({conversaciones.length})</h2>
+              {conversaciones.length === 0 ? (
+                <p style={{ color: '#666', fontSize: '0.9rem' }}>
+                  Aún no tienes mensajes de turistas.
+                </p>
+              ) : (
+                <div className="lista-reservas">
+                  {conversaciones.map((conv) => (
+                    <div key={conv.id_turista} className="item-reserva">
+                      <div className="reserva-header">
+                        <span className="reserva-status">Mensaje</span>
+                        <span className="reserva-fecha">
+                          {conv.fecha ? new Date(conv.fecha).toLocaleDateString('es-MX') : 'Nuevo'}
+                        </span>
+                      </div>
+                      <h3>{conv.nombre_turista}</h3>
+                      <p>“{conv.ultimo_mensaje}”</p>
+                      <button
+                        type="button"
+                        className="btn-chat"
+                        onClick={() =>
+                          navigate(
+                            `/chat/${usuario.id_usuario}?turista=${conv.id_turista}&nombre=${encodeURIComponent(
+                              conv.nombre_turista
+                            )}`
+                          )
+                        }
+                      >
+                        💬 Abrir Chat Directo
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
             <section className="dash-tarjeta">
               <h2>Próximas Reservas</h2>
 
@@ -347,7 +389,13 @@ const DashboardLocatario = () => {
                   </div>
                   <h3>4 Turistas</h3>
                   <p>Cabaña Ecoturística</p>
-                  <button type="button" className="btn-chat">💬 Abrir Chat Directo</button>
+                  <button
+                    type="button"
+                    className="btn-chat"
+                    onClick={() => navigate(`/chat/${usuario.id_usuario}`)}
+                  >
+                    💬 Abrir Chat Directo
+                  </button>
                 </div>
               </div>
             </section>

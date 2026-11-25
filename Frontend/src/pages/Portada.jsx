@@ -5,7 +5,6 @@ import '../styles/Portada.css';
 const IMAGEN_RESPALDO_GENERAL =
   'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=1600&q=80';
 
-// Puedes poner tus clips .mp4 en Frontend/public/videos/ o dejar las imágenes de respaldo
 const ESCENAS_PORTADA = [
   {
     tipo: 'video',
@@ -36,7 +35,6 @@ export default function Portada() {
   const [menuMasAbierto, setMenuMasAbierto] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
-  // Rotación automática cada 6 segundos entre videos/imágenes
   useEffect(() => {
     const intervalo = setInterval(() => {
       setIndiceEscena((prev) => (prev + 1) % ESCENAS_PORTADA.length);
@@ -46,9 +44,21 @@ export default function Portada() {
 
   const escenaActual = ESCENAS_PORTADA[indiceEscena];
 
-  const irALogin = () => {
-    localStorage.removeItem('usuario');
+  const entrarAPlataforma = () => {
     setMenuMasAbierto(false);
+    const sesionGuardada = localStorage.getItem('usuario');
+    if (sesionGuardada) {
+      try {
+        const parsed = JSON.parse(sesionGuardada);
+        const datos = parsed?.usuario || parsed;
+        if (datos && datos.nombre && (datos.id_usuario || datos.id || datos.correo)) {
+          navigate('/inicio');
+          return;
+        }
+      } catch {
+        localStorage.removeItem('usuario');
+      }
+    }
     navigate('/login');
   };
 
@@ -60,15 +70,15 @@ export default function Portada() {
 
   return (
     <div className="portada-wrapper">
-      {/* BARRA SUPERIOR VERDE ESTILO ALIANZA PENINSULAR */}
+      {/* BARRA SUPERIOR VERDE */}
       <header className="portada-navbar">
-        <div className="portada-marca">
+        <Link to="/inicio" className="portada-marca" style={{ textDecoration: 'none', color: 'inherit' }}>
           <span className="marca-icono">🌿</span>
           <div>
-            <strong>Alianza Turismo Comunitario</strong>
-            <small>Red Sustentable México</small>
+            <strong>Alianza Turismo Komuni</strong>
+            <small>Mexico Recomienda</small>
           </div>
-        </div>
+        </Link>
 
         <nav className="portada-nav-links">
           <a href="#inicio-portada">INICIO</a>
@@ -87,16 +97,13 @@ export default function Portada() {
 
             {menuMasAbierto && (
               <div className="portada-dropdown-menu">
-                <Link
-                  to="/login"
+                <button
+                  type="button"
                   className="dropdown-opcion"
-                  onClick={() => {
-                    localStorage.removeItem('usuario');
-                    setMenuMasAbierto(false);
-                  }}
+                  onClick={entrarAPlataforma}
                 >
                   MÉXICO RECOMIENDA
-                </Link>
+                </button>
                 <a
                   href="#aventura"
                   className="dropdown-opcion"
@@ -115,18 +122,17 @@ export default function Portada() {
             )}
           </div>
 
-          {/* Acceso directo antes de iniciar sesión */}
           <button
             type="button"
             className="btn-entrar-plataforma"
-            onClick={irALogin}
+            onClick={entrarAPlataforma}
           >
             Entrar a México Recomienda →
           </button>
         </nav>
       </header>
 
-      {/* HERO A PANTALLA COMPLETA CON VIDEO MP4 E IMÁGENES EN ROTACIÓN */}
+      {/* HERO A PANTALLA COMPLETA */}
       <section id="inicio-portada" className="portada-hero">
         <img
           src={escenaActual.imagenFallback}
@@ -160,7 +166,7 @@ export default function Portada() {
             <button
               type="button"
               className="btn-hero-naranja"
-              onClick={irALogin}
+              onClick={entrarAPlataforma}
             >
               Explorar México Recomienda
             </button>
@@ -170,7 +176,6 @@ export default function Portada() {
           </div>
         </div>
 
-        {/* Indicadores inferiores para cambiar de video/imagen */}
         <div className="portada-indicadores">
           {ESCENAS_PORTADA.map((_, idx) => (
             <button
@@ -184,7 +189,7 @@ export default function Portada() {
         </div>
       </section>
 
-      {/* SECCIÓN 2: AQUÍ COMIENZA LA AVENTURA (ESTILO EDITORIAL BLANCO) */}
+      {/* SECCIÓN 2: AQUÍ COMIENZA LA AVENTURA */}
       <section id="aventura" className="portada-seccion-aventura">
         <div className="aventura-contenedor">
           <div className="aventura-texto">
@@ -200,7 +205,7 @@ export default function Portada() {
             <button
               type="button"
               className="btn-aventura-explorar"
-              onClick={irALogin}
+              onClick={entrarAPlataforma}
             >
               Ver experiencias disponibles
             </button>

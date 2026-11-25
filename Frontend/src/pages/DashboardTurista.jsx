@@ -4,39 +4,36 @@ import '../styles/DashboardTurista.css';
 
 const DashboardTurista = () => {
   const navigate = useNavigate();
-  const [usuario, setUsuario] = useState({ nombre: 'Rodrigo Monroy Pastrana', rol: 'Turista' });
+  const [usuario, setUsuario] = useState({ id_usuario: 1, nombre: 'Turista', rol: 'Turista' });
+  const [conversaciones, setConversaciones] = useState([]);
+  const [cargandoChats, setCargandoChats] = useState(true);
 
   useEffect(() => {
     const sesionGuardada = localStorage.getItem('usuario');
+    let usuarioActivo = { id_usuario: 1, nombre: 'Turista', rol: 'Turista' };
+
     if (sesionGuardada) {
-      setUsuario(JSON.parse(sesionGuardada));
-    } else {
-      // Si entraste directo por URL sin loguearte, guardamos esta sesión por defecto
-      // para que al volver a Inicio sí aparezca iniciada
-      const usuarioDefault = { id_usuario: 1, nombre: 'Rodrigo Monroy Pastrana', rol: 'Turista' };
-      localStorage.setItem('usuario', JSON.stringify(usuarioDefault));
-      setUsuario(usuarioDefault);
+      try {
+        const parsed = JSON.parse(sesionGuardada);
+        const datos = parsed?.usuario || parsed;
+        if (datos && datos.nombre) {
+          usuarioActivo = {
+            ...datos,
+            id_usuario: datos.id_usuario || datos.id || 1,
+          };
+          setUsuario(usuarioActivo);
+        }
+      } catch (e) {
+        console.error('Error leyendo sesión del turista:', e);
+      }
     }
+
+    fetch(`/api/chat/turista/${usuarioActivo.id_usuario}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setConversaciones(Array.isArray(data) ? data : []))
+      .catch(() => setConversaciones([]))
+      .finally(() => setCargandoChats(false));
   }, []);
-    // Servicios de locatarios para conectar con DetalleServicio y Chat
-  const serviciosLocatarios = [
-    {
-      id: 1,
-      titulo: 'Recorrido guiado por huertos orgánicos',
-      locatarioId: 'Don_Juan_Perez',
-      locatarioNombre: 'Don Juan Pérez',
-      precio: '$350 MXN',
-      categoria: '🌿 Eco-Turismo'
-    },
-    {
-      id: 2,
-      titulo: 'Taller vivencial de alfarería y barro',
-      locatarioId: 'Dona_Maria',
-      locatarioNombre: 'Doña María',
-      precio: '$250 MXN',
-      categoria: '🏺 Artesanías'
-    }
-  ];
 
   const volverAlInicio = () => {
     navigate('/inicio');
@@ -44,11 +41,12 @@ const DashboardTurista = () => {
 
   return (
     <div className="turista-dashboard">
-      {/* Navbar simplificada */}
+      {/* Navbar limpia y alineada */}
       <nav className="turista-navbar">
         <div className="turista-logo">
-          <Link to="/">🌿 Turismo Sustentable</Link>
+          <Link to="/inicio">🌿 Mexico Recomienda</Link>
         </div>
+
         <div className="turista-perfil">
           <span className="turista-rol">Panel de Turista</span>
           <div className="turista-usuario-info">
@@ -58,7 +56,9 @@ const DashboardTurista = () => {
               <p className="turista-estado">🟢 Sesión Activa</p>
             </div>
           </div>
-          <button onClick={volverAlInicio} className="turista-btn-salir">← Volver al Inicio</button>
+          <button type="button" onClick={volverAlInicio} className="turista-btn-salir">
+            ← Volver al Inicio
+          </button>
         </div>
       </nav>
 
@@ -66,12 +66,11 @@ const DashboardTurista = () => {
       <main className="turista-main">
         {/* Fila 1: Panel Principal de 3 Columnas */}
         <div className="turista-grid">
-          
           {/* COLUMNA 1: Mis Preferencias */}
           <section className="turista-tarjeta">
             <h2>Mis Preferencias</h2>
             <p className="subtitulo-tarjeta">Ajusta tus gustos para mejorar las sugerencias de la IA.</p>
-            
+
             <div className="lista-preferencias">
               <div className="item-preferencia">
                 <div className="pref-header">
@@ -105,7 +104,7 @@ const DashboardTurista = () => {
           {/* COLUMNA 2: Configuración de Viaje */}
           <section className="turista-tarjeta tarjeta-central">
             <h2>Configuración de Viaje</h2>
-            
+
             <form className="form-viaje">
               <div className="form-grupo">
                 <label>📍 Destino y Ubicación</label>
@@ -138,7 +137,7 @@ const DashboardTurista = () => {
           {/* COLUMNA 3: Itinerarios Sugeridos */}
           <section className="turista-tarjeta">
             <h2>Itinerarios Sugeridos (IA)</h2>
-            
+
             <div className="lista-itinerarios">
               <div className="item-itinerario">
                 <div className="iti-header">
@@ -151,7 +150,7 @@ const DashboardTurista = () => {
                     <span className="iti-duracion">⏳ 3 Días</span>
                     <span className="iti-precio">$3,800 MXN</span>
                   </div>
-                  <button className="btn-reservar">✔ Reservar</button>
+                  <button type="button" className="btn-reservar">✔ Reservar</button>
                 </div>
               </div>
 
@@ -166,62 +165,104 @@ const DashboardTurista = () => {
                     <span className="iti-duracion">⏳ 2 Días</span>
                     <span className="iti-precio">$2,900 MXN</span>
                   </div>
-                  <button className="btn-reservar">✔ Reservar</button>
+                  <button type="button" className="btn-reservar">✔ Reservar</button>
                 </div>
               </div>
             </div>
           </section>
-
         </div>
 
-        {/* Fila 2: Sección de Servicios de Locatarios con Acceso a Detalles y Chat Específico */}
+        {/* Fila 2: Conversaciones guardadas con el servicio donde se iniciaron */}
         <section className="turista-tarjeta" style={{ marginTop: '25px' }}>
-          <h2>Explorar Servicios de Locatarios</h2>
-          <p className="subtitulo-tarjeta">Consulta detalles o platica directamente mediante el chatbot con cada locatario.</p>
+          <h2>💬 Mis Conversaciones con Locatarios ({conversaciones.length})</h2>
+          <p className="subtitulo-tarjeta">
+            Aquí se guardan los servicios donde has iniciado una conversación para que puedas continuarla en cualquier momento.
+          </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '15px' }}>
-            {serviciosLocatarios.map((serv) => (
-              <div 
-                key={serv.id} 
-                style={{ 
-                  padding: '18px', 
-                  borderRadius: '10px', 
-                  border: '1px solid #e0e0e0', 
-                  backgroundColor: '#fafafa',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justify: 'space-between'
-                }}
+          {cargandoChats ? (
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>Cargando tus conversaciones...</p>
+          ) : conversaciones.length === 0 ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', padding: '14px', backgroundColor: '#fafafa', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+              <p style={{ margin: 0, color: '#666', fontSize: '0.92rem' }}>
+                Aún no has iniciado conversaciones desde ningún servicio.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/inicio')}
+                style={{ width: 'auto', padding: '9px 16px', backgroundColor: '#1F4E3D', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '0.88rem' }}
               >
-                <div>
-                  <span style={{ fontSize: '12px', color: '#16a085', fontWeight: 'bold' }}>{serv.categoria}</span>
-                  <h3 style={{ margin: '8px 0', fontSize: '16px', color: '#2c3e50' }}>{serv.titulo}</h3>
-                  <p style={{ margin: '4px 0', fontSize: '13px', color: '#7f8c8d' }}>
-                    Ofrecido por: <strong>{serv.locatarioNombre}</strong>
-                  </p>
-                  <p style={{ margin: '4px 0 12px 0', fontSize: '15px', fontWeight: 'bold', color: '#e67e22' }}>
-                    {serv.precio}
-                  </p>
-                </div>
+                Explorar experiencias
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '18px', marginTop: '12px' }}>
+              {conversaciones.map((conv) => (
+                <div
+                  key={`${conv.id_locatario}-${conv.id_servicio || 'chat'}`}
+                  style={{
+                    padding: '18px',
+                    borderRadius: '12px',
+                    border: '1px solid #e0e0e0',
+                    backgroundColor: '#fafafa',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '12px'
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '12px', color: '#1F4E3D', fontWeight: 'bold', backgroundColor: '#e8f5e9', padding: '3px 9px', borderRadius: '12px' }}>
+                        🌿 Servicio consultado
+                      </span>
+                      {conv.fecha && (
+                        <span style={{ fontSize: '11px', color: '#7f8c8d' }}>
+                          {new Date(conv.fecha).toLocaleDateString('es-MX')}
+                        </span>
+                      )}
+                    </div>
 
-                <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                  <button 
-                    onClick={() => navigate(`/servicio/${serv.id}`)}
-                    style={{ flex: 1, padding: '9px', backgroundColor: '#16a085', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
-                  >
-                    Ver Detalles
-                  </button>
+                    <h3 style={{ margin: '10px 0 4px 0', fontSize: '16px', color: '#1F2A24' }}>
+                      {conv.servicio_nombre}
+                    </h3>
+                    <p style={{ margin: '0 0 8px 0', fontSize: '13px', color: '#5C6660' }}>
+                      Locatario: <strong>{conv.nombre_locatario}</strong>
+                    </p>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#333', backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '8px', border: '1px solid #ececec' }}>
+                      “{conv.ultimo_mensaje}”
+                    </p>
+                  </div>
 
-                  <button 
-                    onClick={() => navigate(`/chat/${serv.locatarioId}`)}
-                    style={{ flex: 1, padding: '9px', backgroundColor: '#2980b9', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
-                  >
-                    💬 Chat Locatario
-                  </button>
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    {conv.id_servicio && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/servicio/${conv.id_servicio}`)}
+                        style={{ flex: 1, width: 'auto', padding: '9px 12px', backgroundColor: '#1F4E3D', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
+                      >
+                        Ver Servicio
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          `/chat/${conv.id_locatario}?locatarioNombre=${encodeURIComponent(
+                            conv.nombre_locatario
+                          )}${conv.id_servicio ? `&servicioId=${encodeURIComponent(conv.id_servicio)}` : ''
+                          }&servicioNombre=${encodeURIComponent(conv.servicio_nombre)}`
+                        )
+                      }
+                      style={{ flex: 1, width: 'auto', padding: '9px 12px', backgroundColor: '#2980b9', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
+                    >
+                      💬 Continuar Chat
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
     </div>

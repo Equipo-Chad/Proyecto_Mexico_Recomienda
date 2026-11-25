@@ -73,6 +73,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/servicios
+// POST /api/servicios
 router.post('/', upload.single('imagen'), async (req, res) => {
   try {
     const {
@@ -84,6 +85,9 @@ router.post('/', upload.single('imagen'), async (req, res) => {
       limite_carga,
       etiquetas,
       estado,
+      ubicacion,
+      latitud,
+      longitud,
     } = req.body;
 
     if (
@@ -101,7 +105,6 @@ router.post('/', upload.single('imagen'), async (req, res) => {
 
     const estadoLimpio = ESTADOS_VALIDOS.includes(estado) ? estado : 'Activo';
 
-    // Si FormData mandó "etiquetas" como JSON string, lo parseamos antes de normalizar
     let etiquetasParseadas = etiquetas;
     if (typeof etiquetas === 'string') {
       try {
@@ -111,11 +114,19 @@ router.post('/', upload.single('imagen'), async (req, res) => {
       }
     }
 
-    // Subir imagen a Azure Blob Storage si se adjuntó archivo
     let urlImagen = null;
     if (req.file) {
       urlImagen = await subirImagenAzure(req.file);
     }
+
+    const latNum =
+      latitud !== undefined && latitud !== '' && Number.isFinite(Number(latitud))
+        ? Number(latitud)
+        : null;
+    const lngNum =
+      longitud !== undefined && longitud !== '' && Number.isFinite(Number(longitud))
+        ? Number(longitud)
+        : null;
 
     const nuevo = await ServicioTuristico.create({
       id_locatario: Number(id_locatario),
@@ -127,6 +138,12 @@ router.post('/', upload.single('imagen'), async (req, res) => {
       etiquetas: normalizarEtiquetas(etiquetasParseadas),
       estado: estadoLimpio,
       imagen: urlImagen,
+      ubicacion:
+        ubicacion !== undefined && String(ubicacion).trim() !== ''
+          ? String(ubicacion).trim()
+          : null,
+      latitud: latNum,
+      longitud: lngNum,
     });
 
     return res.status(201).json({
@@ -162,6 +179,9 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
       limite_carga,
       etiquetas,
       estado,
+      ubicacion,
+      latitud,
+      longitud,
     } = req.body;
 
     const updates = {};
@@ -199,6 +219,16 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
         return res.status(400).json({ error: 'Estado de servicio no válido' });
       }
       updates.estado = estado;
+    }
+    if (ubicacion !== undefined) {
+      updates.ubicacion =
+        String(ubicacion).trim() !== '' ? String(ubicacion).trim() : null;
+    }
+    if (latitud !== undefined && latitud !== '' && Number.isFinite(Number(latitud))) {
+      updates.latitud = Number(latitud);
+    }
+    if (longitud !== undefined && longitud !== '' && Number.isFinite(Number(longitud))) {
+      updates.longitud = Number(longitud);
     }
 
     if (req.file) {

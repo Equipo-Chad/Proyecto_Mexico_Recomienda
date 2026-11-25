@@ -38,6 +38,9 @@ export default function NuevoServicio() {
   const [limiteCarga, setLimiteCarga] = useState(15);
   const [estado, setEstado] = useState('Activo');
   const [descripcion, setDescripcion] = useState('');
+  const [ubicacion, setUbicacion] = useState('');
+  const [latitud, setLatitud] = useState(19.4326);
+  const [longitud, setLongitud] = useState(-99.1332);
 
   // Imagen del servicio
   const [archivoImagen, setArchivoImagen] = useState(null);
@@ -130,6 +133,9 @@ export default function NuevoServicio() {
     formData.append('estado', estado);
     formData.append('etiquetas', JSON.stringify(etiquetasSeleccionadas));
     formData.append('descripcion', descripcion.trim());
+    formData.append('ubicacion', ubicacion);
+    formData.append('latitud', latitud);
+    formData.append('longitud', longitud);
 
     if (archivoImagen) {
       formData.append('imagen', archivoImagen);
@@ -319,13 +325,15 @@ export default function NuevoServicio() {
             </div>
             <SelectorMapa
               editable={true}
-              direccion={form.ubicacion}
-              latitud={form.latitud}
-              longitud={form.longitud}
-              tituloLugar={form.nombre || "Nuevo servicio"}
-              onCambioUbicacion={({ ubicacion, latitud, longitud }) =>
-                setForm((prev) => ({ ...prev, ubicacion, latitud, longitud }))
-              }
+              direccion={ubicacion}
+              latitud={latitud}
+              longitud={longitud}
+              tituloLugar={nombre || 'Nuevo servicio'}
+              onCambioUbicacion={({ ubicacion: nuevaDir, latitud: nuevaLat, longitud: nuevaLng }) => {
+                setUbicacion(nuevaDir);
+                setLatitud(nuevaLat);
+                setLongitud(nuevaLng);
+              }}
             />
             <div className="nuevo-servicio-campo">
               <label htmlFor="descripcion">Descripción *</label>

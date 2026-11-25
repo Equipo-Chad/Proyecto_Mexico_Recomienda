@@ -76,6 +76,18 @@ module.exports = (sequelize) => {
         type: DataTypes.STRING(500),
         allowNull: true,
      },
+      ubicacion: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      latitud: {
+        type: DataTypes.DECIMAL(10, 7),
+        allowNull: true,
+      },
+      longitud: {
+        type: DataTypes.DECIMAL(10, 7),
+        allowNull: true,
+      },
       total_resenas: {
         type: DataTypes.INTEGER,
         allowNull: false,

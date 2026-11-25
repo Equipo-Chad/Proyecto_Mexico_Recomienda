@@ -596,10 +596,23 @@ export default function DetalleServicio() {
           <span className="detalle-rating-badge">{textoRating}</span>
         </div>
 
-        <p className="detalle-ubicacion">📍 {servicio.ubicacion}</p>
+       
 
         <p className="detalle-descripcion">{servicio.descripcion}</p>
-
+                {/* Mapa de ubicación exacta del servicio */}
+        {(servicio.latitud != null && servicio.longitud != null) ||
+        servicio.ubicacion ? (
+          <div className="detalle-mapa-seccion">
+            <h3>📍 Ubicación en el mapa</h3>
+            <SelectorMapa
+              editable={false}
+              direccion={servicio.ubicacion}
+              latitud={servicio.latitud}
+              longitud={servicio.longitud}
+              tituloLugar={servicio.titulo}
+            />
+          </div>
+        ) : null}
         <div className="detalle-info-box">
           <p>
             <strong>Ofrecido por:</strong> {servicio.locatarioNombre}

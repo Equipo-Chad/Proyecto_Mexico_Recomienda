@@ -31,6 +31,9 @@ ServicioTuristico.belongsTo(Usuario, { foreignKey: 'id_locatario' });
 Usuario.hasMany(Reserva, { foreignKey: 'id_usuario' });
 Reserva.belongsTo(Usuario, { foreignKey: 'id_usuario' });
 
+ServicioTuristico.hasMany(Reserva, { foreignKey: 'id_servicio' });
+Reserva.belongsTo(ServicioTuristico, { foreignKey: 'id_servicio' });
+
 module.exports = {
   sequelize,
   Sequelize,

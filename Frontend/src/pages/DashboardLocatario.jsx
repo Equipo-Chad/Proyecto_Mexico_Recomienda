@@ -45,6 +45,8 @@ const DashboardLocatario = () => {
   });
 
   const [conversaciones, setConversaciones] = useState([]);
+  const [reservas, setReservas] = useState([]);
+  const [cargandoReservas, setCargandoReservas] = useState(true);
   const [servicios, setServicios] = useState([]);
   const [cargandoServicios, setCargandoServicios] = useState(true);
   const [errorServicios, setErrorServicios] = useState('');
@@ -115,6 +117,33 @@ const DashboardLocatario = () => {
     };
 
     cargarServicios();
+  }, [usuario]);
+
+  const cambiarEstadoReserva = async (idReserva, nuevoEstado) => {
+    try {
+      const res = await fetch(`/api/reservas/${idReserva}/estado`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado: nuevoEstado })
+      });
+      if (!res.ok) return;
+      setReservas((prev) =>
+        prev.map((r) => (r.id_reserva === idReserva ? { ...r, estado: nuevoEstado } : r))
+      );
+    } catch (err) {
+      console.error('Error actualizando reserva:', err);
+    }
+  };
+
+  useEffect(() => {
+    const idLoc = usuario?.id_usuario || usuario?.usuario?.id_usuario || usuario?.id;
+    if (!idLoc) return;
+    setCargandoReservas(true);
+    fetch(`/api/reservas/locatario/${idLoc}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setReservas(Array.isArray(data) ? data : []))
+      .catch(() => setReservas([]))
+      .finally(() => setCargandoReservas(false));
   }, [usuario]);
 
   const volverAlInicio = () => {
@@ -455,25 +484,64 @@ const DashboardLocatario = () => {
             </section>
 
             <section className="dash-tarjeta">
-              <h2>Próximas Reservas</h2>
-
-              <div className="lista-reservas">
-                <div className="item-reserva">
-                  <div className="reserva-header">
-                    <span className="reserva-status">Confirmada</span>
-                    <span className="reserva-fecha">En 2 días</span>
-                  </div>
-                  <h3>4 Turistas</h3>
-                  <p>Cabaña Ecoturística</p>
-                  <button
-                    type="button"
-                    className="btn-chat"
-                    onClick={() => navigate(`/chat/${usuario.id_usuario}`)}
-                  >
-                    💬 Abrir Chat Directo
-                  </button>
+              <h2>Reservas Recibidas ({reservas.length})</h2>
+              {cargandoReservas ? (
+                <p style={{ color: '#666', fontSize: '0.9rem' }}>Cargando reservas...</p>
+              ) : reservas.length === 0 ? (
+                <p style={{ color: '#666', fontSize: '0.9rem' }}>
+                  Aún no tienes reservas en tus servicios.
+                </p>
+              ) : (
+                <div className="lista-reservas">
+                  {reservas.map((r) => (
+                    <div key={r.id_reserva} className="item-reserva">
+                      <div className="reserva-header">
+                        <span className="reserva-status">{r.estado}</span>
+                        <span className="reserva-fecha">
+                          {r.fecha_actividad ? new Date(r.fecha_actividad).toLocaleDateString('es-MX') : 'Sin fecha'}
+                        </span>
+                      </div>
+                      <h3>{r.nombre_turista}</h3>
+                      <p style={{ margin: '4px 0' }}>
+                        <strong>{r.servicio_nombre}</strong> · ${Number(r.monto_total || 0).toFixed(2)} MXN
+                      </p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                        {r.estado !== 'Confirmada' && (
+                          <button
+                            type="button"
+                            onClick={() => cambiarEstadoReserva(r.id_reserva, 'Confirmada')}
+                            style={{ width: 'auto', padding: '6px 10px', borderRadius: '7px', border: 'none', backgroundColor: '#1F4E3D', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            ✓ Confirmar
+                          </button>
+                        )}
+                        {r.estado !== 'Cancelada' && (
+                          <button
+                            type="button"
+                            onClick={() => cambiarEstadoReserva(r.id_reserva, 'Cancelada')}
+                            style={{ width: 'auto', padding: '6px 10px', borderRadius: '7px', border: '1px solid #c62828', backgroundColor: '#fff', color: '#c62828', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            ✕ Cancelar
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn-chat"
+                          onClick={() =>
+                            navigate(
+                              `/chat/${usuario.id_usuario}?turista=${r.id_usuario}&nombre=${encodeURIComponent(
+                                r.nombre_turista
+                              )}`
+                            )
+                          }
+                        >
+                          💬 Chat
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              )}
             </section>
           </div>
         </div>

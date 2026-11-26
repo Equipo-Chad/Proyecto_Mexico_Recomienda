@@ -9,6 +9,10 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: false
     },
+    id_servicio: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
     monto_total: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false

@@ -852,3 +852,50 @@
     font-size: 0.82rem !important;
   }
 }
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  /* 1. Título Mexico Recomienda arriba centrado */
+  .seccion-derecha {
+    order: 1 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    justify-content: center !important;
+    margin-left: 0 !important;
+    gap: 8px !important;
+  }
+
+  .logo-link-inicio {
+    font-size: 1.25rem !important;
+  }
+
+  /* 2. Fila media: perfil a la izquierda, Página Principal a la derecha */
+  .seccion-izquierda {
+    order: 2 !important;
+    flex: 1 1 auto !important;
+    max-width: none !important;
+  }
+
+  .seccion-derecha .btn-pagina-principal {
+    display: none !important;
+  }
+
+  .navbar::after {
+    content: "";
+    order: 2;
+    flex: 1 1 auto;
+  }
+
+  /* 3. Buscador y Planificador IA abajo */
+  .seccion-centro {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+}

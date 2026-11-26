@@ -112,7 +112,7 @@ export default function Favoritos() {
     }
   };
 
-  const totalFavoritos = useMemo(() => favoritos.length, [favoritos]);
+
 
   return (
     <div className="inicio-contenedor">

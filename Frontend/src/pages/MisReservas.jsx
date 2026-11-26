@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import '../styles/DashboardTurista.css';
 import BarraNavegacionTurista from './BarraNavegacionTurista';
 
@@ -39,7 +39,7 @@ export default function MisReservas() {
 
       <main className="turista-main">
         <section className="turista-tarjeta">
-          <h2>📅 Mis Reservas ({reservas.length})</h2>
+          <h2>📅 Reservas de {usuario.nombre}:({reservas.length})</h2>
           <p className="subtitulo-tarjeta">
             Aquí puedes consultar tus reservaciones confirmadas, pendientes o canceladas.
           </p>

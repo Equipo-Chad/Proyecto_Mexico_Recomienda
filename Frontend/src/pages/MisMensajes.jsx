@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import '../styles/DashboardTurista.css';
 import BarraNavegacionTurista from './BarraNavegacionTurista';
 
@@ -34,12 +34,13 @@ export default function MisMensajes() {
   }, []);
 
   return (
+    
     <div className="turista-dashboard">
       <BarraNavegacionTurista activa="mensajes" />
 
       <main className="turista-main">
         <section className="turista-tarjeta">
-          <h2>💬 Mis Conversaciones con Locatarios ({conversaciones.length})</h2>
+          <h2>💬 chats de {usuario.nombre} </h2>
           <p className="subtitulo-tarjeta">
             Aquí se guardan los servicios donde has iniciado una conversación para que puedas continuarla en cualquier momento.
           </p>

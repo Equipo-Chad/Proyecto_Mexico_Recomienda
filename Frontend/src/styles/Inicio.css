@@ -800,3 +800,55 @@
     gap: 12px !important;
   }
 }
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  .seccion-izquierda {
+    order: 1;
+    max-width: 42%;
+  }
+
+  .nombre-usuario-suelto {
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.86rem !important;
+  }
+
+  .seccion-derecha {
+    order: 2;
+    margin-left: auto;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  .logo-link-inicio {
+    font-size: 0.98rem !important;
+    gap: 4px !important;
+  }
+
+  .logo-icono {
+    font-size: 1.1rem !important;
+  }
+
+  .btn-pagina-principal {
+    padding: 6px 9px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .buscador input,
+  .buscador input::placeholder {
+    text-align: left !important;
+    font-size: 0.85rem !important;
+  }
+
+  .btn-buscar {
+    padding: 7px 13px !important;
+    font-size: 0.82rem !important;
+  }
+}

@@ -3,23 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import '../styles/NuevoServicio.css';
 
 import SelectorMapa from "./SelectorMapa";
-
-const LISTA_PREFERENCIAS = [
-  { id: 'naturaleza', etiqueta: 'Naturaleza & Ecosistemas', emoji: '🌿' },
-  { id: 'alpinismo', etiqueta: 'Alpinismo & Senderismo', emoji: '🏔️' },
-  { id: 'natacion', etiqueta: 'Natación & Ríos', emoji: '🏊' },
-  { id: 'buceo', etiqueta: 'Buceo & Snorkel', emoji: '🤿' },
-  { id: 'extremo', etiqueta: 'Deportes Extremos', emoji: '🚵' },
-  { id: 'rapel', etiqueta: 'Rapel & Escalada', emoji: '🧗' },
-  { id: 'animales', etiqueta: 'Fauna & Avistamiento', emoji: '🐾' },
-  { id: 'arte', etiqueta: 'Arte & Exposiciones', emoji: '🎨' },
-  { id: 'pintura', etiqueta: 'Pintura & Artesanías', emoji: '🖌️' },
-  { id: 'motocicletas', etiqueta: 'Rutas en Moto / ATV', emoji: '🏍️' },
-  { id: 'gastronomia', etiqueta: 'Comida Tradicional', emoji: '☕' },
-  { id: 'camping', etiqueta: 'Camping & Glamping', emoji: '⛺' },
-  { id: 'historia', etiqueta: 'Sitios Históricos', emoji: '🏛️' },
-  { id: 'wellness', etiqueta: 'Yoga & Relajación', emoji: '🧘' },
-];
+import { ETIQUETAS_TODAS as LISTA_PREFERENCIAS } from "../utils/etiquetasPreferencias";
 
 const normalizarTexto = (str = '') =>
   String(str)
@@ -101,7 +85,7 @@ export default function NuevoServicio() {
       if (!q) return true;
       return (
         normalizarTexto(etiquetaCompleta).includes(q) ||
-        normalizarTexto(item.id).includes(q)
+        normalizarTexto(item.id).includes(q) || normalizarTexto(item.nivel).includes(q) || (item.palabrasClave || []).some((kw) => normalizarTexto(kw).includes(q))
       );
     });
   }, [filtroEtiqueta]);

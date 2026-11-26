@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Inicio.css';
+import { ETIQUETAS_TEXTO as ETIQUETAS_FILTRO, calcularPuntajeRecomendacion } from '../utils/etiquetasPreferencias';
 
 
 const IMAGEN_FALLBACK =
@@ -16,23 +17,6 @@ const CATEGORIAS_BASE = [
   'Gastronomía',
   'Taller Artesanal',
   'Recorrido Guiado',
-];
-
-const ETIQUETAS_FILTRO = [
-  '🌿 Naturaleza & Ecosistemas',
-  '🏔️ Alpinismo & Senderismo',
-  '🏊 Natación & Ríos',
-  '🤿 Buceo & Snorkel',
-  '🚵 Deportes Extremos',
-  '🧗 Rapel & Escalada',
-  '🐾 Fauna & Avistamiento',
-  '🎨 Arte & Exposiciones',
-  '🖌️ Pintura & Artesanías',
-  '🏍️ Rutas en Moto / ATV',
-  '☕ Comida Tradicional',
-  '⛺ Camping & Glamping',
-  '🏛️ Sitios Históricos',
-  '🧘 Yoga & Relajación',
 ];
 
 const SERVICIOS_DEFAULT = [
@@ -254,43 +238,17 @@ const Inicio = () => {
     [usuario]
   );
 
-  const serviciosRecomendados = useMemo(() => {
-    const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase).filter(Boolean);
-
+    const serviciosRecomendados = useMemo(() => {
     return [...servicios]
       .map((srv) => {
-        let coincidencias = 0;
-
-        if (interesesLimpios.length > 0) {
-          const tagsServicio = (srv.etiquetas || []).map(limpiarEtiquetaBase);
-          const textoServicio = limpiarEtiquetaBase(
-            `${srv.categoria} ${srv.titulo} ${srv.descripcion}`
-          );
-
-          interesesLimpios.forEach((interes) => {
-            const matchTag = tagsServicio.some(
-              (t) => t === interes || t.includes(interes) || interes.includes(t)
-            );
-            if (matchTag) {
-              coincidencias += 2;
-            } else {
-              const palabrasClave = interes.split(' ').filter((p) => p.length > 3);
-              if (palabrasClave.some((p) => textoServicio.includes(p))) {
-                coincidencias += 1;
-              }
-            }
-          });
-        }
-
-        const puntajeTotal = coincidencias * 10 + Number(srv.rating || 0);
+        const { score, esParaTi } = calcularPuntajeRecomendacion(srv, interesesUsuario);
         return {
           ...srv,
-          coincidencias,
-          puntajeTotal,
-          esRecomendado: coincidencias > 0,
+          _score: score,
+          esParaTi,
         };
       })
-      .sort((a, b) => b.puntajeTotal - a.puntajeTotal);
+      .sort((a, b) => b._score - a._score);
   }, [servicios, interesesUsuario]);
 
   const categoriasDisponibles = useMemo(() => {

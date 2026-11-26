@@ -1,79 +1,92 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import '../styles/PreferenciasTurista.css';
-
-const LISTA_INTERESES = [
-  { id: 'naturaleza', etiqueta: 'Naturaleza & Ecosistemas', emoji: '🌿' },
-  { id: 'alpinismo', etiqueta: 'Alpinismo & Senderismo', emoji: '🏔️' },
-  { id: 'natacion', etiqueta: 'Natación & Ríos', emoji: '🏊' },
-  { id: 'buceo', etiqueta: 'Buceo & Snorkel', emoji: '🤿' },
-  { id: 'extremo', etiqueta: 'Deportes Extremos', emoji: '🚵' },
-  { id: 'rapel', etiqueta: 'Rapel & Escalada', emoji: '🧗' },
-  { id: 'animales', etiqueta: 'Fauna & Avistamiento', emoji: '🐾' },
-  { id: 'arte', etiqueta: 'Arte & Exposiciones', emoji: '🎨' },
-  { id: 'pintura', etiqueta: 'Pintura & Artesanías', emoji: '🖌️' },
-  { id: 'motocicletas', etiqueta: 'Rutas en Moto / ATV', emoji: '🏍️' },
-  { id: 'gastronomia', etiqueta: 'Comida Tradicional', emoji: '☕' },
-  { id: 'camping', etiqueta: 'Camping & Glamping', emoji: '⛺' },
-  { id: 'historia', etiqueta: 'Sitios Históricos', emoji: '🏛️' },
-  { id: 'wellness', etiqueta: 'Yoga & Relajación', emoji: '🧘' }
-];
+import React, { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import "../styles/PreferenciasTurista.css";
+import {
+  ETIQUETAS_PARTICULARES,
+  ETIQUETAS_GENERALES,
+  normalizarTextoBase,
+} from "../utils/etiquetasPreferencias";
 
 export default function PreferenciasTurista() {
   const navigate = useNavigate();
-  const [edad, setEdad] = useState('');
-  const [sexo, setSexo] = useState('');
+  const [edad, setEdad] = useState("");
+  const [sexo, setSexo] = useState("");
   const [interesesSeleccionados, setInteresesSeleccionados] = useState([]);
+  const [busquedaEtiqueta, setBusquedaEtiqueta] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  // Alternar selección de intereses
-  const toggleInteres = (etiquetaConEmoji) => {
-    if (interesesSeleccionados.includes(etiquetaConEmoji)) {
-      setInteresesSeleccionados(interesesSeleccionados.filter(item => item !== etiquetaConEmoji));
-    } else {
-      setInteresesSeleccionados([...interesesSeleccionados, etiquetaConEmoji]);
+  useEffect(() => {
+    const sesion = localStorage.getItem("usuario");
+    if (!sesion) return;
+    try {
+      const parsed = JSON.parse(sesion);
+      const user = parsed?.usuario || parsed;
+      if (user?.edad) setEdad(String(user.edad));
+      if (user?.sexo) setSexo(user.sexo);
+      if (Array.isArray(user?.intereses)) {
+        setInteresesSeleccionados(user.intereses);
+      }
+    } catch (e) {
+      console.error("Error leyendo preferencias previas:", e);
     }
+  }, []);
+
+  const toggleInteres = (etiquetaConEmoji) => {
+    setInteresesSeleccionados((prev) =>
+      prev.includes(etiquetaConEmoji)
+        ? prev.filter((item) => item !== etiquetaConEmoji)
+        : [...prev, etiquetaConEmoji]
+    );
   };
+
+  const particularesFiltradas = useMemo(() => {
+    const q = normalizarTextoBase(busquedaEtiqueta);
+    if (!q) return ETIQUETAS_PARTICULARES;
+    return ETIQUETAS_PARTICULARES.filter(
+      (item) =>
+        normalizarTextoBase(item.etiqueta).includes(q) ||
+        item.palabrasClave.some((kw) => normalizarTextoBase(kw).includes(q))
+    );
+  }, [busquedaEtiqueta]);
+
+  const generalesFiltradas = useMemo(() => {
+    const q = normalizarTextoBase(busquedaEtiqueta);
+    if (!q) return ETIQUETAS_GENERALES;
+    return ETIQUETAS_GENERALES.filter(
+      (item) =>
+        normalizarTextoBase(item.etiqueta).includes(q) ||
+        item.palabrasClave.some((kw) => normalizarTextoBase(kw).includes(q))
+    );
+  }, [busquedaEtiqueta]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setCargando(true);
 
-    const sesion = localStorage.getItem('usuario');
-    const usuarioActual = sesion ? JSON.parse(sesion) : null;
+    const sesion = localStorage.getItem("usuario");
+    const parsed = sesion ? JSON.parse(sesion) : null;
+    const usuarioActual = parsed?.usuario || parsed;
     const userId = usuarioActual?.id_usuario || usuarioActual?.id || 1;
 
     const datosPreferencias = {
       edad,
       sexo,
-      intereses: interesesSeleccionados
+      intereses: interesesSeleccionados,
     };
 
     try {
-      const res = await fetch(`/api/usuarios/${userId}/preferencias`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(datosPreferencias)
+      await fetch(`/api/usuarios/${userId}/preferencias`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datosPreferencias),
       });
-
-      if (res.ok) {
-        // Actualizamos la sesión local con los nuevos datos
-        const usuarioActualizado = { ...usuarioActual, ...datosPreferencias };
-        localStorage.setItem('usuario', JSON.stringify(usuarioActualizado));
-        navigate('/'); // O a /dashboard-turista según prefieras
-      } else {
-        // Fallback local si el backend aún no está listo
-        const usuarioActualizado = { ...usuarioActual, ...datosPreferencias };
-        localStorage.setItem('usuario', JSON.stringify(usuarioActualizado));
-        navigate('/');
-      }
     } catch (error) {
-      console.warn('Backend no disponible, guardando datos localmente:', error);
-      const usuarioActualizado = { ...usuarioActual, ...datosPreferencias };
-      localStorage.setItem('usuario', JSON.stringify(usuarioActualizado));
-      navigate('/');
+      console.warn("Guardando preferencias en sesión local:", error);
     } finally {
+      const usuarioActualizado = { ...usuarioActual, ...datosPreferencias };
+      localStorage.setItem("usuario", JSON.stringify(usuarioActualizado));
       setCargando(false);
+      navigate("/inicio");
     }
   };
 
@@ -82,11 +95,12 @@ export default function PreferenciasTurista() {
       <div className="pref-card">
         <div className="pref-header">
           <h2>🌱 Personaliza tu experiencia</h2>
-          <p>Ayúdanos a recomendarte las mejores aventuras ecológicas en México.</p>
+          <p>
+            Elige primero tus actividades específicas favoritas y, si quieres, añade temáticas generales para afinar tus recomendaciones.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="pref-form">
-          {/* Datos demográficos */}
           <div className="pref-demografia">
             <div className="pref-campo">
               <label>Edad</label>
@@ -113,34 +127,69 @@ export default function PreferenciasTurista() {
             </div>
           </div>
 
-          {/* Selección de Intereses tipo Chips */}
           <div className="pref-seccion-intereses">
-            <h3>¿Qué actividades te apasionan?</h3>
-            <p className="pref-subtexto">Selecciona todas las que te gusten:</p>
+            <div className="pref-barra-titulo">
+              <div>
+                <h3>¿Qué actividades te apasionan? ({interesesSeleccionados.length} seleccionadas)</h3>
+                <p className="pref-subtexto">Ordenadas de lo particular a lo general:</p>
+              </div>
+              <input
+                type="text"
+                className="pref-buscador"
+                placeholder="🔍 Buscar actividad (ej. kayak, barro, café, temazcal...)"
+                value={busquedaEtiqueta}
+                onChange={(e) => setBusquedaEtiqueta(e.target.value)}
+              />
+            </div>
 
-            <div className="chips-grid">
-              {LISTA_INTERESES.map((item) => {
-                const valorCompleto = `${item.emoji} ${item.etiqueta}`;
-                const activo = interesesSeleccionados.includes(valorCompleto);
+            <div className="pref-bloque-nivel">
+              <span className="pref-etiqueta-nivel">🎯 Experiencias Específicas (Particulares)</span>
+              <div className="chips-grid">
+                {particularesFiltradas.map((item) => {
+                  const valorCompleto = `${item.emoji} ${item.etiqueta}`;
+                  const activo = interesesSeleccionados.includes(valorCompleto);
 
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`chip-interes ${activo ? 'chip-activo' : ''}`}
-                    onClick={() => toggleInteres(valorCompleto)}
-                  >
-                    <span className="chip-emoji">{item.emoji}</span>
-                    <span className="chip-texto">{item.etiqueta}</span>
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`chip-interes ${activo ? "chip-activo" : ""}`}
+                      onClick={() => toggleInteres(valorCompleto)}
+                    >
+                      <span className="chip-emoji">{item.emoji}</span>
+                      <span className="chip-texto">{item.etiqueta}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pref-bloque-nivel">
+              <span className="pref-etiqueta-nivel">🌎 Temáticas Generales</span>
+              <div className="chips-grid">
+                {generalesFiltradas.map((item) => {
+                  const valorCompleto = `${item.emoji} ${item.etiqueta}`;
+                  const activo = interesesSeleccionados.includes(valorCompleto);
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`chip-interes ${activo ? "chip-activo" : ""}`}
+                      onClick={() => toggleInteres(valorCompleto)}
+                    >
+                      <span className="chip-emoji">{item.emoji}</span>
+                      <span className="chip-texto">{item.etiqueta}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           <div className="pref-acciones">
             <button type="submit" className="btn-guardar-pref" disabled={cargando}>
-              {cargando ? 'Guardando...' : 'Comenzar a explorar 🚀'}
+              {cargando ? "Guardando..." : "Comenzar a explorar 🚀"}
             </button>
           </div>
         </form>

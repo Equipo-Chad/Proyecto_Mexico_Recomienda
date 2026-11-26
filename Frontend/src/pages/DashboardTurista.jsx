@@ -4,7 +4,7 @@ import '../styles/DashboardTurista.css';
 
 const DashboardTurista = () => {
   const navigate = useNavigate();
-  const [usuario, setUsuario] = useState({ id_usuario: 1, nombre: 'Turista', rol: 'Turista' });
+  const [usuario, setUsuario] = useState({ id_usuario: 1, nombre: 'Turista', rol: 'Turista', intereses: [] });
   const [conversaciones, setConversaciones] = useState([]);
   const [cargandoChats, setCargandoChats] = useState(true);
 
@@ -82,7 +82,46 @@ const DashboardTurista = () => {
           {/* COLUMNA 1: Mis Preferencias */}
           <section className="turista-tarjeta">
             <h2>Mis Preferencias</h2>
-            <p className="subtitulo-tarjeta">Ajusta tus gustos para mejorar las sugerencias de la IA.</p>
+            <p className="subtitulo-tarjeta">Gustos activos usados para personalizar tus recomendaciones:</p>
+
+            {Array.isArray(usuario.intereses) && usuario.intereses.length > 0 ? (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+                {usuario.intereses.map((tag) => (
+                  <span
+                    key={tag}
+                    style={{
+                      backgroundColor: '#e8f5e9',
+                      color: '#1b5e20',
+                      border: '1px solid #a5d6a7',
+                      padding: '6px 12px',
+                      borderRadius: '20px',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => navigate('/preferencias')}
+              style={{
+                width: '100%',
+                padding: '9px 14px',
+                marginBottom: '14px',
+                borderRadius: '10px',
+                border: '1px solid #1F4E3D',
+                backgroundColor: '#F4FAF7',
+                color: '#1F4E3D',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              ✏️ Actualizar mis preferencias
+            </button>
 
             <div className="lista-preferencias">
               <div className="item-preferencia">

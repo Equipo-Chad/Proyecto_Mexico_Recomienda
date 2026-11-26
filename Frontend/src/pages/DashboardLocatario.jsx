@@ -145,7 +145,14 @@ const DashboardLocatario = () => {
       srv.limite_carga !== undefined && srv.limite_carga !== null ? String(srv.limite_carga) : '15'
     );
     setDescripcionEdit(srv.descripcion || '');
-    setEstadoEdit(srv.estado || 'Activo');
+    const estRaw = String(srv.estado || 'Activo').trim().toLowerCase();
+    setEstadoEdit(
+      estRaw === 'en mantenimiento' || estRaw === 'mantenimiento'
+        ? 'En mantenimiento'
+        : estRaw === 'desactivado' || estRaw === 'pausado'
+        ? 'Desactivado'
+        : 'Activo'
+    );
     setEtiquetasEdit(parsearEtiquetasServicio(srv.etiquetas));
     setBusquedaEtiquetaEdit('');
     setArchivoImagenEdit(null);

@@ -215,10 +215,20 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
       updates.etiquetas = normalizarEtiquetas(etiquetasParseadas);
     }
     if (estado !== undefined) {
-      if (!ESTADOS_VALIDOS.includes(estado)) {
+      const rawEstado = Array.isArray(estado) ? estado[0] : estado;
+      const claveEstado = String(rawEstado || '').trim().toLowerCase();
+      const mapaEstados = {
+        activo: 'Activo',
+        'en mantenimiento': 'En mantenimiento',
+        mantenimiento: 'En mantenimiento',
+        desactivado: 'Desactivado',
+        pausado: 'Desactivado',
+      };
+      const estadoNormalizado = mapaEstados[claveEstado];
+      if (!estadoNormalizado) {
         return res.status(400).json({ error: 'Estado de servicio no válido' });
       }
-      updates.estado = estado;
+      updates.estado = estadoNormalizado;
     }
     if (ubicacion !== undefined) {
       updates.ubicacion =

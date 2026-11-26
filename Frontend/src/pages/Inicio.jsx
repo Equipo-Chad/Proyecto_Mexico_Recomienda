@@ -522,7 +522,7 @@ const Inicio = () => {
                       className="item-dropdown"
                       onClick={() => setMenuAbierto(false)}
                     >
-                      📅 Mis Reservas
+                      📅 Reservas
                     </Link>
                     <Link
                       to="/mis-mensajes"

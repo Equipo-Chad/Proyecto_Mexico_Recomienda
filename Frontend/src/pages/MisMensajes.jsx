@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/DashboardTurista.css';
+import BarraNavegacionTurista from './BarraNavegacionTurista';
 
 export default function MisMensajes() {
   const navigate = useNavigate();
@@ -34,33 +35,7 @@ export default function MisMensajes() {
 
   return (
     <div className="turista-dashboard">
-      <nav className="turista-navbar">
-        <div className="turista-logo">
-          <Link to="/inicio">
-            <span className="turista-logo-icono">🌿</span>
-            <div>
-              <strong>Mexico Recomienda</strong>
-              <small>Alianza Turismo Komuni</small>
-            </div>
-          </Link>
-        </div>
-
-        <div className="turista-perfil">
-          <span className="turista-rol">{usuario.nombre}</span>
-          <div className="turista-nav-acciones">
-            <Link to="/turista" className="turista-btn-principal">
-              Mi Panel
-            </Link>
-            <button
-              type="button"
-              onClick={() => navigate('/inicio')}
-              className="turista-btn-salir"
-            >
-              ← Volver al Inicio
-            </button>
-          </div>
-        </div>
-      </nav>
+      <BarraNavegacionTurista activa="mensajes" />
 
       <main className="turista-main">
         <section className="turista-tarjeta">

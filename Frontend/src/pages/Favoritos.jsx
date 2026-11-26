@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/Inicio.css";
+import BarraNavegacionTurista from "./BarraNavegacionTurista";
 
 const IMAGEN_FALLBACK =
   "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=500&q=80";
@@ -115,36 +116,7 @@ export default function Favoritos() {
 
   return (
     <div className="inicio-contenedor">
-      <nav className="navbar">
-        <div className="seccion-izquierda">
-          <button
-            type="button"
-            className="btn-panel"
-            onClick={() => navigate("/inicio")}
-          >
-            ← Volver a Inicio
-          </button>
-        </div>
-
-        <div className="seccion-centro">
-          <span
-            style={{
-              fontWeight: 700,
-              color: "#1F4E3D",
-              fontSize: "0.95rem",
-            }}
-          >
-            ❤️ Mis Servicios Favoritos ({totalFavoritos})
-          </span>
-        </div>
-
-        <div className="seccion-derecha logo">
-          <Link to="/inicio" className="logo-link-inicio">
-            <span className="logo-icono">🌿</span>
-            <span>Mexico Recomienda</span>
-          </Link>
-        </div>
-      </nav>
+      <BarraNavegacionTurista activa="favoritos" />
 
       <main className="main-content">
         <div className="encabezado-seccion">

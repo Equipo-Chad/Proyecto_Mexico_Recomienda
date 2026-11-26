@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import BarraNavegacionTurista from './BarraNavegacionTurista';
 import '../styles/DashboardTurista.css';
 
 const DashboardTurista = () => {
@@ -32,47 +33,22 @@ const DashboardTurista = () => {
 
   return (
     <div className="turista-dashboard">
-      <nav className="turista-navbar">
-        <div className="turista-logo">
-          <Link to="/inicio">
-            <span className="turista-logo-icono">🌿</span>
-            <div>
-              <strong>Mexico Recomienda</strong>
-              <small>Alianza Turismo Komuni</small>
-            </div>
-          </Link>
-        </div>
-
-        <div className="turista-perfil">
-          <span className="turista-rol">Panel de Turista</span>
-
-          <div className="turista-usuario-info">
-            <span className="turista-icono">👤</span>
-            <div>
-              <p className="turista-nombre">{usuario.nombre}</p>
-              <p className="turista-estado">🟢 Sesión Activa</p>
-            </div>
-          </div>
-
-          <div className="turista-nav-acciones">
-            <Link to="/mis-reservas" className="turista-btn-principal">
-              📅 Mis Reservas
-            </Link>
-            <Link to="/mis-mensajes" className="turista-btn-principal">
-              💬 Mensajes
-            </Link>
-            <button
-              type="button"
-              onClick={() => navigate('/inicio')}
-              className="turista-btn-salir"
-            >
-              ← Volver al Inicio
-            </button>
-          </div>
-        </div>
-      </nav>
+      <BarraNavegacionTurista activa="panel" />
 
       <main className="turista-main">
+        <div style={{ marginBottom: '20px' }}>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: '1.85rem',
+              fontWeight: 800,
+              color: '#1F4E3D',
+            }}
+          >
+            ¡Hola, {usuario.nombre}!
+          </h1>
+        </div>
+
         <div className="turista-grid">
           {/* COLUMNA 1: Mis Preferencias */}
           <section className="turista-tarjeta">

@@ -13,6 +13,8 @@ import NuevoServicio from "./pages/NuevoServicio";
 import Portada from "./pages/Portada";
 import PiePagina from "./pages/PiePagina";
 import Favoritos from "./pages/Favoritos";
+import MisReservas from './pages/MisReservas';
+import MisMensajes from './pages/MisMensajes';
 
 export default function App() {
   return (
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="/preferencias" element={<PreferenciasTurista />} />
         <Route path="/nuevo-servicio" element={<NuevoServicio />} />
         <Route path="/favoritos" element={<Favoritos />} />
+        <Route path="/mis-reservas" element={<MisReservas />} />
+        <Route path="/mis-mensajes" element={<MisMensajes />} />
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
         <Route path="/chat/:idLocatario" element={<Chat />} />
       </Routes>

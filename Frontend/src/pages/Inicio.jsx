@@ -501,31 +501,45 @@ const Inicio = () => {
                     👤
                   </button>
 
-                  {menuAbierto && (
-                    <div className="menu-desplegable">
-                      <Link
-                        to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'}
-                        className="item-dropdown"
-                        onClick={() => setMenuAbierto(false)}
-                      >
-                        Mi Panel
-                      </Link>
-                      <Link
-                        to="/favoritos"
-                        className="item-dropdown"
-                        onClick={() => setMenuAbierto(false)}
-                      >
-                        ❤️Favoritos
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={cerrarSesion}
-                        className="item-dropdown btn-salir"
-                      >
-                        Salir
-                      </button>
-                    </div>
-                  )}
+                                  {menuAbierto && (
+                  <div className="menu-desplegable">
+                    <Link
+                      to={usuario.rol === 'Locatario' ? '/locatario' : '/turista'}
+                      className="item-dropdown"
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      Mi Panel
+                    </Link>
+                    <Link
+                      to="/favoritos"
+                      className="item-dropdown"
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      ❤️ Favoritos
+                    </Link>
+                    <Link
+                      to="/mis-reservas"
+                      className="item-dropdown"
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      📅 Mis Reservas
+                    </Link>
+                    <Link
+                      to="/mis-mensajes"
+                      className="item-dropdown"
+                      onClick={() => setMenuAbierto(false)}
+                    >
+                      💬 Mensajes
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={cerrarSesion}
+                      className="item-dropdown btn-salir"
+                    >
+                      Salir
+                    </button>
+                  </div>
+                )}
                 </div>
 
                 <span className="nombre-usuario-suelto">{usuario.nombre.split(' ')[0]}</span>

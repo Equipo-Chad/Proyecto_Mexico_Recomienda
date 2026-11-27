@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/DashboardLocatario.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
+import BarraNavegacionTurista from './BarraNavegacionTurista';
+import EstrellasReputacion from './EstrellasReputacion';
 
 const CATEGORIAS_SERVICIO = [
   'Hospedaje',
@@ -334,7 +336,7 @@ const DashboardLocatario = () => {
   return (
     <div className="dashboard-locatario">
       <BarraNavegacionTurista activa="panel" />
-      
+
       <main className="dash-main">
         <div className="dash-saludo">
           <h1>¡Hola, {usuario.nombre}!</h1>  <EstrellasReputacion puntaje="{usuario.reputacion}"/>

@@ -415,7 +415,7 @@ router.get('/:id/comentarios', async (req, res) => {
   }
 });
 
-// POST /api/servicios/:id/comentarios
+/// POST /api/servicios/:id/comentarios
 router.post('/:id/comentarios', async (req, res) => {
   try {
     const id_servicio = Number(req.params.id);
@@ -429,10 +429,6 @@ router.post('/:id/comentarios', async (req, res) => {
     const calificacionValida =
       Number.isFinite(califNum) && califNum >= 1 && califNum <= 5 ? califNum : null;
 
-    
-
-    const reputacionActualizada = await recalcularReputacionLocatario(servicio.id_locatario);
-
     const nuevo = await Comentario.create({
       id_servicio,
       id_usuario: id_usuario ? Number(id_usuario) : null,
@@ -445,13 +441,22 @@ router.post('/:id/comentarios', async (req, res) => {
       likes: 0,
     });
 
+    if (calificacionValida) {
+      const servicio = await ServicioTuristico.findByPk(id_servicio);
+      if (servicio?.id_locatario) {
+        await recalcularReputacionLocatario(servicio.id_locatario);
+      }
+    }
+
     return res.status(201).json(nuevo);
   } catch (error) {
     console.error('Error al guardar comentario:', error);
-    return res.status(500).json({ error: 'Error al guardar el comentario en la base de datos.' });
+    return res.status(500).json({
+      error: 'Error al guardar el comentario en la base de datos.',
+      detalle: error.message,
+    });
   }
 });
-
 // GET /api/servicios/favoritos/:id_usuario
 router.get('/favoritos/:id_usuario', async (req, res) => {
   try {

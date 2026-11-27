@@ -620,7 +620,7 @@
   }
 }
 
-.dash-saludo-fila {
+.dash-saludo {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -629,7 +629,7 @@
   margin-bottom: 20px;
 }
 
-.dash-saludo-fila h1 {
+.dash-saludo h1 {
   margin: 0;
   font-size: 1.85rem;
   font-weight: 800;
@@ -639,17 +639,34 @@
 .reputacion-estrellas-fila {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background-color: #f6fbf8;
+  gap: 8px;
+  background-color: #FFFFFF;
   border: 1px solid #d5e8df;
-  padding: 6px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(31, 42, 36, 0.04);
+}
+
+.reputacion-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1F4E3D;
+  line-height: 1;
+}
+
+.reputacion-estrellas-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .estrella-reputacion {
-  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 20px;
   line-height: 1;
   color: #cbd7d1;
+  transform: translateY(-1px);
 }
 
 .estrella-reputacion.activa {

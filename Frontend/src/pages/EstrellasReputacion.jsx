@@ -1,25 +1,35 @@
 import React from 'react';
 
 export default function EstrellasReputacion({ puntaje = 0 }) {
-  const estrellasRedondeadas = Math.max(0, Math.min(5, Math.round(Number(puntaje) || 0)));
+  const estrellasRedondeadas = Math.max(
+    0,
+    Math.min(5, Math.round(Number(puntaje) || 0))
+  );
 
   return (
     <div
       className="reputacion-estrellas-fila"
       aria-label={`Reputación de ${estrellasRedondeadas} de 5 estrellas`}
-      title={estrellasRedondeadas > 0 ? `${estrellasRedondeadas} de 5 estrellas` : 'Sin calificaciones aún'}
+      title={
+        estrellasRedondeadas > 0
+          ? `${estrellasRedondeadas} de 5 estrellas`
+          : 'Sin calificaciones aún'
+      }
     >
-      {[1, 2, 3, 4, 5].map((estrella) => {
-        const activa = estrella <= estrellasRedondeadas;
-        return (
-          <span
-            key={estrella}
-            className={`estrella-reputacion ${activa ? 'activa' : ''}`}
-          >
-            {activa ? '★' : '☆'}
-          </span>
-        );
-      })}
+      <span className="reputacion-label">Reputación:</span>
+      <div className="reputacion-estrellas-grupo">
+        {[1, 2, 3, 4, 5].map((estrella) => {
+          const activa = estrella <= estrellasRedondeadas;
+          return (
+            <span
+              key={estrella}
+              className={`estrella-reputacion ${activa ? 'activa' : ''}`}
+            >
+              {activa ? '★' : '☆'}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -336,8 +336,9 @@ const DashboardLocatario = () => {
 
       <main className="dash-main">
         <div className="dash-saludo">
-          <h1>¡Hola, {usuario.nombre}!</h1>  <EstrellasReputacion puntaje="{usuario.reputacion}"/>
-        </div>
+        <h1>¡Hola, {usuario.nombre}!</h1>
+        <EstrellasReputacion puntaje={usuario.reputacion} />
+      </div>
 
         <div className="dash-grid">
           <div className="dash-col-principal">

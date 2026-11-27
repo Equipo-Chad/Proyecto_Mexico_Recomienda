@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import '../styles/DashboardLocatario.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
 import BarraNavegacionTurista from './BarraNavegacionTurista';
@@ -154,9 +154,6 @@ const DashboardLocatario = () => {
       .finally(() => setCargandoReservas(false));
   }, [usuario]);
 
-  const volverAlInicio = () => {
-    navigate('/inicio');
-  };
 
   const obtenerIconoCategoria = (categoria = '') => {
     const cat = categoria.toLowerCase();

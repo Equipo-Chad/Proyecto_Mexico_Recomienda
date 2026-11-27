@@ -37,6 +37,11 @@ module.exports = (sequelize) => {
       allowNull: true,
       defaultValue: []
     },
+    reputacion: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
     intereses: {
       type: DataTypes.JSON,
       allowNull: true

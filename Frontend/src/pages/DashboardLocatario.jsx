@@ -333,39 +333,11 @@ const DashboardLocatario = () => {
 
   return (
     <div className="dashboard-locatario">
-      <nav className="dash-navbar">
-        <div className="dash-nav-acciones">
-          <button
-            type="button"
-            onClick={volverAlInicio}
-            className="dash-btn-salir"
-          >
-            ← Volver al Inicio
-          </button>
-          <Link to="/" className="dash-btn-principal">
-            🏛️ Página Principal
-          </Link>
-        </div>
-
-        <div className="dash-perfil">
-          <span className="dash-rol">👤 Panel Locatario</span>
-          <span className="dash-reputacion">⭐ {usuario.reputacion}/5</span>
-        </div>
-
-        <div className="dash-logo">
-          <Link to="/inicio">
-            <span className="dash-logo-icono">🌿</span>
-            <div>
-              <strong>Mexico Recomienda</strong>
-              <small>Alianza Turismo Komuni</small>
-            </div>
-          </Link>
-        </div>
-      </nav>
-
+      <BarraNavegacionTurista activa="panel" />
+      
       <main className="dash-main">
         <div className="dash-saludo">
-          <h1>¡Hola, {usuario.nombre}!</h1>
+          <h1>¡Hola, {usuario.nombre}!</h1>  <EstrellasReputacion puntaje="{usuario.reputacion}"/>
         </div>
 
         <div className="dash-grid">

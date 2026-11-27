@@ -619,3 +619,39 @@
     justify-content: space-between;
   }
 }
+
+.dash-saludo-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dash-saludo-fila h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #1F4E3D;
+}
+
+.reputacion-estrellas-fila {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #f6fbf8;
+  border: 1px solid #d5e8df;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.estrella-reputacion {
+  font-size: 22px;
+  line-height: 1;
+  color: #cbd7d1;
+}
+
+.estrella-reputacion.activa {
+  color: #2b8a63;
+}

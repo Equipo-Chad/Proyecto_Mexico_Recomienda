@@ -23,6 +23,58 @@ const upload = multer({
   },
 });
 
+const recalcularReputacionLocatario = async (idLocatario) => {
+  if (!idLocatario) return 0;
+
+  const locatario = await Usuario.findByPk(idLocatario);
+  if (!locatario) return 0;
+
+  const serviciosLocatario = await ServicioTuristico.findAll({
+    where: { id_locatario: Number(idLocatario) },
+    attributes: ['id_servicio', 'calificacion_promedio', 'total_resenas'],
+  });
+
+  if (!serviciosLocatario.length) {
+    await locatario.update({ reputacion: 0 });
+    return 0;
+  }
+
+  const idsServicios = serviciosLocatario.map((s) => s.id_servicio);
+
+  const comentariosConCalif = await Comentario.findAll({
+    where: { id_servicio: idsServicios },
+    attributes: ['calificacion'],
+  });
+
+  const notasComentarios = comentariosConCalif
+    .map((c) => Number(c.calificacion))
+    .filter((n) => Number.isFinite(n) && n >= 1 && n <= 5);
+
+  let promedio = 0;
+  if (notasComentarios.length > 0) {
+    const suma = notasComentarios.reduce((acc, n) => acc + n, 0);
+    promedio = suma / notasComentarios.length;
+  } else {
+    const conPromedio = serviciosLocatario.filter(
+      (s) => Number(s.total_resenas) > 0 && Number(s.calificacion_promedio) > 0
+    );
+    if (conPromedio.length > 0) {
+      const totalRes = conPromedio.reduce((acc, s) => acc + Number(s.total_resenas), 0);
+      const sumaPond = conPromedio.reduce(
+        (acc, s) => acc + Number(s.calificacion_promedio) * Number(s.total_resenas),
+        0
+      );
+      promedio = totalRes > 0 ? sumaPond / totalRes : 0;
+    }
+  }
+
+  const reputacionRedondeada =
+    promedio > 0 ? Math.max(1, Math.min(5, Math.round(promedio))) : 0;
+
+  await locatario.update({ reputacion: reputacionRedondeada });
+  return reputacionRedondeada;
+};
+
 // GET /api/servicios
 router.get('/', async (req, res) => {
   try {
@@ -287,6 +339,9 @@ router.post('/:id/calificar', async (req, res) => {
         ? calificacion
         : (promedioActual * totalActual + calificacion) / nuevoTotal;
 
+
+    const reputacionActualizada = await recalcularReputacionLocatario(servicio.id_locatario);
+    
     await servicio.update({
       calificacion_promedio: Number(nuevoPromedio.toFixed(2)),
       total_resenas: nuevoTotal,
@@ -373,6 +428,10 @@ router.post('/:id/comentarios', async (req, res) => {
     const califNum = Number(calificacion);
     const calificacionValida =
       Number.isFinite(califNum) && califNum >= 1 && califNum <= 5 ? califNum : null;
+
+    
+
+    const reputacionActualizada = await recalcularReputacionLocatario(servicio.id_locatario);
 
     const nuevo = await Comentario.create({
       id_servicio,

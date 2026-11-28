@@ -14,6 +14,8 @@ import {
   Check,
   X,
   Leaf,
+  Heart,
+  Star,
 } from 'lucide-react';
 import '../styles/DashboardLocatario.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
@@ -33,6 +35,7 @@ const CATEGORIAS_SERVICIO = [
 const SECCIONES = [
   { id: 'resumen', etiqueta: 'Resumen', Icono: LayoutGrid },
   { id: 'servicios', etiqueta: 'Mis servicios', Icono: MapPinned },
+  { id: 'favoritos', etiqueta: 'Favoritos', Icono: Heart },
   { id: 'reservas', etiqueta: 'Reservas', Icono: CalendarCheck },
   { id: 'mensajes', etiqueta: 'Mensajes', Icono: MessageCircle },
 ];
@@ -111,6 +114,15 @@ const claseEstadoReserva = (estado = '') => {
   return 'loc-pill--alerta';
 };
 
+// Calificación mostrable: solo si el servicio ya tiene reseñas
+const calificacionDe = (srv) => {
+  const resenas = Number(srv?.total_resenas ?? 0);
+  if (resenas > 0 && srv?.calificacion_promedio != null) {
+    return { valor: Number(srv.calificacion_promedio), resenas };
+  }
+  return { valor: null, resenas };
+};
+
 const reservaPendiente = (r) =>
   r.estado !== 'Confirmada' && r.estado !== 'Cancelada';
 
@@ -146,6 +158,14 @@ const DashboardLocatario = () => {
   const [servicios, setServicios] = useState([]);
   const [cargandoServicios, setCargandoServicios] = useState(true);
   const [errorServicios, setErrorServicios] = useState('');
+
+  // Favoritos: servicios que el locatario guardó con el corazón
+  const [favoritos, setFavoritos] = useState([]);
+  const [cargandoFavoritos, setCargandoFavoritos] = useState(true);
+  const [errorFavoritos, setErrorFavoritos] = useState('');
+  const [quitandoFavorito, setQuitandoFavorito] = useState(null);
+  // Criterio del ranking de mis servicios: 'reservas' | 'calificacion'
+  const [criterioRanking, setCriterioRanking] = useState('reservas');
 
   // Estados del modal de edición completa del servicio
   const [servicioEditando, setServicioEditando] = useState(null);
@@ -257,6 +277,79 @@ const DashboardLocatario = () => {
       .catch(() => setReservas([]))
       .finally(() => setCargandoReservas(false));
   }, [usuario]);
+
+  const idUsuarioActual = usuario?.id_usuario || usuario?.id;
+
+  useEffect(() => {
+    if (!idUsuarioActual) return;
+    let activo = true;
+    setCargandoFavoritos(true);
+    setErrorFavoritos('');
+
+    fetch(`/api/servicios/favoritos/${idUsuarioActual}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!activo) return;
+        setFavoritos(Array.isArray(data) ? data : data.favoritos || []);
+      })
+      .catch(() => {
+        if (activo) {
+          setFavoritos([]);
+          setErrorFavoritos('No se pudieron cargar tus favoritos. Intenta de nuevo en un momento.');
+        }
+      })
+      .finally(() => {
+        if (activo) setCargandoFavoritos(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [idUsuarioActual]);
+
+  // El endpoint alterna el corazón: como la lista solo muestra favoritos, aquí siempre se quita.
+  const quitarFavorito = async (idServicio) => {
+    if (!idUsuarioActual || quitandoFavorito) return;
+    setQuitandoFavorito(idServicio);
+    setErrorFavoritos('');
+
+    try {
+      const res = await fetch(`/api/servicios/${idServicio}/favorito`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_usuario: idUsuarioActual }),
+      });
+      if (!res.ok) throw new Error('No se pudo quitar el favorito.');
+      const data = await res.json().catch(() => ({}));
+
+      setFavoritos((prev) =>
+        prev.filter((s) => Number(s.id_servicio || s.id) !== Number(idServicio))
+      );
+
+      // Mantiene sincronizada la lista de favoritos guardada en la sesión
+      if (Array.isArray(data.favoritos)) {
+        try {
+          const raw = JSON.parse(localStorage.getItem('usuario') || 'null');
+          const datos = raw?.usuario || raw;
+          if (datos) {
+            localStorage.setItem(
+              'usuario',
+              JSON.stringify({ ...datos, favoritos: data.favoritos })
+            );
+          }
+        } catch (e) {
+          console.warn('No se pudo actualizar la sesión local:', e);
+        }
+      }
+    } catch (err) {
+      setErrorFavoritos(err.message || 'No se pudo quitar el favorito.');
+    } finally {
+      setQuitandoFavorito(null);
+    }
+  };
 
   const cerrarSesion = () => {
     localStorage.removeItem('usuario');
@@ -481,6 +574,40 @@ const DashboardLocatario = () => {
     [reservas]
   );
 
+  // Mis servicios ordenados por lo que más piden los turistas o por mejor puntuación.
+  // Las reservas canceladas no cuentan. Si la reserva trae id_servicio se usa ese dato;
+  // si no, se compara por nombre del servicio.
+  const rankingServicios = useMemo(() => {
+    const vigentes = reservas.filter((r) => r.estado !== 'Cancelada');
+
+    const lista = servicios.map((srv) => {
+      const id = srv.id_servicio || srv.id;
+      const totalReservas = vigentes.filter((r) =>
+        r.id_servicio !== undefined && r.id_servicio !== null
+          ? Number(r.id_servicio) === Number(id)
+          : r.servicio_nombre === srv.nombre
+      ).length;
+      const { valor, resenas } = calificacionDe(srv);
+      return { srv, id, totalReservas, calificacion: valor, resenas };
+    });
+
+    lista.sort((a, b) => {
+      if (criterioRanking === 'calificacion') {
+        return (
+          (b.calificacion ?? -1) - (a.calificacion ?? -1) ||
+          b.resenas - a.resenas ||
+          b.totalReservas - a.totalReservas
+        );
+      }
+      return (
+        b.totalReservas - a.totalReservas ||
+        (b.calificacion ?? -1) - (a.calificacion ?? -1)
+      );
+    });
+
+    return lista.slice(0, 5);
+  }, [servicios, reservas, criterioRanking]);
+
   const primerNombre =
     String(usuario.nombre || 'Locatario').trim().split(' ')[0] || 'Locatario';
   const inicial = primerNombre.charAt(0).toUpperCase();
@@ -656,6 +783,108 @@ const DashboardLocatario = () => {
       return <p className="loc-muted">{vacio}</p>;
     }
     return <div className="loc-lista">{lista.map(renderReserva)}</div>;
+  };
+
+  const renderFavorito = (srv) => {
+    const idSrv = srv.id_servicio || srv.id;
+    const { valor, resenas } = calificacionDe(srv);
+
+    return (
+      <li key={idSrv} className="fav-card">
+        <div className="fav-portada">
+          <span className="fav-emoji" aria-hidden="true">
+            {obtenerIconoCategoria(srv.categoria)}
+          </span>
+          {srv.imagen && (
+            <img
+              src={srv.imagen}
+              alt=""
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span className="fav-categoria">{srv.categoria}</span>
+          <button
+            type="button"
+            className="fav-corazon"
+            disabled={quitandoFavorito === idSrv}
+            onClick={() => quitarFavorito(idSrv)}
+            aria-label={`Quitar ${srv.nombre} de favoritos`}
+            title="Quitar de favoritos"
+          >
+            <Heart size={19} fill="currentColor" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="fav-cuerpo">
+          <button
+            type="button"
+            className="fav-titulo"
+            onClick={() => navigate(`/servicio/${idSrv}`)}
+          >
+            {srv.nombre}
+          </button>
+          {srv.ubicacion && (
+            <p className="fav-ubicacion">
+              <MapPin size={13} aria-hidden="true" />
+              <span>{srv.ubicacion}</span>
+            </p>
+          )}
+          <div className="fav-pie">
+            <strong className="fav-precio">${formatearMonto(srv.precio)} MXN</strong>
+            <span className={`fav-calif ${valor === null ? 'fav-calif--vacia' : ''}`}>
+              <Star size={13} fill="currentColor" aria-hidden="true" />
+              {valor !== null ? `${valor.toFixed(1)} (${resenas})` : 'Sin calificaciones'}
+            </span>
+          </div>
+        </div>
+      </li>
+    );
+  };
+
+  const renderRanking = (item, indice) => {
+    const { srv, id, totalReservas, calificacion, resenas } = item;
+    const maxReservas = Math.max(1, ...rankingServicios.map((x) => x.totalReservas));
+    const porCalificacion = criterioRanking === 'calificacion';
+    const proporcion = porCalificacion
+      ? (calificacion ?? 0) / 5
+      : totalReservas / maxReservas;
+
+    return (
+      <li
+        key={id}
+        className={`fav-puesto ${indice === 0 ? 'fav-puesto--primero' : ''}`}
+      >
+        <span className="fav-posicion" aria-label={`Puesto ${indice + 1}`}>
+          {indice + 1}
+        </span>
+        <div className="fav-puesto-info">
+          <button
+            type="button"
+            className="fav-titulo fav-titulo--claro"
+            onClick={() => navigate(`/servicio/${id}`)}
+          >
+            {srv.nombre}
+          </button>
+          <div className="fav-barra" aria-hidden="true">
+            <i style={{ width: `${Math.round(proporcion * 100)}%` }} />
+          </div>
+          <div className="fav-puesto-datos">
+            <span>
+              {totalReservas === 1 ? '1 reserva' : `${totalReservas} reservas`}
+            </span>
+            <span className="fav-calif fav-calif--neon">
+              <Star size={13} fill="currentColor" aria-hidden="true" />
+              {calificacion !== null
+                ? `${calificacion.toFixed(1)} (${resenas})`
+                : 'Sin calificaciones'}
+            </span>
+          </div>
+        </div>
+      </li>
+    );
   };
 
   /* ---------- Render ---------- */
@@ -846,6 +1075,96 @@ const DashboardLocatario = () => {
                 {servicios.map(renderServicio)}
               </div>
             )}
+          </>
+        )}
+
+        {seccion === 'favoritos' && (
+          <>
+            <header className="loc-encabezado">
+              <div>
+                <h1>Favoritos</h1>
+                <p>
+                  Los servicios que guardaste y los tuyos que más buscan los
+                  turistas.
+                </p>
+              </div>
+            </header>
+
+            <div className="loc-favoritos">
+              <section className="loc-panel fav-guardados" aria-labelledby="fav-guardados">
+                <div className="loc-panel-cabecera">
+                  <h2 id="fav-guardados" className="fav-titulo-panel">
+                    <span className="fav-icono-titulo" aria-hidden="true">
+                      <Heart size={16} fill="currentColor" />
+                    </span>
+                    Guardados por ti
+                  </h2>
+                  <span className="fav-contador">{favoritos.length}</span>
+                </div>
+
+                {errorFavoritos && <p className="loc-error">{errorFavoritos}</p>}
+
+                {cargandoFavoritos ? (
+                  <p className="loc-muted">Cargando tus favoritos...</p>
+                ) : favoritos.length === 0 && !errorFavoritos ? (
+                  <div className="fav-vacio">
+                    <span className="fav-vacio-icono" aria-hidden="true">
+                      <Heart size={26} />
+                    </span>
+                    <p className="loc-muted">
+                      Aún no guardas ningún servicio. Toca el corazón en la
+                      página de un servicio para verlo aquí.
+                    </p>
+                    <button
+                      type="button"
+                      className="loc-btn loc-btn--primario loc-btn--chico"
+                      onClick={() => navigate('/inicio')}
+                    >
+                      <Compass size={14} aria-hidden="true" /> Explorar servicios
+                    </button>
+                  </div>
+                ) : (
+                  <ul className="fav-lista">{favoritos.map(renderFavorito)}</ul>
+                )}
+              </section>
+
+              <section className="loc-panel fav-top" aria-labelledby="fav-frecuentados">
+                <div className="loc-panel-cabecera">
+                  <h2 id="fav-frecuentados">Lo que más buscan los turistas</h2>
+                  <Star size={20} className="fav-top-estrella" fill="currentColor" aria-hidden="true" />
+                </div>
+
+                <div className="fav-selector" role="group" aria-label="Ordenar mis servicios por">
+                  <button
+                    type="button"
+                    aria-pressed={criterioRanking === 'reservas'}
+                    className={criterioRanking === 'reservas' ? 'activo' : ''}
+                    onClick={() => setCriterioRanking('reservas')}
+                  >
+                    Más reservados
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={criterioRanking === 'calificacion'}
+                    className={criterioRanking === 'calificacion' ? 'activo' : ''}
+                    onClick={() => setCriterioRanking('calificacion')}
+                  >
+                    Mejor calificados
+                  </button>
+                </div>
+
+                {cargandoServicios || cargandoReservas ? (
+                  <p className="fav-top-texto">Calculando tu ranking...</p>
+                ) : rankingServicios.length === 0 ? (
+                  <p className="fav-top-texto">
+                    Cuando publiques servicios y los turistas los reserven o
+                    califiquen, aquí verás cuáles destacan.
+                  </p>
+                ) : (
+                  <ol className="fav-ranking">{rankingServicios.map(renderRanking)}</ol>
+                )}
+              </section>
+            </div>
           </>
         )}
 

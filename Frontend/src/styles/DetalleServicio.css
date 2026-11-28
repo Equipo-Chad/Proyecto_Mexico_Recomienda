@@ -461,3 +461,89 @@
   font-size: 11px;
   color: #6d7f76;
 }
+
+/* --- Aprovechamiento de espacio en celular (<= 768px) --- */
+@media (max-width: 768px) {
+  .detalle-page {
+    padding: 0;
+    background-color: #ffffff;
+  }
+
+  .detalle-card {
+    max-width: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 14px 14px 28px 14px;
+  }
+
+  .detalle-topbar {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .detalle-acciones-top {
+    gap: 8px;
+  }
+
+  .detalle-card .btn-detalle-volver,
+  .detalle-card .btn-reportar-toggle {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .detalle-hero-img {
+    height: 210px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .detalle-header-titulo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .detalle-titulo {
+    font-size: 21px;
+  }
+
+  .detalle-descripcion {
+    font-size: 14px;
+  }
+
+  .detalle-mapa-seccion {
+    margin: 14px 0;
+  }
+
+  .detalle-info-box {
+    margin: 14px 0;
+    padding: 12px 14px;
+  }
+
+  .detalle-acciones-principales {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .detalle-card .btn-chat-locatario,
+  .detalle-card .btn-reservar-servicio {
+    width: 100%;
+    padding: 12px 14px;
+  }
+
+  .comentario-form {
+    padding: 12px;
+    margin-bottom: 22px;
+  }
+
+  .comentario-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .detalle-card .btn-publicar-comentario {
+    width: 100%;
+  }
+}

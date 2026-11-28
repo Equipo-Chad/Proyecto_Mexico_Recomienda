@@ -4,6 +4,8 @@
   min-height: 100vh !important;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
   color: #1F2A24 !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
 
 /* --- Navbar Verde Esmeralda (Igual a la Página Principal) --- */
@@ -20,6 +22,7 @@
   position: sticky !important;
   top: 0 !important;
   z-index: 150 !important;
+  box-sizing: border-box !important;
 }
 
 .turista-logo a {
@@ -158,40 +161,30 @@
   border-color: #FFFFFF !important;
 }
 
-@media (max-width: 960px) {
-  .turista-navbar {
-    flex-wrap: wrap !important;
-    padding: 12px 18px !important;
-  }
-
-  .turista-perfil {
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-  }
-}
-
 /* --- Layout a 3 Columnas --- */
 .turista-main {
   padding: 30px 40px !important;
   max-width: 1400px !important;
   margin: 0 auto !important;
+  box-sizing: border-box !important;
 }
 
 .turista-grid {
   display: grid !important;
-  grid-template-columns: 1fr 1fr 1.2fr !important;
-  /* La última columna (itinerarios) un poco más ancha */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) !important;
   gap: 25px !important;
   align-items: start !important;
 }
 
 /* --- Tarjetas Blancas --- */
 .turista-tarjeta {
+  min-width: 0 !important;
   background-color: white !important;
   border: 1px solid #eaeaea !important;
   border-radius: 12px !important;
   padding: 25px !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
+  box-sizing: border-box !important;
 }
 
 .turista-tarjeta h2 {
@@ -298,6 +291,8 @@
   color: #333 !important;
   outline: none !important;
   background-color: #fafafa !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
 }
 
 .grupo-presupuesto {
@@ -351,6 +346,7 @@
   padding: 20px !important;
   border-radius: 10px !important;
   transition: transform 0.2s, box-shadow 0.2s !important;
+  box-sizing: border-box !important;
 }
 
 .item-itinerario:hover {
@@ -382,6 +378,7 @@
   font-size: 0.75rem !important;
   font-weight: bold !important;
   white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 
 .item-itinerario p {
@@ -395,6 +392,7 @@
   display: flex !important;
   justify-content: space-between !important;
   align-items: flex-end !important;
+  gap: 12px !important;
 }
 
 .iti-datos {
@@ -423,8 +421,106 @@
   font-weight: bold !important;
   cursor: pointer !important;
   transition: background-color 0.2s !important;
+  white-space: nowrap !important;
 }
 
 .btn-reservar:hover {
   background-color: #d69300 !important;
+}
+
+/* --- Tablet y pantallas medianas (<= 960px) --- */
+@media (max-width: 960px) {
+  .turista-navbar {
+    flex-wrap: wrap !important;
+    padding: 12px 18px !important;
+    gap: 12px !important;
+  }
+
+  .turista-perfil {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .turista-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* --- Celular (<= 768px) --- */
+@media (max-width: 768px) {
+  .turista-navbar {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    justify-content: center !important;
+  }
+
+  .turista-logo a {
+    gap: 8px !important;
+  }
+
+  .turista-logo strong {
+    font-size: 1rem !important;
+  }
+
+  .turista-perfil {
+    width: 100% !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  .turista-nav-acciones {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  .turista-btn-principal,
+  .turista-btn-salir {
+    padding: 7px 12px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .turista-main {
+    padding: 18px 14px 28px 14px !important;
+    width: 100% !important;
+  }
+
+  .turista-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+
+  .turista-tarjeta {
+    padding: 16px !important;
+    width: 100% !important;
+  }
+
+  .turista-tarjeta[style*="grid-column: span 2"] {
+    grid-column: auto !important;
+  }
+
+  .form-fila {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .item-itinerario {
+    padding: 16px !important;
+  }
+
+  .iti-header {
+    flex-wrap: wrap !important;
+  }
+
+  .iti-footer {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .btn-reservar {
+    width: 100% !important;
+    text-align: center !important;
+  }
 }

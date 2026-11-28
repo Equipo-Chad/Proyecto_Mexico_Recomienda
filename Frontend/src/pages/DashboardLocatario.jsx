@@ -1,9 +1,24 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate} from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  LayoutGrid,
+  MapPinned,
+  CalendarCheck,
+  MessageCircle,
+  Plus,
+  Compass,
+  LogOut,
+  MapPin,
+  Users,
+  Pencil,
+  Check,
+  X,
+  Leaf,
+} from 'lucide-react';
 import '../styles/DashboardLocatario.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
-import BarraNavegacionTurista from './BarraNavegacionTurista';
 import EstrellasReputacion from './EstrellasReputacion';
+import SelectorMapa from './SelectorMapa';
 
 const CATEGORIAS_SERVICIO = [
   'Hospedaje',
@@ -12,6 +27,18 @@ const CATEGORIAS_SERVICIO = [
   'Gastronomía',
   'Aventura',
 ];
+
+// Secciones de la barra lateral. La sección activa vive en la URL (#servicios, #reservas...)
+// para que al volver desde el chat se regrese al mismo lugar.
+const SECCIONES = [
+  { id: 'resumen', etiqueta: 'Resumen', Icono: LayoutGrid },
+  { id: 'servicios', etiqueta: 'Mis servicios', Icono: MapPinned },
+  { id: 'reservas', etiqueta: 'Reservas', Icono: CalendarCheck },
+  { id: 'mensajes', etiqueta: 'Mensajes', Icono: MessageCircle },
+];
+
+// Centro de México (CDMX): punto de partida del mapa cuando un servicio aún no tiene ubicación
+const COORD_DEFECTO = { lat: 19.4326, lng: -99.1332 };
 
 const normalizarTexto = (txt = '') =>
   String(txt)
@@ -37,8 +64,75 @@ const parsearEtiquetasServicio = (rawEtiquetas) => {
   return [];
 };
 
+// Number(null) vale 0, así que se valida aparte para no mandar el mapa al punto (0, 0)
+const aNumeroValido = (valor) => {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+};
+
+const obtenerIconoCategoria = (categoria = '') => {
+  const cat = categoria.toLowerCase();
+  if (cat.includes('hospedaje') || cat.includes('cabaña')) return '🏡';
+  if (cat.includes('taller') || cat.includes('artesan')) return '🏺';
+  if (
+    cat.includes('recorrido') ||
+    cat.includes('guia') ||
+    cat.includes('aventura')
+  )
+    return '🌿';
+  if (cat.includes('gastronom')) return '🍲';
+  return '✨';
+};
+
+const obtenerTonoCategoria = (categoria = '') => {
+  const cat = normalizarTexto(categoria);
+  if (cat.includes('hospedaje') || cat.includes('cabana')) return 'hospedaje';
+  if (cat.includes('taller') || cat.includes('artesan')) return 'taller';
+  if (cat.includes('gastronom')) return 'gastronomia';
+  if (
+    cat.includes('recorrido') ||
+    cat.includes('guia') ||
+    cat.includes('aventura')
+  )
+    return 'aventura';
+  return 'otro';
+};
+
+const claseEstadoServicio = (estado = 'Activo') => {
+  if (estado === 'En mantenimiento') return 'loc-pill--alerta';
+  if (estado === 'Desactivado') return 'loc-pill--off';
+  return 'loc-pill--ok';
+};
+
+const claseEstadoReserva = (estado = '') => {
+  if (estado === 'Confirmada') return 'loc-pill--ok';
+  if (estado === 'Cancelada') return 'loc-pill--off';
+  return 'loc-pill--alerta';
+};
+
+const reservaPendiente = (r) =>
+  r.estado !== 'Confirmada' && r.estado !== 'Cancelada';
+
+const formatearMonto = (n) =>
+  Number(n || 0).toLocaleString('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
 const DashboardLocatario = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const hashActual = (location.hash || '').replace('#', '');
+  const seccion = SECCIONES.some((s) => s.id === hashActual)
+    ? hashActual
+    : 'resumen';
+
+  const irASeccion = (id) => {
+    navigate({ pathname: '/locatario', hash: `#${id}` }, { replace: true });
+    window.scrollTo({ top: 0 });
+  };
 
   const [usuario, setUsuario] = useState({
     id_usuario: 1,
@@ -67,6 +161,16 @@ const DashboardLocatario = () => {
   const [previewImagenEdit, setPreviewImagenEdit] = useState('');
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState('');
+
+  // Ubicación del servicio en edición.
+  // "modificada" evita sobrescribir la ubicación guardada si la persona no toca el mapa.
+  const [ubicacionEdit, setUbicacionEdit] = useState({
+    ubicacion: '',
+    latitud: COORD_DEFECTO.lat,
+    longitud: COORD_DEFECTO.lng,
+    tienePrevia: false,
+    modificada: false,
+  });
 
   useEffect(() => {
     const sesionGuardada = localStorage.getItem('usuario');
@@ -154,26 +258,21 @@ const DashboardLocatario = () => {
       .finally(() => setCargandoReservas(false));
   }, [usuario]);
 
-
-  const obtenerIconoCategoria = (categoria = '') => {
-    const cat = categoria.toLowerCase();
-    if (cat.includes('hospedaje') || cat.includes('cabaña')) return '🏡';
-    if (cat.includes('taller') || cat.includes('artesan')) return '🏺';
-    if (
-      cat.includes('recorrido') ||
-      cat.includes('guia') ||
-      cat.includes('aventura')
-    )
-      return '🌿';
-    if (cat.includes('gastronom')) return '🍲';
-    return '✨';
+  const cerrarSesion = () => {
+    localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
+    navigate('/');
   };
 
-  const obtenerClaseEstado = (estado = 'Activo') => {
-    if (estado === 'En mantenimiento') return 'estado-alerta';
-    if (estado === 'Desactivado') return 'estado-desactivado';
-    return 'estado-ok';
+  const abrirChat = (idTurista, nombreTurista) => {
+    navigate(
+      `/chat/${usuario.id_usuario}?turista=${idTurista}&nombre=${encodeURIComponent(
+        nombreTurista || ''
+      )}`
+    );
   };
+
+  /* ---------- Edición de servicio ---------- */
 
   const abrirModalEdicion = (srv) => {
     setServicioEditando(srv);
@@ -201,6 +300,16 @@ const DashboardLocatario = () => {
     setArchivoImagenEdit(null);
     setPreviewImagenEdit(srv.imagen || '');
     setErrorEdicion('');
+
+    const latPrevia = aNumeroValido(srv.latitud);
+    const lngPrevia = aNumeroValido(srv.longitud);
+    setUbicacionEdit({
+      ubicacion: srv.ubicacion || '',
+      latitud: latPrevia ?? COORD_DEFECTO.lat,
+      longitud: lngPrevia ?? COORD_DEFECTO.lng,
+      tienePrevia: latPrevia !== null && lngPrevia !== null,
+      modificada: false,
+    });
   };
 
   const cerrarModalEdicion = () => {
@@ -211,6 +320,16 @@ const DashboardLocatario = () => {
     setArchivoImagenEdit(null);
     setPreviewImagenEdit('');
     setErrorEdicion('');
+  };
+
+  const manejarCambioUbicacion = ({ ubicacion, latitud, longitud }) => {
+    setUbicacionEdit((prev) => ({
+      ...prev,
+      ubicacion,
+      latitud,
+      longitud,
+      modificada: true,
+    }));
   };
 
   const manejarImagenEdicion = (e) => {
@@ -284,6 +403,13 @@ const DashboardLocatario = () => {
       formData.append('descripcion', descripcionEdit.trim());
       formData.append('etiquetas', JSON.stringify(etiquetasEdit));
 
+      // Solo se envía la ubicación si la persona la cambió en el mapa
+      if (ubicacionEdit.modificada) {
+        formData.append('ubicacion', ubicacionEdit.ubicacion || '');
+        formData.append('latitud', String(ubicacionEdit.latitud));
+        formData.append('longitud', String(ubicacionEdit.longitud));
+      }
+
       if (archivoImagenEdit) {
         formData.append('imagen', archivoImagenEdit);
       }
@@ -310,6 +436,13 @@ const DashboardLocatario = () => {
         estado: estadoEdit,
         etiquetas: etiquetasEdit,
         imagen: previewImagenEdit || servicioEditando.imagen,
+        ...(ubicacionEdit.modificada
+          ? {
+              ubicacion: ubicacionEdit.ubicacion,
+              latitud: ubicacionEdit.latitud,
+              longitud: ubicacionEdit.longitud,
+            }
+          : {}),
       };
 
       setServicios((prev) =>
@@ -330,230 +463,458 @@ const DashboardLocatario = () => {
     return CATEGORIAS_SERVICIO;
   }, [categoriaEdit]);
 
-  return (
-    <div className="dashboard-locatario">
-      <BarraNavegacionTurista activa="panel" />
+  /* ---------- Datos derivados ---------- */
 
-      <main className="dash-main">
-        <div className="dash-saludo">
-        <h1>¡Hola, {usuario.nombre}!</h1>
-        <EstrellasReputacion puntaje={usuario.reputacion} />
+  const reservasPendientes = useMemo(
+    () => reservas.filter(reservaPendiente),
+    [reservas]
+  );
+  const serviciosActivos = useMemo(
+    () => servicios.filter((s) => (s.estado || 'Activo') === 'Activo').length,
+    [servicios]
+  );
+  const montoConfirmado = useMemo(
+    () =>
+      reservas
+        .filter((r) => r.estado === 'Confirmada')
+        .reduce((acc, r) => acc + Number(r.monto_total || 0), 0),
+    [reservas]
+  );
+
+  const primerNombre =
+    String(usuario.nombre || 'Locatario').trim().split(' ')[0] || 'Locatario';
+  const inicial = primerNombre.charAt(0).toUpperCase();
+
+  const insignias = {
+    reservas: reservasPendientes.length,
+    mensajes: conversaciones.length,
+  };
+
+  /* ---------- Piezas de interfaz ---------- */
+
+  const renderReserva = (r) => (
+    <article key={r.id_reserva} className="loc-item">
+      <div className="loc-item-cabecera">
+        <span className={`loc-pill ${claseEstadoReserva(r.estado)}`}>
+          {r.estado}
+        </span>
+        <span className="loc-item-fecha">
+          {r.fecha_actividad
+            ? new Date(r.fecha_actividad).toLocaleDateString('es-MX')
+            : 'Sin fecha'}
+        </span>
       </div>
+      <h3>{r.nombre_turista}</h3>
+      <p className="loc-item-texto">
+        <strong>{r.servicio_nombre}</strong>
+      </p>
+      <p className="loc-item-monto">${formatearMonto(r.monto_total)} MXN</p>
+      <div className="loc-item-acciones">
+        {r.estado !== 'Confirmada' && (
+          <button
+            type="button"
+            className="loc-btn loc-btn--primario loc-btn--chico"
+            onClick={() => cambiarEstadoReserva(r.id_reserva, 'Confirmada')}
+          >
+            <Check size={14} aria-hidden="true" /> Confirmar
+          </button>
+        )}
+        {r.estado !== 'Cancelada' && (
+          <button
+            type="button"
+            className="loc-btn loc-btn--peligro loc-btn--chico"
+            onClick={() => cambiarEstadoReserva(r.id_reserva, 'Cancelada')}
+          >
+            <X size={14} aria-hidden="true" /> Cancelar
+          </button>
+        )}
+        <button
+          type="button"
+          className="loc-btn loc-btn--suave loc-btn--chico"
+          onClick={() => abrirChat(r.id_usuario, r.nombre_turista)}
+        >
+          <MessageCircle size={14} aria-hidden="true" /> Chat
+        </button>
+      </div>
+    </article>
+  );
 
-        <div className="dash-grid">
-          <div className="dash-col-principal">
-            <section className="dash-tarjeta">
-              <div className="dash-tarjeta-header">
-                <h2>Mis Servicios ({servicios.length})</h2>
-                <button
-                  type="button"
-                  className="btn-nuevo-servicio"
-                  onClick={() => navigate('/nuevo-servicio')}
-                >
-                  + Añadir Servicio
-                </button>
-              </div>
+  const renderConversacion = (conv) => (
+    <article key={conv.id_turista} className="loc-item">
+      <div className="loc-item-cabecera">
+        <h3 className="loc-item-titulo-inline">{conv.nombre_turista}</h3>
+        <span className="loc-item-fecha">
+          {conv.fecha
+            ? new Date(conv.fecha).toLocaleDateString('es-MX')
+            : 'Nuevo'}
+        </span>
+      </div>
+      <p className="loc-item-cita">“{conv.ultimo_mensaje}”</p>
+      <div className="loc-item-acciones">
+        <button
+          type="button"
+          className="loc-btn loc-btn--suave loc-btn--chico"
+          onClick={() => abrirChat(conv.id_turista, conv.nombre_turista)}
+        >
+          <MessageCircle size={14} aria-hidden="true" /> Abrir chat
+        </button>
+      </div>
+    </article>
+  );
 
-              {cargandoServicios && (
-                <p className="dash-texto-muted">
-                  Cargando servicios registrados...
-                </p>
+  const renderServicio = (srv) => {
+    const idKey = srv.id_servicio || srv.id;
+    const limite = srv.limite_carga ?? 15;
+    const estadoActual = srv.estado || 'Activo';
+    const etiquetasActuales = parsearEtiquetasServicio(srv.etiquetas);
+    const etiquetasVisibles = etiquetasActuales.slice(0, 3);
+    const etiquetasExtra = etiquetasActuales.length - etiquetasVisibles.length;
+
+    return (
+      <article key={idKey} className="loc-card">
+        <div
+          className={`loc-card-portada loc-tono-${obtenerTonoCategoria(
+            srv.categoria
+          )}`}
+        >
+          <span className="loc-card-emoji" aria-hidden="true">
+            {obtenerIconoCategoria(srv.categoria)}
+          </span>
+          {srv.imagen && (
+            <img
+              src={srv.imagen}
+              alt={`Fotografía de ${srv.nombre}`}
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span
+            className={`loc-pill loc-pill--sobre ${claseEstadoServicio(
+              estadoActual
+            )}`}
+          >
+            {estadoActual}
+          </span>
+        </div>
+
+        <div className="loc-card-cuerpo">
+          <span className="loc-card-categoria">{srv.categoria}</span>
+          <h3>{srv.nombre}</h3>
+          <p className="loc-card-descripcion">{srv.descripcion}</p>
+
+          <p
+            className={`loc-card-ubicacion ${
+              srv.ubicacion ? '' : 'loc-card-ubicacion--vacia'
+            }`}
+          >
+            <MapPin size={14} aria-hidden="true" />
+            <span>{srv.ubicacion || 'Sin ubicación en el mapa'}</span>
+          </p>
+
+          {etiquetasActuales.length > 0 && (
+            <div className="loc-card-tags">
+              {etiquetasVisibles.map((tag) => (
+                <span key={tag} className="chip-tag-locatario">
+                  {tag}
+                </span>
+              ))}
+              {etiquetasExtra > 0 && (
+                <span className="chip-tag-locatario chip-tag-mas">
+                  +{etiquetasExtra}
+                </span>
               )}
+            </div>
+          )}
+        </div>
 
-              {!cargandoServicios && errorServicios && (
-                <p className="dash-texto-error">{errorServicios}</p>
-              )}
-
-              {!cargandoServicios && !errorServicios && servicios.length === 0 && (
-                <p className="dash-texto-muted">
-                  Aún no hay servicios registrados. Usa el botón{' '}
-                  <strong>+ Añadir Servicio</strong> para crear el primero.
-                </p>
-              )}
-
-              {!cargandoServicios && servicios.length > 0 && (
-                <div className="lista-servicios">
-                  {servicios.map((srv) => {
-                    const idKey = srv.id_servicio || srv.id;
-                    const limite = srv.limite_carga ?? 15;
-                    const estadoActual = srv.estado || 'Activo';
-                    const etiquetasActuales = parsearEtiquetasServicio(
-                      srv.etiquetas
-                    );
-
-                    return (
-                      <div key={idKey} className="item-servicio">
-                        <div className="item-icono">
-                          {obtenerIconoCategoria(srv.categoria)}
-                        </div>
-                        <div className="item-info">
-                          <h3>{srv.nombre}</h3>
-                          <p>{srv.descripcion}</p>
-                          <p className="item-meta">
-                            {srv.categoria} ·{' '}
-                            <strong>${Number(srv.precio).toFixed(2)} MXN</strong>{' '}
-                            · Cupo máx: {limite} pax
-                          </p>
-                          {etiquetasActuales.length > 0 && (
-                            <div className="item-tags">
-                              {etiquetasActuales.map((tag) => (
-                                <span key={tag} className="chip-tag-locatario">
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="item-acciones-estado">
-                          <span
-                            className={`etiqueta-estado ${obtenerClaseEstado(
-                              estadoActual
-                            )}`}
-                          >
-                            {estadoActual}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => abrirModalEdicion(srv)}
-                            className="btn-editar-servicio"
-                          >
-                            ✏️ Editar
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
+        <div className="loc-card-pie">
+          <div>
+            <strong className="loc-card-precio">
+              ${formatearMonto(srv.precio)} MXN
+            </strong>
+            <span className="loc-card-cupo">Hasta {limite} personas</span>
           </div>
+          <button
+            type="button"
+            className="loc-btn loc-btn--contorno loc-btn--chico"
+            onClick={() => abrirModalEdicion(srv)}
+          >
+            <Pencil size={14} aria-hidden="true" /> Editar
+          </button>
+        </div>
+      </article>
+    );
+  };
 
-          <div className="dash-col-secundaria">
-            <section className="dash-tarjeta">
-              <h2>Mensajes de Turistas ({conversaciones.length})</h2>
-              {conversaciones.length === 0 ? (
-                <p className="dash-texto-muted">
-                  Aún no tienes mensajes de turistas.
-                </p>
-              ) : (
-                <div className="lista-reservas">
-                  {conversaciones.map((conv) => (
-                    <div key={conv.id_turista} className="item-reserva">
-                      <div className="reserva-header">
-                        <span className="reserva-status">Mensaje</span>
-                        <span className="reserva-fecha">
-                          {conv.fecha
-                            ? new Date(conv.fecha).toLocaleDateString('es-MX')
-                            : 'Nuevo'}
-                        </span>
-                      </div>
-                      <h3>{conv.nombre_turista}</h3>
-                      <p className="reserva-mensaje">“{conv.ultimo_mensaje}”</p>
-                      <button
-                        type="button"
-                        className="btn-chat"
-                        onClick={() =>
-                          navigate(
-                            `/chat/${usuario.id_usuario}?turista=${
-                              conv.id_turista
-                            }&nombre=${encodeURIComponent(conv.nombre_turista)}`
-                          )
-                        }
-                      >
-                        💬 Abrir Chat Directo
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+  const renderListaReservas = (lista, vacio) => {
+    if (cargandoReservas) {
+      return <p className="loc-muted">Cargando reservas...</p>;
+    }
+    if (lista.length === 0) {
+      return <p className="loc-muted">{vacio}</p>;
+    }
+    return <div className="loc-lista">{lista.map(renderReserva)}</div>;
+  };
 
-            <section className="dash-tarjeta">
-              <h2>Reservas Recibidas ({reservas.length})</h2>
-              {cargandoReservas ? (
-                <p className="dash-texto-muted">Cargando reservas...</p>
-              ) : reservas.length === 0 ? (
-                <p className="dash-texto-muted">
-                  Aún no tienes reservas en tus servicios.
-                </p>
-              ) : (
-                <div className="lista-reservas">
-                  {reservas.map((r) => (
-                    <div key={r.id_reserva} className="item-reserva">
-                      <div className="reserva-header">
-                        <span className="reserva-status">{r.estado}</span>
-                        <span className="reserva-fecha">
-                          {r.fecha_actividad
-                            ? new Date(r.fecha_actividad).toLocaleDateString(
-                                'es-MX'
-                              )
-                            : 'Sin fecha'}
-                        </span>
-                      </div>
-                      <h3>{r.nombre_turista}</h3>
-                      <p className="reserva-detalle">
-                        <strong>{r.servicio_nombre}</strong> · $
-                        {Number(r.monto_total || 0).toFixed(2)} MXN
-                      </p>
-                      <div className="reserva-botones">
-                        {r.estado !== 'Confirmada' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              cambiarEstadoReserva(r.id_reserva, 'Confirmada')
-                            }
-                            className="btn-confirmar-reserva"
-                          >
-                            ✓ Confirmar
-                          </button>
-                        )}
-                        {r.estado !== 'Cancelada' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              cambiarEstadoReserva(r.id_reserva, 'Cancelada')
-                            }
-                            className="btn-cancelar-reserva"
-                          >
-                            ✕ Cancelar
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn-chat"
-                          onClick={() =>
-                            navigate(
-                              `/chat/${usuario.id_usuario}?turista=${
-                                r.id_usuario
-                              }&nombre=${encodeURIComponent(r.nombre_turista)}`
-                            )
-                          }
-                        >
-                          💬 Chat
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+  /* ---------- Render ---------- */
+
+  return (
+    <div className="loc-shell">
+      <aside className="loc-sidebar">
+        <div className="loc-marca">
+          <span className="loc-marca-icono" aria-hidden="true">
+            <Leaf size={20} />
+          </span>
+          <div>
+            <strong>Mexico Recomienda</strong>
+            <small>Panel de locatario</small>
           </div>
         </div>
+
+        <nav className="loc-nav" aria-label="Secciones del panel">
+          {SECCIONES.map(({ id, etiqueta, Icono }) => {
+            const activa = seccion === id;
+            const cuenta = insignias[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`loc-nav-item ${activa ? 'loc-nav-item--activa' : ''}`}
+                aria-current={activa ? 'page' : undefined}
+                onClick={() => irASeccion(id)}
+              >
+                <Icono size={18} aria-hidden="true" />
+                <span>{etiqueta}</span>
+                {cuenta > 0 && <span className="loc-nav-cuenta">{cuenta}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          className="loc-publicar"
+          onClick={() => navigate('/nuevo-servicio')}
+        >
+          <Plus size={18} aria-hidden="true" />
+          Publicar servicio
+        </button>
+
+        <div className="loc-pie-sidebar">
+          <div className="loc-usuario">
+            <span className="loc-avatar" aria-hidden="true">
+              {inicial}
+            </span>
+            <div>
+              <strong>{usuario.nombre}</strong>
+              <small>Locatario</small>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="loc-enlace"
+            onClick={() => navigate('/inicio')}
+          >
+            <Compass size={16} aria-hidden="true" />
+            Ver sitio de turistas
+          </button>
+          <button type="button" className="loc-enlace" onClick={cerrarSesion}>
+            <LogOut size={16} aria-hidden="true" />
+            Salir
+          </button>
+        </div>
+      </aside>
+
+      <main className="loc-main">
+        {seccion === 'resumen' && (
+          <>
+            <header className="loc-encabezado">
+              <div>
+                <h1>Hola, {primerNombre}</h1>
+                <p>Así van tus servicios hoy.</p>
+              </div>
+              <EstrellasReputacion puntaje={usuario.reputacion} />
+            </header>
+
+            <div className="loc-cifras">
+              <div className="loc-cifra">
+                <strong>{serviciosActivos}</strong>
+                <span>Servicios activos</span>
+              </div>
+              <div className="loc-cifra">
+                <strong>{reservasPendientes.length}</strong>
+                <span>Reservas por atender</span>
+              </div>
+              <div className="loc-cifra">
+                <strong>{conversaciones.length}</strong>
+                <span>Conversaciones</span>
+              </div>
+              <div className="loc-cifra">
+                <strong>${formatearMonto(montoConfirmado)}</strong>
+                <span>En reservas confirmadas</span>
+              </div>
+            </div>
+
+            <div className="loc-dos-col">
+              <section className="loc-panel">
+                <div className="loc-panel-cabecera">
+                  <h2>Reservas por atender</h2>
+                  <button
+                    type="button"
+                    className="loc-link"
+                    onClick={() => irASeccion('reservas')}
+                  >
+                    Ver todas
+                  </button>
+                </div>
+                {renderListaReservas(
+                  reservasPendientes.slice(0, 3),
+                  'No tienes reservas pendientes. Cuando un turista reserve, aparecerá aquí.'
+                )}
+              </section>
+
+              <section className="loc-panel">
+                <div className="loc-panel-cabecera">
+                  <h2>Mensajes recientes</h2>
+                  <button
+                    type="button"
+                    className="loc-link"
+                    onClick={() => irASeccion('mensajes')}
+                  >
+                    Ver todos
+                  </button>
+                </div>
+                {conversaciones.length === 0 ? (
+                  <p className="loc-muted">
+                    Aún no tienes mensajes. Los turistas te escribirán desde la
+                    página de tus servicios.
+                  </p>
+                ) : (
+                  <div className="loc-lista">
+                    {conversaciones.slice(0, 3).map(renderConversacion)}
+                  </div>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+
+        {seccion === 'servicios' && (
+          <>
+            <header className="loc-encabezado">
+              <div>
+                <h1>Mis servicios</h1>
+                <p>
+                  {servicios.length === 1
+                    ? '1 servicio publicado.'
+                    : `${servicios.length} servicios publicados.`}{' '}
+                  Edita precios, fotos y ubicación cuando lo necesites.
+                </p>
+              </div>
+            </header>
+
+            {cargandoServicios && (
+              <p className="loc-muted">Cargando servicios registrados...</p>
+            )}
+
+            {!cargandoServicios && errorServicios && (
+              <p className="loc-error">{errorServicios}</p>
+            )}
+
+            {!cargandoServicios && !errorServicios && servicios.length === 0 && (
+              <div className="loc-vacio">
+                <h2>Publica tu primer servicio</h2>
+                <p>
+                  Cuéntales a los turistas qué ofreces, cuánto cuesta y dónde
+                  encontrarte en el mapa.
+                </p>
+                <button
+                  type="button"
+                  className="loc-btn loc-btn--naranja"
+                  onClick={() => navigate('/nuevo-servicio')}
+                >
+                  <Plus size={16} aria-hidden="true" /> Publicar servicio
+                </button>
+              </div>
+            )}
+
+            {!cargandoServicios && servicios.length > 0 && (
+              <div className="loc-grid-servicios">
+                {servicios.map(renderServicio)}
+              </div>
+            )}
+          </>
+        )}
+
+        {seccion === 'reservas' && (
+          <>
+            <header className="loc-encabezado">
+              <div>
+                <h1>Reservas</h1>
+                <p>
+                  {reservas.length === 1
+                    ? '1 reserva recibida.'
+                    : `${reservas.length} reservas recibidas.`}{' '}
+                  Confirma o cancela cada una desde aquí.
+                </p>
+              </div>
+            </header>
+            <section className="loc-panel">
+              {renderListaReservas(
+                reservas,
+                'Aún no tienes reservas en tus servicios.'
+              )}
+            </section>
+          </>
+        )}
+
+        {seccion === 'mensajes' && (
+          <>
+            <header className="loc-encabezado">
+              <div>
+                <h1>Mensajes</h1>
+                <p>
+                  <Users size={15} className="loc-inline-icono" aria-hidden="true" />
+                  {conversaciones.length === 1
+                    ? ' 1 turista te ha escrito.'
+                    : ` ${conversaciones.length} turistas te han escrito.`}
+                </p>
+              </div>
+            </header>
+            <section className="loc-panel">
+              {conversaciones.length === 0 ? (
+                <p className="loc-muted">Aún no tienes mensajes de turistas.</p>
+              ) : (
+                <div className="loc-lista">
+                  {conversaciones.map(renderConversacion)}
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
 
       {/* Modal completo para editar todos los campos del servicio */}
       {servicioEditando && (
         <div className="modal-edicion-overlay">
-          <div className="modal-edicion-card">
+          <div
+            className="modal-edicion-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Editar servicio"
+          >
             <div className="modal-edicion-header">
-              <h2>Editar Servicio: {servicioEditando.nombre}</h2>
+              <h2>Editar servicio: {servicioEditando.nombre}</h2>
               <button
                 type="button"
                 onClick={cerrarModalEdicion}
                 className="btn-cerrar-edicion"
+                aria-label="Cerrar"
               >
-                ✕
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
@@ -563,7 +924,7 @@ const DashboardLocatario = () => {
 
             <form onSubmit={guardarCambiosServicio} className="modal-edicion-form">
               <div>
-                <label>Nombre del Servicio *</label>
+                <label>Nombre del servicio *</label>
                 <input
                   type="text"
                   maxLength={150}
@@ -590,7 +951,7 @@ const DashboardLocatario = () => {
                 </div>
 
                 <div>
-                  <label>Estado del Servicio</label>
+                  <label>Estado del servicio</label>
                   <select
                     value={estadoEdit}
                     onChange={(e) => setEstadoEdit(e.target.value)}
@@ -616,7 +977,7 @@ const DashboardLocatario = () => {
                 </div>
 
                 <div>
-                  <label>Límite de Carga (Personas)</label>
+                  <label>Límite de carga (personas)</label>
                   <input
                     type="number"
                     min="1"
@@ -636,9 +997,33 @@ const DashboardLocatario = () => {
                 />
               </div>
 
+              <div className="modal-ubicacion">
+                <label>Ubicación en el mapa</label>
+                <p className="modal-ubicacion-ayuda">
+                  {ubicacionEdit.tienePrevia
+                    ? 'Busca una dirección, haz clic en el mapa o arrastra el pin para moverlo.'
+                    : 'Este servicio aún no tiene ubicación. Busca una dirección o haz clic en el mapa para fijarla.'}
+                </p>
+                <SelectorMapa
+                  key={servicioEditando.id_servicio || servicioEditando.id}
+                  editable={true}
+                  direccion={ubicacionEdit.ubicacion}
+                  latitud={ubicacionEdit.latitud}
+                  longitud={ubicacionEdit.longitud}
+                  tituloLugar={nombreEdit || 'Ubicación del servicio'}
+                  onCambioUbicacion={manejarCambioUbicacion}
+                />
+                <p className="modal-ubicacion-actual">
+                  <MapPin size={14} aria-hidden="true" />
+                  <span>
+                    {ubicacionEdit.ubicacion || 'Sin dirección guardada'}
+                  </span>
+                </p>
+              </div>
+
               <div>
                 <label>
-                  Etiquetas de Preferencia ({etiquetasEdit.length} seleccionadas)
+                  Etiquetas de preferencia ({etiquetasEdit.length} seleccionadas)
                 </label>
                 <input
                   type="text"
@@ -681,7 +1066,7 @@ const DashboardLocatario = () => {
 
               <div>
                 <label>
-                  Fotografía del Servicio (opcional: selecciona una nueva para
+                  Fotografía del servicio (opcional: selecciona una nueva para
                   reemplazar)
                 </label>
                 <input
@@ -711,7 +1096,7 @@ const DashboardLocatario = () => {
                   disabled={guardandoEdicion}
                   className="btn-guardar-modal"
                 >
-                  {guardandoEdicion ? 'Guardando...' : 'Guardar Cambios'}
+                  {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
                 </button>
               </div>
             </form>

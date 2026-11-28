@@ -35,9 +35,10 @@ export default function Login() {
         if (datosUsuario.token) {
           localStorage.setItem("token", datosUsuario.token);
         }
-        navigate('/inicio'); 
 
-        
+        // El locatario entra directo a su panel; el turista va a la vista general
+        const rolUsuario = String(datosUsuario.usuario?.rol || "").trim().toLowerCase();
+        navigate(rolUsuario === "locatario" ? "/locatario" : "/inicio");
       } else {
         // Muestra error si las credenciales no coinciden en MySQL
         setError(datosUsuario.error || "Credenciales inválidas");

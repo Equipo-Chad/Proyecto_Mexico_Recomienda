@@ -30,7 +30,7 @@
   top: 0;
   bottom: 0;
 
-  width: 290px;
+  width: var(--ancho-barra, 290px);
   height: 100vh;
 
   display: flex;
@@ -363,42 +363,235 @@
 }
 
 
-/* ---------- Responsive ---------- */
+/* =========================================================
+   DISEÑO CONSISTENTE EN TODAS LAS VISTAS DEL TURISTA
+   (Panel, Reservas, Mensajes, Favoritos y el pie de página)
+
+   BarraNavegacionTurista.jsx agrega la clase "con-barra-turista"
+   al <body> mientras la barra está en pantalla. Así TODO el
+   contenido de la página (incluido el pie de página) se recorre
+   a la derecha de la barra, sin depender del CSS de cada vista.
+   ========================================================= */
+
+body.con-barra-turista {
+  --ancho-barra: 290px;
+}
 
 @media (max-width: 1200px) {
-  .turista-sidebar {
-    width: 250px;
+  body.con-barra-turista {
+    --ancho-barra: 250px;
   }
 }
 
-@media (max-width: 950px) {
-  .turista-sidebar {
-    width: 220px;
-    padding: 24px 14px 20px;
+body.con-barra-turista #root {
+  box-sizing: border-box;
+  padding-left: var(--ancho-barra);
+}
+
+/* El Panel ya no necesita su propio margen izquierdo */
+body.con-barra-turista .turista-main {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+.turista-sidebar {
+  width: var(--ancho-barra, 290px);
+}
+
+
+/* ---------- Barra superior y fondo (solo celular) ---------- */
+
+.sidebar-topbar,
+.sidebar-overlay {
+  display: none;
+}
+
+
+/* =========================================================
+   CELULAR Y TABLET PEQUEÑA: la barra se vuelve un menú
+   deslizable con botón de hamburguesa
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  body.con-barra-turista #root {
+    padding-left: 0;
+    padding-top: 60px;
   }
 
-  .sidebar-logo small,
-  .sidebar-eco small {
-    display: none;
+  body.barra-turista-abierta {
+    overflow: hidden;
   }
+
+  .sidebar-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 14px;
+    box-sizing: border-box;
+
+    z-index: 1100;
+
+    background: linear-gradient(90deg, #043f35, #075c4d);
+    color: #ffffff;
+
+    border-bottom: 1px solid rgba(83, 230, 192, 0.25);
+    box-shadow: 0 6px 20px rgba(0, 49, 42, 0.25);
+  }
+
+  .sidebar-hamburguesa {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid rgba(83, 230, 192, 0.35);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+
+    cursor: pointer;
+  }
+
+  .sidebar-topbar-titulo {
+    color: #ffffff;
+
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .turista-sidebar {
+    width: min(300px, 86vw);
+
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+
+    z-index: 1300;
+  }
+
+  .turista-sidebar-abierta {
+    transform: translateX(0);
+    box-shadow: 0 0 70px rgba(0, 0, 0, 0.5);
+  }
+
+  .sidebar-overlay {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 1200;
+
+    background: rgba(2, 30, 25, 0.55);
+    backdrop-filter: blur(2px);
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease;
+  }
+
+  .sidebar-overlay-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   Pie de página global (PiePagina.jsx, se muestra en todas las
+   rutas desde App.js). Con la barra a la izquierda el contenido
+   queda más angosto, así que se reacomoda antes que en
+   PiePagina.css.
+   --------------------------------------------------------- */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  body.con-barra-turista .franja-redes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  body.con-barra-turista .footer-contenido-principal {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  body.con-barra-turista .footer-columna-der {
+    text-align: left;
+  }
+
+  body.con-barra-turista .footer-logos-aliados {
+    justify-content: flex-start;
+  }
+}
+
+/* Altura real en celulares con barra de navegador que se oculta */
+@media (max-width: 900px) {
+  .turista-sidebar {
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
+
+/* =========================================================
+   TARJETA DE CONTENIDO (Mis Reservas y Mensajes)
+   ========================================================= */
+
+.turista-main .turista-tarjeta {
+  padding: 30px;
+
+  box-sizing: border-box;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border: 1px solid rgba(7, 92, 77, 0.12);
+  border-radius: 24px;
+
+  box-shadow: 0 12px 35px rgba(3, 63, 53, 0.08);
+}
+
+.turista-main .turista-tarjeta h2 {
+  margin: 0 0 8px;
+
+  color: #073d35;
+
+  font-size: 1.5rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+
+.turista-main .turista-tarjeta .subtitulo-tarjeta {
+  margin: 0 0 20px;
+
+  color: #607c76;
+
+  font-size: 0.88rem;
+  line-height: 1.6;
 }
 
 @media (max-width: 700px) {
-  .turista-sidebar {
-    position: relative;
-
-    width: 100%;
-    height: auto;
-
-    overflow: visible;
-
-    border-right: none;
-    border-bottom: 1px solid rgba(83, 230, 192, 0.12);
-  }
-
-  .sidebar-bottom {
-    margin-top: 18px;
-    padding-top: 0;
+  .turista-main .turista-tarjeta {
+    padding: 22px 16px;
+    border-radius: 20px;
   }
 }
 

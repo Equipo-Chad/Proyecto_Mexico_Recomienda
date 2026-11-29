@@ -5,84 +5,100 @@ import '../styles/DashboardTurista.css';
 export default function BarraNavegacionTurista({ activa = 'panel' }) {
   const navigate = useNavigate();
 
-  const estiloPestana = (esActiva) =>
-    esActiva
-      ? {
-          backgroundColor: '#FFFFFF',
-          color: '#1F4E3D',
-          border: '1.5px solid #FFFFFF',
-          fontWeight: 700,
-          padding: '8px 15px',
-          borderRadius: '10px',
-          textDecoration: 'none',
-          fontSize: '0.88rem',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          whiteSpace: 'nowrap',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
-        }
-      : {
-          backgroundColor: '#E87A24',
-          color: '#FFFFFF',
-          border: '1.5px solid #F29344',
-          fontWeight: 600,
-          padding: '8px 15px',
-          borderRadius: '10px',
-          textDecoration: 'none',
-          fontSize: '0.88rem',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          whiteSpace: 'nowrap',
-          boxShadow: '0 2px 6px rgba(232, 122, 36, 0.28)',
-        };
-
   return (
-    <nav className="turista-navbar">
-      <div className="turista-nav-acciones">
-        <button
-          type="button"
-          onClick={() => navigate('/inicio')}
-          className="turista-btn-salir"
-        >
-          ← Volver al Inicio
-        </button>
-      </div>
-
-      <div
-        className="turista-nav-tabs"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-        }}
-      >
-        <Link to="/turista" style={estiloPestana(activa === 'panel')}>
-          👤 Panel
-        </Link>
-        <Link to="/mis-reservas" style={estiloPestana(activa === 'reservas')}>
-          📅 Mis Reservas
-        </Link>
-        <Link to="/mis-mensajes" style={estiloPestana(activa === 'mensajes')}>
-          💬 Mensajes
-        </Link>
-        <Link to="/favoritos" style={estiloPestana(activa === 'favoritos')}>
-          ❤️ Favoritos
-        </Link>
-      </div>
-
-      <div className="turista-logo">
+    <aside className="turista-sidebar">
+      {/* LOGO */}
+      <div className="sidebar-logo">
         <Link to="/inicio">
-          <span className="turista-logo-icono">🌿</span>
+          <span className="sidebar-logo-icono">🌿</span>
+
           <div>
             <strong>Mexico Recomienda</strong>
-            <small>Alianza Turismo Komuni</small>
+            <small>Turismo comunitario</small>
           </div>
         </Link>
       </div>
-    </nav>
+
+      {/* PERFIL */}
+      <div className="sidebar-perfil">
+        <div className="sidebar-avatar">👤</div>
+
+        <div>
+          <span className="sidebar-perfil-label">TU ESPACIO</span>
+          <strong>Turista</strong>
+        </div>
+      </div>
+
+      {/* MENÚ */}
+      <nav className="sidebar-menu">
+        <span className="sidebar-menu-titulo">NAVEGACIÓN</span>
+
+        <Link
+          to="/turista"
+          className={`sidebar-item ${activa === 'panel' ? 'sidebar-item-activo' : ''}`}
+        >
+          <span className="sidebar-icono">⌂</span>
+          <span>Panel</span>
+        </Link>
+
+        <Link
+          to="/mis-reservas"
+          className={`sidebar-item ${activa === 'reservas' ? 'sidebar-item-activo' : ''}`}
+        >
+          <span className="sidebar-icono">▣</span>
+          <span>Mis Reservas</span>
+        </Link>
+
+        <Link
+          to="/mis-mensajes"
+          className={`sidebar-item ${activa === 'mensajes' ? 'sidebar-item-activo' : ''}`}
+        >
+          <span className="sidebar-icono">◌</span>
+          <span>Mensajes</span>
+        </Link>
+
+        <Link
+          to="/favoritos"
+          className={`sidebar-item ${activa === 'favoritos' ? 'sidebar-item-activo' : ''}`}
+        >
+          <span className="sidebar-icono">♡</span>
+          <span>Favoritos</span>
+        </Link>
+
+        <Link
+          to="/preferencias"
+          className={`sidebar-item ${activa === 'preferencias' ? 'sidebar-item-activo' : ''}`}
+        >
+          <span className="sidebar-icono">⚙</span>
+          <span>Mis preferencias</span>
+        </Link>
+
+        <a href="#itinerarios" className="sidebar-item">
+          <span className="sidebar-icono">⌁</span>
+          <span>Itinerarios</span>
+        </a>
+      </nav>
+
+      {/* PARTE INFERIOR */}
+      <div className="sidebar-bottom">
+        <div className="sidebar-eco">
+          <span className="sidebar-eco-icono">✦</span>
+
+          <div>
+            <strong>Viaja consciente</strong>
+            <small>Descubre experiencias sustentables</small>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/inicio')}
+          className="sidebar-btn-inicio"
+        >
+          <span>←</span>
+          Volver al inicio
+        </button>
+      </div>
+    </aside>
   );
 }

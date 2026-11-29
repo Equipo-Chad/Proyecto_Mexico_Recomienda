@@ -1,1534 +1,1967 @@
 /* =========================================================
-   MÉXICO RECOMIENDA
+   MEXICO RECOMIENDA
    DASHBOARD DEL TURISTA
-   Diseño: Futurista / Eco / Verde
+   Diseño verde futurista / turismo sustentable
+   ========================================================= */
+
+/* =========================================================
+   VARIABLES
    ========================================================= */
 
 :root {
-  --verde-profundo: #063f36;
-  --verde-dark: #075044;
-  --verde: #087f5b;
-  --verde-agua: #00b894;
-  --verde-neon: #00e676;
-  --verde-suave: #dff8ec;
-  --verde-pale: #effbf5;
+  --verde-oscuro: #043f35;
+  --verde-profundo: #075c4d;
+  --verde: #087f66;
+  --verde-medio: #0aa879;
+  --verde-neon: #00df86;
+  --verde-agua: #53e6c0;
+  --menta: #dff8ef;
+  --fondo: #f3faf7;
   --blanco: #ffffff;
-  --fondo: #f4faf7;
-  --texto: #16352e;
-  --texto-suave: #6d817a;
-  --borde: #dcebe4;
+  --texto: #073d35;
+  --texto-suave: #607c76;
+  --borde: rgba(7, 92, 77, 0.12);
+  --sombra: 0 12px 35px rgba(3, 63, 53, 0.08);
+  --sombra-hover: 0 18px 42px rgba(3, 63, 53, 0.14);
 }
+
 
 /* =========================================================
-   CONTENEDOR GENERAL
+   CONTENEDOR PRINCIPAL
    ========================================================= */
 
-* {
-  box-sizing: border-box;
-}
-
 .turista-dashboard {
-  min-height: 100vh;
+  min-height: 100vh !important;
+  width: 100% !important;
+
   background:
     radial-gradient(
-      circle at 85% 10%,
-      rgba(0, 230, 118, 0.07),
-      transparent 25%
+      circle at 85% 5%,
+      rgba(0, 223, 134, 0.08),
+      transparent 28%
     ),
-    #f4faf7;
-  color: var(--texto);
+    linear-gradient(
+      135deg,
+      #f6fcf9 0%,
+      #eef9f5 50%,
+      #f7fcfa 100%
+    ) !important;
+
+  color: var(--texto) !important;
+
   font-family:
     'Segoe UI',
     Tahoma,
     Geneva,
     Verdana,
-    sans-serif;
-  overflow-x: hidden;
+    sans-serif !important;
+
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
+
 
 /* =========================================================
    BARRA LATERAL
    ========================================================= */
 
-.turista-sidebar {
-  position: fixed;
-  left: 0;
-  top: 0;
-  bottom: 0;
+.turista-navbar {
+  position: fixed !important;
 
-  width: 265px;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
 
-  display: flex;
-  flex-direction: column;
+  width: 290px !important;
+  height: 100vh !important;
 
-  padding: 26px 18px 20px;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+
+  padding: 30px 20px !important;
 
   background:
     radial-gradient(
-      circle at 15% 10%,
-      rgba(0, 230, 118, 0.12),
-      transparent 30%
+      circle at 20% 10%,
+      rgba(0, 223, 134, 0.13),
+      transparent 28%
     ),
     linear-gradient(
       180deg,
-      #063f36 0%,
-      #052f2a 100%
-    );
+      #043f35 0%,
+      #043a32 48%,
+      #022f29 100%
+    ) !important;
 
-  color: white;
+  color: white !important;
 
-  z-index: 1000;
-
-  box-shadow:
-    8px 0 35px rgba(3, 60, 47, 0.12);
-
-  overflow-y: auto;
-}
-
-/* =========================================================
-   LOGO
-   ========================================================= */
-
-.sidebar-logo {
-  padding: 4px 8px 25px;
-}
-
-.sidebar-logo a {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
-  color: white;
-  text-decoration: none;
-}
-
-.sidebar-logo-icono {
-  width: 44px;
-  height: 44px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    135deg,
-    #00e676,
-    #00b894
-  );
-
-  color: #063f36;
-
-  font-size: 1.55rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 
   box-shadow:
-    0 0 20px rgba(0, 230, 118, 0.2);
+    8px 0 35px rgba(0, 49, 42, 0.12) !important;
+
+  z-index: 1000 !important;
+
+  box-sizing: border-box !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
-.sidebar-logo strong {
-  display: block;
-
-  font-size: 1.02rem;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-}
-
-.sidebar-logo small {
-  display: block;
-
-  margin-top: 3px;
-
-  color: rgba(255, 255, 255, 0.58);
-
-  font-size: 0.72rem;
-}
 
 /* =========================================================
-   PERFIL
+   LOGOTIPO
    ========================================================= */
 
-.sidebar-perfil {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.turista-logo {
+  order: 1 !important;
 
-  margin: 4px 2px 25px;
-  padding: 13px;
+  width: 100% !important;
 
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-
-  background: rgba(255, 255, 255, 0.055);
+  margin-bottom: 38px !important;
 }
 
-.sidebar-avatar {
-  width: 39px;
-  height: 39px;
+.turista-logo a {
+  display: flex !important;
+  align-items: center !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 12px !important;
 
-  border-radius: 12px;
-
-  background: rgba(0, 230, 118, 0.13);
-
-  font-size: 1.1rem;
+  color: white !important;
+  text-decoration: none !important;
 }
 
-.sidebar-perfil-label {
-  display: block;
+.turista-logo-icono {
+  width: 52px !important;
+  height: 52px !important;
 
-  color: rgba(255, 255, 255, 0.45);
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.sidebar-perfil strong {
-  display: block;
-
-  margin-top: 3px;
-
-  font-size: 0.9rem;
-  color: white;
-}
-
-/* =========================================================
-   MENÚ
-   ========================================================= */
-
-.sidebar-menu {
-  display: flex;
-  flex-direction: column;
-
-  gap: 6px;
-}
-
-.sidebar-menu-titulo {
-  margin: 0 10px 8px;
-
-  color: rgba(255, 255, 255, 0.38);
-
-  font-size: 0.62rem;
-  font-weight: 800;
-
-  letter-spacing: 1.4px;
-}
-
-.sidebar-item {
-  position: relative;
-
-  display: flex;
-  align-items: center;
-
-  gap: 12px;
-
-  min-height: 48px;
-
-  padding: 0 13px;
-
-  border-radius: 13px;
-
-  color: rgba(255, 255, 255, 0.68);
-
-  text-decoration: none;
-
-  font-size: 0.88rem;
-  font-weight: 600;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.sidebar-item:hover {
-  color: white;
-
-  background: rgba(255, 255, 255, 0.07);
-
-  transform: translateX(3px);
-}
-
-.sidebar-item-activo {
-  color: #063f36 !important;
-
-  background: linear-gradient(
-    135deg,
-    #00e676,
-    #00c98b
-  );
-
-  box-shadow:
-    0 7px 20px rgba(0, 230, 118, 0.16);
-}
-
-.sidebar-item-activo:hover {
-  transform: translateX(0);
-}
-
-.sidebar-icono {
-  width: 26px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 1.15rem;
-}
-
-.sidebar-item-activo .sidebar-icono {
-  color: #063f36;
-}
-
-/* =========================================================
-   PARTE INFERIOR
-   ========================================================= */
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 22px;
-}
-
-.sidebar-eco {
-  display: flex;
-  gap: 9px;
-
-  margin-bottom: 12px;
-  padding: 12px;
-
-  border-radius: 14px;
+  border-radius: 16px !important;
 
   background:
     linear-gradient(
       135deg,
-      rgba(0, 230, 118, 0.1),
-      rgba(0, 184, 148, 0.05)
-    );
+      var(--verde-neon),
+      #08b875
+    ) !important;
 
-  border: 1px solid rgba(0, 230, 118, 0.12);
+  box-shadow:
+    0 8px 22px rgba(0, 223, 134, 0.22) !important;
+
+  font-size: 1.65rem !important;
+
+  flex-shrink: 0 !important;
 }
 
-.sidebar-eco-icono {
-  color: var(--verde-neon);
-  font-size: 1.1rem;
+.turista-logo strong {
+  display: block !important;
+
+  color: #ffffff !important;
+
+  font-size: 1.18rem !important;
+  font-weight: 800 !important;
+
+  line-height: 1.15 !important;
+
+  letter-spacing: -0.02em !important;
 }
 
-.sidebar-eco strong {
-  display: block;
+.turista-logo small {
+  display: block !important;
 
-  color: rgba(255, 255, 255, 0.85);
+  margin-top: 5px !important;
 
-  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.58) !important;
+
+  font-size: 0.76rem !important;
+
+  line-height: 1.2 !important;
 }
 
-.sidebar-eco small {
-  display: block;
 
-  margin-top: 3px;
+/* =========================================================
+   BOTÓN VOLVER
+   ========================================================= */
 
-  color: rgba(255, 255, 255, 0.42);
+.turista-nav-acciones {
+  order: 4 !important;
 
-  font-size: 0.61rem;
-  line-height: 1.3;
+  width: 100% !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  margin-top: auto !important;
 }
 
-.sidebar-btn-inicio {
-  width: 100%;
+.turista-btn-salir {
+  width: 100% !important;
 
-  padding: 11px 13px;
+  padding: 12px 15px !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background:
+    rgba(255, 255, 255, 0.04) !important;
 
-  gap: 8px;
+  color: rgba(255, 255, 255, 0.78) !important;
 
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
 
-  background: rgba(255, 255, 255, 0.045);
+  border-radius: 14px !important;
 
-  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
 
-  font-size: 0.8rem;
-  font-weight: 600;
+  cursor: pointer !important;
 
-  cursor: pointer;
-
-  transition: all 0.2s ease;
+  transition:
+    all 0.25s ease !important;
 }
 
-.sidebar-btn-inicio:hover {
-  background: rgba(255, 255, 255, 0.09);
-  color: white;
+.turista-btn-salir:hover {
+  background:
+    rgba(0, 223, 134, 0.12) !important;
+
+  color: #ffffff !important;
+
+  border-color:
+    rgba(0, 223, 134, 0.35) !important;
+
+  transform: translateY(-2px) !important;
 }
+
+
+/* =========================================================
+   PESTAÑAS DE NAVEGACIÓN
+   ========================================================= */
+
+.turista-nav-tabs {
+  order: 2 !important;
+
+  display: flex !important;
+
+  flex-direction: column !important;
+
+  align-items: stretch !important;
+
+  gap: 8px !important;
+
+  width: 100% !important;
+
+  margin-bottom: 25px !important;
+}
+
+/*
+   Los enlaces reciben estilos inline desde
+   BarraNavegacionTurista.jsx.
+
+   Estas reglas ayudan a adaptarlos visualmente
+   al nuevo panel lateral.
+*/
+
+.turista-nav-tabs a {
+  width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  justify-content: flex-start !important;
+
+  padding: 12px 15px !important;
+
+  border-radius: 13px !important;
+
+  font-size: 0.9rem !important;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease !important;
+}
+
+.turista-nav-tabs a:hover {
+  transform: translateX(4px) !important;
+}
+
 
 /* =========================================================
    CONTENIDO PRINCIPAL
    ========================================================= */
 
 .turista-main {
-  margin-left: 265px;
+  width: calc(100% - 290px) !important;
 
-  width: calc(100% - 265px);
+  min-height: 100vh !important;
 
-  min-height: 100vh;
+  margin-left: 290px !important;
 
-  padding: 42px 46px 30px;
+  padding: 52px 54px 70px !important;
+
+  box-sizing: border-box !important;
+
+  max-width: none !important;
 }
 
+
 /* =========================================================
-   ENCABEZADO
+   ENCABEZADO SUPERIOR CON IMAGEN
    ========================================================= */
 
-.dashboard-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+.dashboard-header {
+  position: relative !important;
 
-  gap: 20px;
+  min-height: 230px !important;
 
-  margin-bottom: 25px;
+  display: flex !important;
+
+  align-items: center !important;
+
+  justify-content: space-between !important;
+
+  gap: 30px !important;
+
+  padding: 42px 46px !important;
+
+  margin-bottom: 28px !important;
+
+  border-radius: 30px !important;
+
+  overflow: hidden !important;
+
+  color: white !important;
+
+  background:
+    linear-gradient(
+      100deg,
+      rgba(2, 55, 47, 0.96) 0%,
+      rgba(4, 92, 75, 0.88) 42%,
+      rgba(0, 128, 96, 0.58) 100%
+    ),
+    url('../images/turismo_header_mexico.png') center 45% / cover
+      no-repeat !important;
+
+  box-shadow:
+    0 18px 45px rgba(3, 63, 53, 0.16) !important;
+}
+
+
+/* Capa adicional para mejorar lectura */
+
+.dashboard-header-overlay {
+  position: absolute !important;
+
+  inset: 0 !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(2, 48, 41, 0.42),
+      rgba(0, 128, 96, 0.12)
+    ) !important;
+
+  z-index: 0 !important;
+
+  pointer-events: none !important;
+}
+
+
+/* Brillo decorativo */
+
+.dashboard-header::after {
+  content: '' !important;
+
+  position: absolute !important;
+
+  width: 420px !important;
+  height: 420px !important;
+
+  right: -150px !important;
+  top: -210px !important;
+
+  border-radius: 50% !important;
+
+  border: 1px solid rgba(83, 230, 192, 0.25) !important;
+
+  box-shadow:
+    0 0 0 45px rgba(83, 230, 192, 0.04),
+    0 0 0 90px rgba(83, 230, 192, 0.025) !important;
+
+  z-index: 1 !important;
+
+  pointer-events: none !important;
+}
+
+
+/* =========================================================
+   CONTENIDO DEL HEADER
+   ========================================================= */
+
+.dashboard-header-content {
+  position: relative !important;
+
+  z-index: 5 !important;
+
+  max-width: 760px !important;
 }
 
 .dashboard-eyebrow {
-  display: block;
+  display: inline-block !important;
 
-  margin-bottom: 7px;
+  margin-bottom: 14px !important;
 
-  color: var(--verde);
+  padding: 7px 13px !important;
 
-  font-size: 0.66rem;
-  font-weight: 900;
+  border: 1px solid rgba(83, 230, 192, 0.38) !important;
 
-  letter-spacing: 1.8px;
+  border-radius: 999px !important;
+
+  background:
+    rgba(0, 223, 134, 0.08) !important;
+
+  color: #7ff5cf !important;
+
+  font-size: 0.72rem !important;
+
+  font-weight: 800 !important;
+
+  letter-spacing: 0.18em !important;
 }
 
-.dashboard-top h1 {
-  margin: 0;
+.dashboard-header h1 {
+  margin: 0 !important;
 
-  color: var(--verde-profundo);
+  color: #ffffff !important;
 
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
-  line-height: 1.1;
+  font-size: clamp(2.2rem, 4vw, 4rem) !important;
 
-  letter-spacing: -1.2px;
+  font-weight: 850 !important;
+
+  letter-spacing: -0.045em !important;
+
+  line-height: 0.98 !important;
 }
 
-.dashboard-top p {
-  margin: 9px 0 0;
+.dashboard-header p {
+  margin: 17px 0 0 !important;
 
-  color: var(--texto-suave);
+  max-width: 700px !important;
 
-  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.78) !important;
+
+  font-size: 1.05rem !important;
+
+  line-height: 1.65 !important;
 }
 
-.dashboard-status {
-  display: flex;
-  align-items: center;
-
-  gap: 8px;
-
-  padding: 9px 13px;
-
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-
-  background: white;
-
-  color: var(--verde);
-
-  font-size: 0.72rem;
-  font-weight: 700;
-
-  white-space: nowrap;
-}
-
-.status-pulse {
-  width: 7px;
-  height: 7px;
-
-  border-radius: 50%;
-
-  background: var(--verde-neon);
-
-  box-shadow:
-    0 0 0 4px rgba(0, 230, 118, 0.12);
-}
 
 /* =========================================================
-   HERO
+   BADGE DE DESTINO
+   ========================================================= */
+
+.header-destination-badge {
+  position: relative !important;
+
+  z-index: 6 !important;
+
+  display: flex !important;
+
+  align-items: center !important;
+
+  gap: 12px !important;
+
+  padding: 13px 17px !important;
+
+  min-width: 175px !important;
+
+  background:
+    rgba(255, 255, 255, 0.91) !important;
+
+  color: var(--texto) !important;
+
+  border-radius: 17px !important;
+
+  box-shadow:
+    0 15px 35px rgba(0, 0, 0, 0.16) !important;
+
+  backdrop-filter: blur(10px) !important;
+
+  animation:
+    destinationFloat 5s ease-in-out infinite !important;
+}
+
+.destination-mini-icon {
+  font-size: 1.65rem !important;
+}
+
+.header-destination-badge small {
+  display: block !important;
+
+  color: #7b928d !important;
+
+  font-size: 0.62rem !important;
+
+  font-weight: 800 !important;
+
+  letter-spacing: 0.08em !important;
+}
+
+.header-destination-badge strong {
+  display: block !important;
+
+  margin-top: 3px !important;
+
+  color: var(--texto) !important;
+
+  font-size: 0.95rem !important;
+}
+
+
+/* =========================================================
+   DECORACIONES ANIMADAS DEL HEADER
+   ========================================================= */
+
+.header-floating-leaf {
+  position: absolute !important;
+
+  z-index: 3 !important;
+
+  font-size: 1.5rem !important;
+
+  opacity: 0.55 !important;
+
+  pointer-events: none !important;
+}
+
+.header-leaf-1 {
+  right: 37% !important;
+  top: 18% !important;
+
+  animation:
+    leafFloatOne 6s ease-in-out infinite !important;
+}
+
+.header-leaf-2 {
+  right: 29% !important;
+  bottom: 17% !important;
+
+  font-size: 1.2rem !important;
+
+  animation:
+    leafFloatTwo 7s ease-in-out infinite !important;
+}
+
+.header-flight-path {
+  position: absolute !important;
+
+  right: 19% !important;
+  bottom: 28% !important;
+
+  width: 150px !important;
+  height: 70px !important;
+
+  border-top:
+    1px dashed rgba(83, 230, 192, 0.45) !important;
+
+  border-radius: 50% !important;
+
+  transform: rotate(-13deg) !important;
+
+  z-index: 2 !important;
+}
+
+.header-airplane {
+  position: absolute !important;
+
+  left: 15px !important;
+  top: -16px !important;
+
+  font-size: 1.2rem !important;
+
+  color: #9affdc !important;
+
+  animation:
+    airplaneMove 5s ease-in-out infinite !important;
+}
+
+.header-location {
+  position: absolute !important;
+
+  right: 0 !important;
+  top: -7px !important;
+
+  color: #00df86 !important;
+
+  font-size: 0.85rem !important;
+}
+
+
+/* =========================================================
+   HERO PRINCIPAL
    ========================================================= */
 
 .dashboard-hero {
-  position: relative;
+  position: relative !important;
 
-  min-height: 280px;
+  min-height: 385px !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex !important;
 
-  overflow: hidden;
+  align-items: center !important;
 
-  padding: 35px 42px;
+  justify-content: space-between !important;
 
-  border-radius: 27px;
+  gap: 40px !important;
+
+  padding: 52px !important;
+
+  margin-bottom: 22px !important;
+
+  border-radius: 30px !important;
+
+  overflow: hidden !important;
+
+  color: white !important;
+
+  background:
+    linear-gradient(
+      120deg,
+      #034d40 0%,
+      #056c58 45%,
+      #078966 100%
+    ) !important;
+
+  box-shadow:
+    0 20px 45px rgba(3, 63, 53, 0.15) !important;
+}
+
+.dashboard-hero::before {
+  content: '' !important;
+
+  position: absolute !important;
+
+  inset: 0 !important;
 
   background:
     radial-gradient(
       circle at 85% 40%,
-      rgba(0, 230, 118, 0.16),
+      rgba(0, 223, 134, 0.28),
       transparent 30%
-    ),
-    linear-gradient(
-      120deg,
-      #063f36 0%,
-      #075b4b 55%,
-      #087f5b 100%
-    );
+    ) !important;
 
-  box-shadow:
-    0 18px 45px rgba(3, 63, 54, 0.17);
-}
-
-.dashboard-hero::after {
-  content: '';
-
-  position: absolute;
-
-  right: -90px;
-  bottom: -120px;
-
-  width: 350px;
-  height: 350px;
-
-  border: 1px solid rgba(255, 255, 255, 0.09);
-
-  border-radius: 50%;
+  pointer-events: none !important;
 }
 
 .hero-content {
-  position: relative;
-  z-index: 2;
+  position: relative !important;
 
-  max-width: 600px;
+  z-index: 3 !important;
+
+  max-width: 700px !important;
 }
 
 .hero-tag {
-  display: inline-flex;
+  display: inline-block !important;
 
-  margin-bottom: 13px;
+  padding: 7px 13px !important;
 
-  padding: 6px 10px;
+  margin-bottom: 20px !important;
 
-  border: 1px solid rgba(0, 230, 118, 0.2);
-  border-radius: 999px;
+  border:
+    1px solid rgba(0, 223, 134, 0.42) !important;
 
-  background: rgba(0, 230, 118, 0.09);
+  border-radius: 999px !important;
 
-  color: #8dffbd;
+  background:
+    rgba(0, 223, 134, 0.08) !important;
 
-  font-size: 0.61rem;
-  font-weight: 800;
+  color: #7ff5cf !important;
 
-  letter-spacing: 1.2px;
+  font-size: 0.72rem !important;
+
+  font-weight: 800 !important;
+
+  letter-spacing: 0.08em !important;
 }
 
 .hero-content h2 {
-  margin: 0;
+  margin: 0 !important;
 
-  color: white;
+  color: #ffffff !important;
 
-  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-size: clamp(2.5rem, 4.8vw, 4.3rem) !important;
 
-  line-height: 1.03;
+  line-height: 0.98 !important;
 
-  letter-spacing: -1.8px;
+  letter-spacing: -0.05em !important;
+
+  font-weight: 850 !important;
 }
 
 .hero-content p {
-  max-width: 550px;
+  max-width: 670px !important;
 
-  margin: 14px 0 20px;
+  margin: 22px 0 28px !important;
 
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.76) !important;
 
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 1.02rem !important;
+
+  line-height: 1.65 !important;
 }
 
 .hero-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 15px;
+  min-width: 290px !important;
 
-  padding: 11px 16px;
+  padding: 17px 22px !important;
 
-  border: none;
-  border-radius: 12px;
+  display: flex !important;
 
-  background: var(--verde-neon);
+  align-items: center !important;
 
-  color: #063f36;
+  justify-content: space-between !important;
 
-  font-size: 0.78rem;
-  font-weight: 900;
+  gap: 20px !important;
 
-  cursor: pointer;
+  border: none !important;
+
+  border-radius: 15px !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      #00df86,
+      #18d99a
+    ) !important;
+
+  color: #02392f !important;
+
+  font-size: 0.92rem !important;
+
+  font-weight: 850 !important;
+
+  cursor: pointer !important;
 
   box-shadow:
-    0 8px 25px rgba(0, 230, 118, 0.2);
+    0 12px 28px rgba(0, 223, 134, 0.22) !important;
 
-  transition: all 0.2s ease;
-}
-
-.hero-button:hover {
-  transform: translateY(-2px);
-
-  box-shadow:
-    0 12px 30px rgba(0, 230, 118, 0.28);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease !important;
 }
 
 .hero-button span {
-  font-size: 1rem;
+  font-size: 1.25rem !important;
 }
 
+.hero-button:hover {
+  transform: translateY(-3px) !important;
+
+  box-shadow:
+    0 16px 35px rgba(0, 223, 134, 0.3) !important;
+}
+
+
 /* =========================================================
-   ELEMENTOS DECORATIVOS DEL HERO
+   VISUAL DEL HERO
    ========================================================= */
 
 .hero-visual {
-  position: relative;
+  position: relative !important;
 
-  width: 330px;
-  height: 220px;
+  width: 390px !important;
+  min-width: 330px !important;
 
-  flex-shrink: 0;
+  height: 280px !important;
+
+  z-index: 2 !important;
 }
 
 .hero-circle {
-  position: absolute;
+  position: absolute !important;
 
-  border-radius: 50%;
+  border-radius: 50% !important;
+
+  border:
+    1px solid rgba(83, 230, 192, 0.24) !important;
 }
 
 .hero-circle-1 {
-  width: 205px;
-  height: 205px;
+  width: 250px !important;
+  height: 250px !important;
 
-  right: 20px;
-  top: 5px;
-
-  border: 1px solid rgba(0, 230, 118, 0.25);
-
-  background:
-    radial-gradient(
-      circle at 35% 30%,
-      rgba(0, 230, 118, 0.16),
-      rgba(255, 255, 255, 0.025)
-    );
+  right: 30px !important;
+  top: 10px !important;
 }
 
 .hero-circle-2 {
-  width: 120px;
-  height: 120px;
+  width: 175px !important;
+  height: 175px !important;
 
-  right: 65px;
-  top: 47px;
-
-  border: 1px solid rgba(255, 255, 255, 0.1);
-
-  background: rgba(255, 255, 255, 0.035);
+  right: 68px !important;
+  top: 48px !important;
 }
 
 .hero-card-float {
-  position: absolute;
+  position: absolute !important;
 
-  left: 8px;
-  bottom: 30px;
+  left: 0 !important;
+  bottom: 30px !important;
 
-  display: flex;
-  align-items: center;
+  display: flex !important;
 
-  gap: 10px;
+  align-items: center !important;
 
-  padding: 12px 14px;
+  gap: 12px !important;
 
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 15px;
+  padding: 15px 18px !important;
 
-  background: rgba(4, 45, 40, 0.65);
+  background:
+    rgba(2, 52, 44, 0.93) !important;
 
-  backdrop-filter: blur(8px);
+  border:
+    1px solid rgba(83, 230, 192, 0.12) !important;
+
+  border-radius: 16px !important;
 
   box-shadow:
-    0 12px 25px rgba(0, 0, 0, 0.12);
+    0 14px 35px rgba(0, 0, 0, 0.18) !important;
+
+  animation:
+    heroCardFloat 5s ease-in-out infinite !important;
 }
 
 .hero-card-float > span {
-  font-size: 1.3rem;
+  font-size: 1.4rem !important;
 }
 
 .hero-card-float strong {
-  display: block;
+  display: block !important;
 
-  color: white;
+  color: white !important;
 
-  font-size: 0.72rem;
+  font-size: 0.85rem !important;
 }
 
 .hero-card-float small {
-  display: block;
+  display: block !important;
 
-  margin-top: 2px;
+  margin-top: 3px !important;
 
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(255, 255, 255, 0.55) !important;
 
-  font-size: 0.6rem;
+  font-size: 0.68rem !important;
 }
 
 .hero-destination {
-  position: absolute;
+  position: absolute !important;
 
-  right: 0;
-  top: 80px;
+  right: 0 !important;
+  top: 72px !important;
 
-  display: flex;
-  align-items: center;
+  display: flex !important;
 
-  gap: 9px;
+  align-items: center !important;
 
-  padding: 10px 13px;
+  gap: 11px !important;
 
-  border-radius: 14px;
+  padding: 14px 17px !important;
 
-  background: rgba(255, 255, 255, 0.92);
+  background:
+    rgba(255, 255, 255, 0.93) !important;
+
+  border-radius: 16px !important;
+
+  color: var(--texto) !important;
 
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.12);
+    0 14px 35px rgba(0, 0, 0, 0.15) !important;
 }
 
 .destination-icon {
-  font-size: 1.35rem;
+  font-size: 1.5rem !important;
 }
 
 .hero-destination small {
-  display: block;
+  display: block !important;
 
-  color: #7b918a;
+  color: #7c928d !important;
 
-  font-size: 0.52rem;
-  font-weight: 800;
-  letter-spacing: 0.8px;
+  font-size: 0.6rem !important;
+
+  font-weight: 800 !important;
+
+  letter-spacing: 0.07em !important;
 }
 
 .hero-destination strong {
-  display: block;
+  display: block !important;
 
-  color: var(--verde-profundo);
+  margin-top: 3px !important;
 
-  font-size: 0.76rem;
+  font-size: 0.88rem !important;
 }
 
+
 /* =========================================================
-   STATS
+   ESTADÍSTICAS
    ========================================================= */
 
 .dashboard-stats {
-  display: grid;
+  display: grid !important;
 
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    repeat(3, minmax(0, 1fr)) !important;
 
-  gap: 15px;
+  gap: 18px !important;
 
-  margin: 18px 0;
+  margin-bottom: 22px !important;
 }
 
 .stat-card {
-  display: flex;
-  align-items: center;
+  min-height: 92px !important;
 
-  gap: 12px;
+  display: flex !important;
 
-  min-height: 78px;
+  align-items: center !important;
 
-  padding: 14px 17px;
+  gap: 15px !important;
 
-  border: 1px solid var(--borde);
-  border-radius: 17px;
+  padding: 18px 20px !important;
 
-  background: white;
+  background:
+    rgba(255, 255, 255, 0.92) !important;
+
+  border:
+    1px solid var(--borde) !important;
+
+  border-radius: 19px !important;
 
   box-shadow:
-    0 5px 20px rgba(6, 63, 54, 0.035);
+    0 8px 24px rgba(3, 63, 53, 0.05) !important;
+
+  box-sizing: border-box !important;
+}
+
+.stat-card-clickable {
+  cursor: pointer !important;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease !important;
+}
+
+.stat-card-clickable:hover {
+  transform: translateY(-4px) !important;
+
+  box-shadow:
+    var(--sombra-hover) !important;
+
+  border-color:
+    rgba(0, 168, 121, 0.25) !important;
 }
 
 .stat-icon {
-  width: 42px;
-  height: 42px;
+  width: 49px !important;
+  height: 49px !important;
 
-  flex-shrink: 0;
+  display: flex !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center !important;
+  justify-content: center !important;
 
-  border-radius: 13px;
+  border-radius: 15px !important;
 
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-size: 1.25rem !important;
+
+  flex-shrink: 0 !important;
 }
 
 .stat-icon-green {
-  background: #e5f8ee;
-  color: #087f5b;
+  background: #e0f7ed !important;
+  color: #008a68 !important;
 }
 
 .stat-icon-blue {
-  background: #e4f7f5;
-  color: #008f7a;
+  background: #e1f5f4 !important;
+  color: #009c99 !important;
 }
 
 .stat-icon-neon {
-  background: #e7fbe9;
-  color: #08a85a;
+  background: #e2f9e7 !important;
+  color: #00a85d !important;
 }
 
 .stat-card span {
-  display: block;
+  display: block !important;
 
-  margin-bottom: 3px;
+  margin-bottom: 5px !important;
 
-  color: #8a9a94;
+  color: #7c928d !important;
 
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.72rem !important;
+
+  font-weight: 700 !important;
 }
 
 .stat-card strong {
-  color: var(--verde-profundo);
+  display: block !important;
 
-  font-size: 0.78rem;
+  color: var(--texto) !important;
+
+  font-size: 0.92rem !important;
+
+  font-weight: 800 !important;
 }
 
+
 /* =========================================================
-   PANELES
+   LAYOUT DE PANELES
    ========================================================= */
 
 .dashboard-layout {
-  display: grid;
+  display: grid !important;
 
   grid-template-columns:
-    minmax(0, 0.85fr)
-    minmax(0, 1.15fr);
+    minmax(0, 0.92fr)
+    minmax(0, 1.08fr) !important;
 
-  gap: 18px;
+  gap: 22px !important;
 
-  margin-bottom: 18px;
+  margin-bottom: 22px !important;
 }
 
 .dashboard-panel {
-  padding: 24px;
+  min-width: 0 !important;
 
-  border: 1px solid var(--borde);
-  border-radius: 21px;
+  background:
+    rgba(255, 255, 255, 0.94) !important;
 
-  background: rgba(255, 255, 255, 0.95);
+  border:
+    1px solid var(--borde) !important;
+
+  border-radius: 24px !important;
+
+  padding: 30px !important;
 
   box-shadow:
-    0 6px 25px rgba(6, 63, 54, 0.035);
+    var(--sombra) !important;
+
+  box-sizing: border-box !important;
 }
 
+
+/* =========================================================
+   ENCABEZADOS DE PANELES
+   ========================================================= */
+
 .panel-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: flex !important;
 
-  gap: 15px;
+  align-items: flex-start !important;
 
-  margin-bottom: 7px;
+  justify-content: space-between !important;
+
+  gap: 15px !important;
+
+  margin-bottom: 20px !important;
 }
 
 .panel-kicker {
-  display: block;
+  display: block !important;
 
-  margin-bottom: 5px;
+  margin-bottom: 8px !important;
 
-  color: var(--verde-agua);
+  color: #00a77a !important;
 
-  font-size: 0.58rem;
-  font-weight: 900;
+  font-size: 0.66rem !important;
 
-  letter-spacing: 1.3px;
+  font-weight: 850 !important;
+
+  letter-spacing: 0.17em !important;
 }
 
 .panel-heading h2 {
-  margin: 0;
+  margin: 0 !important;
 
-  color: var(--verde-profundo);
+  color: var(--texto) !important;
 
-  font-size: 1.22rem;
+  font-size: 1.55rem !important;
 
-  letter-spacing: -0.5px;
-}
+  line-height: 1.15 !important;
 
-.panel-description {
-  margin: 0 0 17px;
+  font-weight: 850 !important;
 
-  color: var(--texto-suave);
-
-  font-size: 0.75rem;
-  line-height: 1.5;
+  letter-spacing: -0.025em !important;
 }
 
 .panel-link {
-  border: none;
+  padding: 7px 0 !important;
 
-  background: transparent;
+  border: none !important;
 
-  color: var(--verde);
+  background: transparent !important;
 
-  font-size: 0.7rem;
-  font-weight: 800;
+  color: #008f6c !important;
 
-  cursor: pointer;
+  font-size: 0.78rem !important;
+
+  font-weight: 800 !important;
+
+  cursor: pointer !important;
+
+  white-space: nowrap !important;
 }
 
 .panel-link:hover {
-  color: var(--verde-neon);
+  color: #00c58d !important;
 }
+
+.panel-description {
+  margin: 0 0 20px !important;
+
+  color: var(--texto-suave) !important;
+
+  font-size: 0.86rem !important;
+
+  line-height: 1.6 !important;
+}
+
 
 /* =========================================================
    PREFERENCIAS
    ========================================================= */
 
 .intereses-container {
-  min-height: 90px;
+  min-height: 85px !important;
 
-  display: flex;
-  flex-wrap: wrap;
-
-  align-content: flex-start;
-
-  gap: 7px;
-
-  margin-bottom: 15px;
+  margin-bottom: 20px !important;
 }
 
 .interes-chip {
-  display: inline-flex;
-  align-items: center;
+  display: inline-flex !important;
 
-  gap: 6px;
+  align-items: center !important;
 
-  padding: 7px 10px;
+  gap: 7px !important;
 
-  border: 1px solid #bcebd2;
-  border-radius: 999px;
+  margin: 0 7px 8px 0 !important;
 
-  background: var(--verde-pale);
+  padding: 8px 12px !important;
 
-  color: var(--verde-dark);
+  border:
+    1px solid rgba(0, 168, 121, 0.22) !important;
 
-  font-size: 0.69rem;
-  font-weight: 700;
+  border-radius: 999px !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #e7faf2,
+      #f1fcf7
+    ) !important;
+
+  color: #086a53 !important;
+
+  font-size: 0.76rem !important;
+
+  font-weight: 750 !important;
 }
 
-.interes-chip span {
-  color: var(--verde-neon);
+.interes-chip > span {
+  color: #00b77e !important;
 }
 
 .sin-preferencias {
-  width: 100%;
+  display: flex !important;
 
-  display: flex;
-  align-items: center;
+  align-items: flex-start !important;
 
-  gap: 10px;
+  gap: 12px !important;
 
-  padding: 12px;
+  padding: 18px !important;
 
-  border-radius: 13px;
+  border:
+    1px dashed rgba(0, 168, 121, 0.28) !important;
 
-  background: #f5faf8;
+  border-radius: 15px !important;
+
+  background: #f4fcf8 !important;
 }
 
 .sin-preferencias > span {
-  color: var(--verde);
-  font-size: 1.3rem;
+  color: #00b77e !important;
+
+  font-size: 1.25rem !important;
 }
 
 .sin-preferencias strong {
-  display: block;
+  display: block !important;
 
-  color: var(--verde-profundo);
+  margin-bottom: 4px !important;
 
-  font-size: 0.72rem;
+  color: var(--texto) !important;
+
+  font-size: 0.82rem !important;
 }
 
 .sin-preferencias p {
-  margin: 3px 0 0;
+  margin: 0 !important;
 
-  color: #82918b;
+  color: var(--texto-suave) !important;
 
-  font-size: 0.64rem;
+  font-size: 0.74rem !important;
+
+  line-height: 1.5 !important;
 }
 
 .preferencias-button {
-  width: 100%;
+  width: 100% !important;
 
-  padding: 10px;
+  padding: 13px 16px !important;
 
-  border: 1px solid #aee4ca;
-  border-radius: 11px;
+  border:
+    1px solid rgba(0, 112, 91, 0.35) !important;
 
-  background: #f6fffa;
+  border-radius: 13px !important;
 
-  color: var(--verde-dark);
+  background: #f2faf6 !important;
 
-  font-size: 0.72rem;
-  font-weight: 800;
+  color: #075b49 !important;
 
-  cursor: pointer;
+  font-size: 0.82rem !important;
 
-  transition: all 0.2s ease;
+  font-weight: 800 !important;
+
+  cursor: pointer !important;
+
+  transition:
+    all 0.25s ease !important;
 }
 
 .preferencias-button:hover {
-  border-color: var(--verde);
-  background: var(--verde-pale);
+  background: #dff8ed !important;
+
+  border-color: #00a879 !important;
+
+  transform: translateY(-2px) !important;
 }
+
 
 /* =========================================================
    CATEGORÍAS
    ========================================================= */
 
 .categorias-grid {
-  display: grid;
+  display: grid !important;
 
   grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+    repeat(2, minmax(0, 1fr)) !important;
 
-  gap: 10px;
+  gap: 12px !important;
 }
 
 .categoria-card {
-  min-height: 98px;
+  position: relative !important;
 
-  display: flex;
-  flex-direction: column;
+  min-height: 142px !important;
 
-  align-items: flex-start;
-  justify-content: center;
+  display: flex !important;
 
-  padding: 13px;
+  flex-direction: column !important;
 
-  border: 1px solid transparent;
-  border-radius: 15px;
+  align-items: flex-start !important;
 
-  text-align: left;
+  justify-content: flex-start !important;
 
-  cursor: pointer;
+  padding: 18px !important;
+
+  border-radius: 17px !important;
+
+  border: 1px solid transparent !important;
+
+  text-align: left !important;
+
+  cursor: pointer !important;
+
+  overflow: hidden !important;
 
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease !important;
 }
 
 .categoria-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px) !important;
 
   box-shadow:
-    0 9px 20px rgba(6, 63, 54, 0.09);
+    0 12px 25px rgba(3, 63, 53, 0.1) !important;
 }
 
 .categoria-icon {
-  margin-bottom: 7px;
+  margin-bottom: 13px !important;
 
-  font-size: 1.35rem;
+  font-size: 1.55rem !important;
 }
 
 .categoria-card strong {
-  font-size: 0.75rem;
+  margin-bottom: 5px !important;
+
+  color: var(--texto) !important;
+
+  font-size: 0.9rem !important;
+
+  font-weight: 850 !important;
 }
 
 .categoria-card small {
-  margin-top: 3px;
+  color: #66817a !important;
 
-  font-size: 0.6rem;
-  opacity: 0.65;
+  font-size: 0.7rem !important;
+
+  line-height: 1.35 !important;
+}
+
+.categoria-arrow {
+  position: absolute !important;
+
+  right: 15px !important;
+  bottom: 14px !important;
+
+  color: #00a879 !important;
+
+  font-weight: 800 !important;
 }
 
 .categoria-green {
-  background: #e5f8ed;
-  border-color: #c4ebd5;
-  color: #086746;
+  background:
+    linear-gradient(
+      135deg,
+      #e2f9ef,
+      #f4fcf8
+    ) !important;
+
+  border-color:
+    #ccefe2 !important;
 }
 
 .categoria-mint {
-  background: #e4f8f5;
-  border-color: #bfe9e2;
-  color: #087267;
+  background:
+    linear-gradient(
+      135deg,
+      #e2f8f7,
+      #f4fcfb
+    ) !important;
+
+  border-color:
+    #cceeed !important;
 }
 
 .categoria-dark {
-  background: #eaf3ef;
-  border-color: #d3e4dd;
-  color: #285d4e;
+  background:
+    linear-gradient(
+      135deg,
+      #e7f2ee,
+      #f7fbf9
+    ) !important;
+
+  border-color:
+    #d5e8e1 !important;
 }
 
 .categoria-aqua {
-  background: #e5faf1;
-  border-color: #c6eedc;
-  color: #087b59;
+  background:
+    linear-gradient(
+      135deg,
+      #e1faf4,
+      #f4fdf9
+    ) !important;
+
+  border-color:
+    #c9eee2 !important;
 }
+
 
 /* =========================================================
    ITINERARIOS
    ========================================================= */
 
 .itinerarios-panel {
-  margin-bottom: 18px;
+  margin-bottom: 22px !important;
 }
 
 .itinerarios-heading {
-  align-items: flex-end;
+  margin-bottom: 24px !important;
 }
 
 .itinerarios-heading .panel-description {
-  margin: 7px 0 0;
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
 }
 
 .itinerarios-grid {
-  display: grid;
+  display: grid !important;
 
   grid-template-columns:
-    repeat(2, minmax(0, 1fr));
+    repeat(2, minmax(0, 1fr)) !important;
 
-  gap: 17px;
-
-  margin-top: 18px;
+  gap: 18px !important;
 }
 
 .itinerario-card {
-  overflow: hidden;
+  overflow: hidden !important;
 
-  border: 1px solid var(--borde);
-  border-radius: 17px;
+  background: #ffffff !important;
 
-  background: white;
+  border:
+    1px solid rgba(7, 92, 77, 0.1) !important;
+
+  border-radius: 19px !important;
+
+  box-shadow:
+    0 8px 25px rgba(3, 63, 53, 0.05) !important;
 
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease !important;
 }
 
 .itinerario-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px) !important;
 
   box-shadow:
-    0 13px 28px rgba(6, 63, 54, 0.09);
+    var(--sombra-hover) !important;
 }
 
 .itinerario-image {
-  position: relative;
+  position: relative !important;
 
-  height: 145px;
+  height: 145px !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex !important;
 
-  overflow: hidden;
+  align-items: center !important;
+
+  justify-content: center !important;
+
+  overflow: hidden !important;
 }
 
-.itinerario-image::before {
-  content: '';
+.itinerario-image::after {
+  content: '' !important;
 
-  position: absolute;
+  position: absolute !important;
 
-  width: 170px;
-  height: 170px;
+  inset: 0 !important;
 
-  border-radius: 50%;
-
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(
+      180deg,
+      transparent 45%,
+      rgba(3, 63, 53, 0.24)
+    ) !important;
 }
 
 .itinerario-cdmx {
   background:
-    radial-gradient(
-      circle at 70% 25%,
-      rgba(0, 230, 118, 0.25),
-      transparent 30%
-    ),
     linear-gradient(
       135deg,
-      #075044,
-      #00a67b
-    );
+      #087f66,
+      #18b98e
+    ) !important;
 }
 
 .itinerario-valle {
   background:
-    radial-gradient(
-      circle at 25% 25%,
-      rgba(0, 230, 118, 0.3),
-      transparent 32%
-    ),
     linear-gradient(
       135deg,
-      #087267,
-      #0bbd8c
-    );
+      #056a57,
+      #4abf9f
+    ) !important;
 }
 
 .itinerario-image-icon {
-  position: relative;
-  z-index: 2;
+  position: relative !important;
 
-  font-size: 3.5rem;
+  z-index: 2 !important;
+
+  font-size: 3rem !important;
 
   filter:
     drop-shadow(
-      0 8px 12px rgba(0, 0, 0, 0.12)
-    );
+      0 5px 12px rgba(0, 0, 0, 0.16)
+    ) !important;
 }
 
 .eco-badge {
-  position: absolute;
+  position: absolute !important;
 
-  top: 11px;
-  right: 11px;
+  z-index: 3 !important;
 
-  padding: 6px 9px;
+  right: 12px !important;
+  top: 12px !important;
 
-  border-radius: 999px;
+  padding: 6px 10px !important;
 
-  background: rgba(255, 255, 255, 0.92);
+  border-radius: 999px !important;
 
-  color: var(--verde);
+  background:
+    rgba(255, 255, 255, 0.9) !important;
 
-  font-size: 0.62rem;
-  font-weight: 900;
+  color: #087653 !important;
+
+  font-size: 0.67rem !important;
+
+  font-weight: 850 !important;
+
+  backdrop-filter: blur(8px) !important;
 }
 
 .itinerario-content {
-  padding: 17px;
+  padding: 20px !important;
 }
 
 .itinerario-category {
-  margin-bottom: 6px;
+  margin-bottom: 7px !important;
 
-  color: var(--verde-agua);
+  color: #00a77a !important;
 
-  font-size: 0.56rem;
-  font-weight: 900;
+  font-size: 0.62rem !important;
 
-  letter-spacing: 1px;
+  font-weight: 850 !important;
+
+  letter-spacing: 0.12em !important;
 }
 
 .itinerario-content h3 {
-  margin: 0;
+  margin: 0 0 9px !important;
 
-  color: var(--verde-profundo);
+  color: var(--texto) !important;
 
-  font-size: 0.95rem;
-  line-height: 1.3;
+  font-size: 1rem !important;
+
+  line-height: 1.3 !important;
+
+  font-weight: 850 !important;
 }
 
 .itinerario-content p {
-  min-height: 42px;
+  margin: 0 0 17px !important;
 
-  margin: 7px 0 13px;
+  color: var(--texto-suave) !important;
 
-  color: #778781;
+  font-size: 0.76rem !important;
 
-  font-size: 0.7rem;
-  line-height: 1.45;
+  line-height: 1.55 !important;
 }
 
 .itinerario-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex !important;
 
-  margin-bottom: 12px;
+  align-items: flex-end !important;
 
-  color: #82928c;
+  justify-content: space-between !important;
 
-  font-size: 0.67rem;
+  gap: 10px !important;
+
+  margin-bottom: 15px !important;
+}
+
+.itinerario-info span {
+  color: #758c87 !important;
+
+  font-size: 0.72rem !important;
 }
 
 .itinerario-info strong {
-  color: var(--verde);
+  color: #07805f !important;
 
-  font-size: 0.9rem;
+  font-size: 1.05rem !important;
+
+  font-weight: 850 !important;
 }
 
 .itinerario-button {
-  width: 100%;
+  width: 100% !important;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  padding: 12px 15px !important;
 
-  padding: 10px 12px;
+  display: flex !important;
 
-  border: none;
-  border-radius: 10px;
+  justify-content: space-between !important;
 
-  background: linear-gradient(
-    135deg,
-    var(--verde),
-    var(--verde-agua)
-  );
+  align-items: center !important;
 
-  color: white;
+  border: none !important;
 
-  font-size: 0.7rem;
-  font-weight: 800;
+  border-radius: 12px !important;
 
-  cursor: pointer;
+  background:
+    linear-gradient(
+      90deg,
+      #00c978,
+      #00df86
+    ) !important;
 
-  transition: all 0.2s ease;
+  color: #033c30 !important;
+
+  font-size: 0.78rem !important;
+
+  font-weight: 850 !important;
+
+  cursor: pointer !important;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease !important;
 }
 
 .itinerario-button:hover {
-  background: linear-gradient(
-    135deg,
-    #063f36,
-    var(--verde)
-  );
+  transform: translateY(-2px) !important;
 
   box-shadow:
-    0 6px 15px rgba(0, 184, 148, 0.18);
+    0 8px 18px rgba(0, 201, 120, 0.2) !important;
 }
 
 .itinerario-button span {
-  font-size: 1rem;
+  font-size: 1rem !important;
 }
+
 
 /* =========================================================
    FOOTER
    ========================================================= */
 
 .dashboard-footer {
-  display: flex;
-  justify-content: space-between;
+  display: flex !important;
 
-  padding: 5px 5px 0;
+  align-items: center !important;
 
-  color: #8b9b95;
+  justify-content: space-between !important;
 
-  font-size: 0.62rem;
+  gap: 20px !important;
+
+  padding: 22px 5px 5px !important;
+
+  color: #76908a !important;
+
+  font-size: 0.72rem !important;
 }
+
+.dashboard-footer span:first-child {
+  color: #08765a !important;
+
+  font-weight: 800 !important;
+}
+
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+
+@keyframes destinationFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes leafFloatOne {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate(8px, -10px) rotate(8deg);
+  }
+}
+
+@keyframes leafFloatTwo {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate(-7px, 8px) rotate(-8deg);
+  }
+}
+
+@keyframes airplaneMove {
+  0% {
+    transform: translateX(0) translateY(0);
+  }
+
+  50% {
+    transform: translateX(70px) translateY(-20px);
+  }
+
+  100% {
+    transform: translateX(130px) translateY(-2px);
+  }
+}
+
 
 /* =========================================================
    TABLET
    ========================================================= */
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
+
+  .turista-navbar {
+    width: 250px !important;
+  }
 
   .turista-main {
-    padding: 35px 28px 25px;
+    width: calc(100% - 250px) !important;
+
+    margin-left: 250px !important;
+
+    padding: 38px 32px 60px !important;
   }
 
   .dashboard-hero {
-    padding: 30px;
+    padding: 40px !important;
   }
 
   .hero-visual {
-    width: 270px;
+    width: 300px !important;
+    min-width: 270px !important;
   }
 
-  .dashboard-layout {
-    grid-template-columns: 1fr;
+  .dashboard-header {
+    padding: 35px !important;
   }
 }
+
 
 /* =========================================================
    TABLET PEQUEÑA
    ========================================================= */
 
-@media (max-width: 850px) {
+@media (max-width: 950px) {
 
-  .turista-sidebar {
-    width: 215px;
+  .turista-navbar {
+    width: 220px !important;
+
+    padding: 25px 15px !important;
   }
 
   .turista-main {
-    margin-left: 215px;
-    width: calc(100% - 215px);
+    width: calc(100% - 220px) !important;
+
+    margin-left: 220px !important;
+
+    padding: 30px 22px 50px !important;
+  }
+
+  .dashboard-header {
+    flex-direction: column !important;
+
+    align-items: flex-start !important;
+
+    min-height: 280px !important;
+  }
+
+  .header-destination-badge {
+    align-self: flex-end !important;
   }
 
   .dashboard-hero {
-    min-height: 260px;
+    flex-direction: column !important;
+
+    align-items: flex-start !important;
   }
 
   .hero-visual {
-    opacity: 0.75;
-    transform: scale(0.85);
-    margin-right: -35px;
-  }
+    width: 100% !important;
 
-  .itinerarios-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* =========================================================
-   CELULAR
-   ========================================================= */
-
-@media (max-width: 680px) {
-
-  .turista-sidebar {
-    position: relative;
-
-    width: 100%;
-    height: auto;
-
-    min-height: auto;
-
-    padding: 15px;
-
-    overflow: visible;
-  }
-
-  .sidebar-logo {
-    padding-bottom: 15px;
-  }
-
-  .sidebar-perfil {
-    display: none;
-  }
-
-  .sidebar-menu {
-    flex-direction: row;
-
-    overflow-x: auto;
-
-    padding-bottom: 3px;
-  }
-
-  .sidebar-menu-titulo {
-    display: none;
-  }
-
-  .sidebar-item {
-    flex-shrink: 0;
-
-    min-height: 42px;
-
-    padding: 0 12px;
-  }
-
-  .sidebar-item span:last-child {
-    display: none;
-  }
-
-  .sidebar-bottom {
-    display: none;
-  }
-
-  .turista-main {
-    margin-left: 0;
-
-    width: 100%;
-
-    padding: 25px 16px;
-  }
-
-  .dashboard-top {
-    align-items: flex-start;
-
-    flex-direction: column;
-  }
-
-  .dashboard-status {
-    align-self: flex-start;
-  }
-
-  .dashboard-hero {
-    min-height: 310px;
-
-    padding: 25px;
-
-    border-radius: 22px;
-  }
-
-  .hero-content {
-    max-width: 100%;
-  }
-
-  .hero-content h2 {
-    font-size: 2.15rem;
-  }
-
-  .hero-visual {
-    display: none;
+    height: 220px !important;
   }
 
   .dashboard-stats {
-    grid-template-columns: 1fr;
-
-    gap: 9px;
+    grid-template-columns:
+      1fr !important;
   }
 
-  .dashboard-panel {
-    padding: 18px;
-  }
-
-  .categorias-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .dashboard-footer {
-    flex-direction: column;
-
-    gap: 5px;
-  }
-}
-
-/* =========================================================
-   CELULAR PEQUEÑO
-   ========================================================= */
-
-@media (max-width: 420px) {
-
-  .sidebar-logo strong {
-    font-size: 0.9rem;
-  }
-
-  .sidebar-logo small {
-    font-size: 0.64rem;
-  }
-
-  .sidebar-logo-icono {
-    width: 38px;
-    height: 38px;
-  }
-
-  .dashboard-top h1 {
-    font-size: 1.7rem;
-  }
-
-  .hero-content h2 {
-    font-size: 1.9rem;
-  }
-
-  .categorias-grid {
-    grid-template-columns: 1fr;
+  .dashboard-layout {
+    grid-template-columns:
+      1fr !important;
   }
 
   .itinerarios-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      1fr !important;
+  }
+}
+
+
+/* =========================================================
+   MÓVIL
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .turista-navbar {
+    position: relative !important;
+
+    width: 100% !important;
+
+    height: auto !important;
+
+    min-height: auto !important;
+
+    padding: 20px 16px !important;
+
+    border-right: none !important;
+
+    border-bottom:
+      1px solid rgba(255, 255, 255, 0.08) !important;
+
+    overflow: visible !important;
+  }
+
+  .turista-dashboard {
+    display: block !important;
+  }
+
+  .turista-logo {
+    margin-bottom: 22px !important;
+  }
+
+  .turista-nav-tabs {
+    margin-bottom: 20px !important;
+  }
+
+  .turista-nav-tabs a {
+    width: 100% !important;
+  }
+
+  .turista-nav-acciones {
+    margin-top: 0 !important;
+  }
+
+  .turista-main {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+
+    padding: 24px 15px 45px !important;
+  }
+
+  .dashboard-header {
+    padding: 28px 23px !important;
+
+    border-radius: 22px !important;
+  }
+
+  .dashboard-header h1 {
+    font-size: 2.35rem !important;
+  }
+
+  .dashboard-header p {
+    font-size: 0.9rem !important;
+  }
+
+  .header-destination-badge {
+    align-self: stretch !important;
+
+    width: fit-content !important;
+  }
+
+  .dashboard-hero {
+    padding: 30px 24px !important;
+
+    border-radius: 22px !important;
+  }
+
+  .hero-content h2 {
+    font-size: 2.55rem !important;
+  }
+
+  .hero-button {
+    width: 100% !important;
+
+    min-width: 0 !important;
+  }
+
+  .hero-visual {
+    display: none !important;
+  }
+
+  .dashboard-panel {
+    padding: 22px 18px !important;
+
+    border-radius: 20px !important;
+  }
+
+  .categorias-grid {
+    grid-template-columns:
+      1fr !important;
+  }
+
+  .dashboard-footer {
+    flex-direction: column !important;
+
+    align-items: flex-start !important;
+
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+
+/* =========================================================
+   MÓVIL PEQUEÑO
+   ========================================================= */
+
+@media (max-width: 430px) {
+
+  .dashboard-header h1 {
+    font-size: 2rem !important;
+  }
+
+  .dashboard-eyebrow {
+    font-size: 0.61rem !important;
+  }
+
+  .hero-content h2 {
+    font-size: 2.2rem !important;
+  }
+
+  .hero-tag {
+    font-size: 0.61rem !important;
+  }
+
+  .stat-card {
+    padding: 15px !important;
+  }
+
+  .stat-icon {
+    width: 43px !important;
+    height: 43px !important;
+  }
+
+  .panel-heading h2 {
+    font-size: 1.3rem !important;
   }
 }

@@ -59,7 +59,7 @@ function AjustarVista({ estadoId, limites }) {
     if (estadoPrevio.current === estadoId) return;
     estadoPrevio.current = estadoId;
 
-    if (estadoId && limites[estadoId]) {
+    if (estadoId && limites[estadoId] && limites[estadoId].isValid()) {
       map.flyToBounds(limites[estadoId], {
         padding: [28, 28],
         maxZoom: 8,
@@ -83,14 +83,24 @@ export default function MapaServiciosMexico({
 
   const limitesPorEstado = useMemo(() => {
     const limites = {};
-    ESTADOS_GEOJSON.features.forEach((f) => {
-      limites[f.properties.id] = L.geoJSON(f).getBounds();
+    (ESTADOS_GEOJSON?.features || []).forEach((f) => {
+      try {
+        if (f?.properties?.id && f?.geometry) {
+          limites[f.properties.id] = L.geoJSON(f).getBounds();
+        }
+      } catch {
+        // Ignorar geometría inválida si existiera
+      }
     });
     return limites;
   }, []);
 
   const ubicados = useMemo(
-    () => servicios.map((s) => ({ ...s, ...resolverUbicacionServicio(s) })),
+    () =>
+      (servicios || []).map((s) => ({
+        ...s,
+        ...resolverUbicacionServicio(s),
+      })),
     [servicios]
   );
 
@@ -164,7 +174,7 @@ export default function MapaServiciosMexico({
   const estadoDestacado = useMemo(
     () =>
       estadoSel
-        ? ESTADOS_GEOJSON.features.find((f) => f.properties.id === estadoSel)
+        ? (ESTADOS_GEOJSON?.features || []).find((f) => f.properties?.id === estadoSel)
         : null,
     [estadoSel]
   );

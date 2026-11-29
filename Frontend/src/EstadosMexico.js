@@ -1,4 +1,4 @@
-import estadosGeoJSON from '../data/estadosMexico.json';
+import estadosGeoJSON from '../EstadosMexico.json';
 
 /* =========================================================
    Utilidades para ubicar un servicio dentro de un estado de México.

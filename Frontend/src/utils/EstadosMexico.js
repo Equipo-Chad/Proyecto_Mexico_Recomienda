@@ -189,7 +189,8 @@ const puntoEnAnillo = (lng, lat, anillo) => {
     const [xi, yi] = anillo[i];
     const [xj, yj] = anillo[j];
     const cruza =
-      yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+      (yi > lat) !== (yj > lat) &&
+      lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
     if (cruza) dentro = !dentro;
   }
   return dentro;

@@ -7,6 +7,23 @@
    en DashboardTurista.css (250px / 220px en pantallas medianas).
    ========================================================= */
 
+/* ---------------------------------------------------------
+   Neutraliza la regla global de global.css:
+   span { display:block; margin-top:10px; color:orange; ... }
+   solo dentro del panel del turista. Va ANTES del resto de
+   reglas de este archivo para que las clases la sobrescriban.
+   --------------------------------------------------------- */
+
+.turista-dashboard :where(span),
+.turista-sidebar :where(span) {
+  display: inline;
+  margin-top: 0;
+  text-align: inherit;
+  color: inherit;
+  cursor: inherit;
+}
+
+
 .turista-sidebar {
   position: fixed;
   left: 0;

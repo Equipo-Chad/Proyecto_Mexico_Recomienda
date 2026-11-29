@@ -196,13 +196,20 @@ const DashboardTurista = () => {
 
           </div>
 
-          {/* Badge de destino */}
+          {/* Un solo globo: destino + viaje consciente */}
           <div className="viaje-badge">
-            <BanderaMX ancho={34} />
+            <div className="viaje-badge-fila">
+              <BanderaMX ancho={34} />
 
-            <div>
-              <small>DESTINO DESTACADO</small>
-              <strong>México</strong>
+              <div>
+                <small>DESTINO DESTACADO</small>
+                <strong>México</strong>
+              </div>
+            </div>
+
+            <div className="viaje-badge-eco">
+              <span>🌿</span>
+              Viaje consciente · Experiencias locales
             </div>
           </div>
 
@@ -242,16 +249,6 @@ const DashboardTurista = () => {
               <span>→</span>
             </button>
 
-          </div>
-
-          {/* Un solo chip pequeño, esquina inferior derecha */}
-          <div className="viaje-hero-chip">
-            <span className="viaje-hero-chip-icono">🌿</span>
-
-            <div>
-              <strong>Viaje consciente</strong>
-              <small>Experiencias locales</small>
-            </div>
           </div>
 
         </section>

@@ -251,6 +251,14 @@ const DashboardTurista = () => {
 
           </div>
 
+          {/* Indicación en el área derecha del hero */}
+          <div className="viaje-hero-pista" aria-hidden="true">
+            <p className="viaje-hero-pista-texto">
+              Sigue bajando para configurar
+            </p>
+            <div className="viaje-hero-pista-flecha">↓</div>
+          </div>
+
         </section>
 
         {/* =====================================================

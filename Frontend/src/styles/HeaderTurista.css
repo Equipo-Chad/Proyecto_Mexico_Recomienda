@@ -687,3 +687,83 @@
     justify-content: space-between;
   }
 }
+
+
+/* ---------- Indicación "Sigue bajando para configurar" ---------- */
+
+.viaje-hero-pista {
+  position: absolute;
+  z-index: 3;
+
+  right: 90px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 210px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  text-align: center;
+  pointer-events: none;
+}
+
+.viaje-hero .viaje-hero-pista-texto {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.viaje-hero-pista-flecha {
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(83, 230, 192, 0.5);
+  background: rgba(0, 223, 134, 0.14);
+
+  color: #7ff5cf;
+
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+
+  animation: viajePistaRebote 1.6s ease-in-out infinite;
+}
+
+@keyframes viajePistaRebote {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(9px); }
+}
+
+@media (max-width: 1100px) {
+  .viaje-hero-pista {
+    right: 40px;
+    width: 180px;
+  }
+}
+
+/* En pantallas angostas el texto chocaría con el contenido */
+@media (max-width: 900px) {
+  .viaje-hero-pista {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viaje-hero-pista-flecha {
+    animation: none;
+  }
+}

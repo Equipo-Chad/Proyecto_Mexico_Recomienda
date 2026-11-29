@@ -146,15 +146,6 @@ export default function BarraNavegacionTurista({ activa = 'panel' }) {
 
         {/* PARTE INFERIOR */}
         <div className="sidebar-bottom">
-          <div className="sidebar-eco">
-            <span className="sidebar-eco-icono">✦</span>
-
-            <div>
-              <strong>Viaja consciente</strong>
-              <small>Descubre experiencias sustentables</small>
-            </div>
-          </div>
-
           <button
             type="button"
             onClick={() => {

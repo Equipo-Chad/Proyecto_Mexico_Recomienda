@@ -209,30 +209,33 @@ const DashboardTurista = () => {
         </section>
 
         {/* =====================================================
-            HERO
+            HERO (compacto)
             ===================================================== */}
-        <section className="dashboard-hero">
+        <section className="viaje-hero">
 
-          <div className="hero-content">
+          <div className="viaje-hero-aro viaje-hero-aro-1" aria-hidden="true"></div>
+          <div className="viaje-hero-aro viaje-hero-aro-2" aria-hidden="true"></div>
 
-            <span className="hero-tag">
+          <div className="viaje-hero-contenido">
+
+            <span className="viaje-hero-tag">
               ✦ MÉXICO · TURISMO SUSTENTABLE
             </span>
 
-            <h2>
+            <h2 className="viaje-hero-titulo">
               Tu próxima aventura
               <br />
               comienza aquí.
             </h2>
 
-            <p>
+            <p className="viaje-hero-texto">
               Explora experiencias auténticas, conoce comunidades
               locales y descubre destinos que conectan contigo.
             </p>
 
             <button
               type="button"
-              className="hero-button"
+              className="viaje-hero-boton"
               onClick={() => navigate('/inicio')}
             >
               Explorar experiencias
@@ -241,35 +244,14 @@ const DashboardTurista = () => {
 
           </div>
 
-          <div className="hero-visual">
+          {/* Un solo chip pequeño, esquina inferior derecha */}
+          <div className="viaje-hero-chip">
+            <span className="viaje-hero-chip-icono">🌿</span>
 
-            <div className="hero-circle hero-circle-1"></div>
-            <div className="hero-circle hero-circle-2"></div>
-
-            <div className="hero-card-float">
-
-              <span>🌿</span>
-
-              <div>
-                <strong>Viaje consciente</strong>
-                <small>Experiencias locales</small>
-              </div>
-
+            <div>
+              <strong>Viaje consciente</strong>
+              <small>Experiencias locales</small>
             </div>
-
-            <div className="hero-destination">
-
-              <span className="destination-icon">
-                <BanderaMX ancho={30} />
-              </span>
-
-              <div>
-                <small>DESTINO DESTACADO</small>
-                <strong>México</strong>
-              </div>
-
-            </div>
-
           </div>
 
         </section>

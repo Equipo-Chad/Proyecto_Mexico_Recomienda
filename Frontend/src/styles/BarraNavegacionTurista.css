@@ -384,3 +384,19 @@
     padding-top: 0;
   }
 }
+
+
+/* Los <span> del menú heredan el color del enlace
+   (evita que una regla global los pinte de naranja) */
+
+.turista-sidebar .sidebar-item > span {
+  color: inherit;
+}
+
+.turista-sidebar .sidebar-item .sidebar-icono {
+  color: #7ff5cf;
+}
+
+.turista-sidebar .sidebar-item-activo .sidebar-icono {
+  color: #033c30;
+}

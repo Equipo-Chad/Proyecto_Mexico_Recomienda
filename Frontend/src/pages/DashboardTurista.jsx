@@ -2,6 +2,44 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BarraNavegacionTurista from './BarraNavegacionTurista';
 import '../styles/DashboardTurista.css';
+import '../styles/HeaderTurista.css';
+
+/* Bandera de México en SVG.
+   Los emojis de bandera (🇲🇽) no se ven en Windows: salen como "MX". */
+const BanderaMX = ({ ancho = 32 }) => (
+  <svg
+    width={ancho}
+    height={Math.round(ancho * 0.7)}
+    viewBox="0 0 30 21"
+    role="img"
+    aria-label="México"
+    style={{
+      display: 'block',
+      borderRadius: 4,
+      boxShadow: '0 2px 6px rgba(0,0,0,0.22)',
+    }}
+  >
+    <rect width="10" height="21" fill="#006847" />
+    <rect x="10" width="10" height="21" fill="#ffffff" />
+    <rect x="20" width="10" height="21" fill="#ce1126" />
+    <circle cx="15" cy="10.5" r="2.6" fill="#a97c2f" opacity="0.85" />
+  </svg>
+);
+
+/* Partículas luminosas que suben por el encabezado */
+const PARTICULAS = [
+  { x: '6%',  s: '3px', t: '9s',  d: '0s' },
+  { x: '17%', s: '2px', t: '12s', d: '2s' },
+  { x: '31%', s: '4px', t: '10s', d: '4s' },
+  { x: '47%', s: '2px', t: '13s', d: '1s' },
+  { x: '60%', s: '3px', t: '9s',  d: '5s' },
+  { x: '72%', s: '4px', t: '11s', d: '3s' },
+  { x: '84%', s: '2px', t: '12s', d: '6s' },
+  { x: '93%', s: '3px', t: '10s', d: '2.5s' },
+];
+
+/* Ruta del avión (coordenadas del viewBox 0 0 1200 300) */
+const RUTA_AVION = 'M -40 70 C 200 -10, 440 10, 620 80 S 830 165, 920 150';
 
 const DashboardTurista = () => {
   const navigate = useNavigate();
@@ -46,39 +84,121 @@ const DashboardTurista = () => {
       <main className="turista-main">
 
         {/* =====================================================
-            ENCABEZADO TURÍSTICO
+            ENCABEZADO CON IMAGEN, DEGRADADO Y ANIMACIONES
             ===================================================== */}
-        <section className="dashboard-header">
+        <section className="viaje-header">
 
-          <div className="dashboard-header-overlay"></div>
+          {/* Capas de fondo */}
+          <div className="viaje-header-bg" aria-hidden="true"></div>
+          <div className="viaje-header-degradado" aria-hidden="true"></div>
+          <div className="viaje-header-grid" aria-hidden="true"></div>
+          <div className="viaje-header-aro" aria-hidden="true"></div>
+          <div className="viaje-header-brillo" aria-hidden="true"></div>
 
-          {/* Decoración animada */}
-          <div className="header-floating-leaf header-leaf-1">🌿</div>
-          <div className="header-floating-leaf header-leaf-2">🍃</div>
+          {/* Partículas */}
+          {PARTICULAS.map((p, i) => (
+            <span
+              key={i}
+              className="viaje-particula"
+              aria-hidden="true"
+              style={{
+                '--x': p.x,
+                '--s': p.s,
+                '--t': p.t,
+                '--d': p.d,
+              }}
+            ></span>
+          ))}
 
-          <div className="header-flight-path">
-            <span className="header-airplane">✈</span>
-            <span className="header-location">●</span>
-          </div>
+          {/* Hojas flotantes */}
+          <span className="viaje-hoja viaje-hoja-1" aria-hidden="true">🌿</span>
+          <span className="viaje-hoja viaje-hoja-2" aria-hidden="true">🍃</span>
 
-          <div className="dashboard-header-content">
+          {/* Ruta + avión */}
+          <svg
+            className="viaje-ruta"
+            viewBox="0 0 1200 300"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="viajeGradRuta"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="920"
+                y2="0"
+              >
+                <stop offset="0" stopColor="#53e6c0" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#53e6c0" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#00df86" />
+              </linearGradient>
+            </defs>
 
-            <span className="dashboard-eyebrow">
+            {/* Línea punteada de toda la ruta */}
+            <path className="viaje-ruta-base" d={RUTA_AVION} />
+
+            {/* Trazo luminoso que se va dibujando */}
+            <path
+              className="viaje-ruta-trazo"
+              d={RUTA_AVION}
+              pathLength="1"
+            />
+
+            {/* Punto de destino */}
+            <circle className="viaje-destino-pulso" cx="920" cy="150" r="6" />
+            <circle className="viaje-destino-punto" cx="920" cy="150" r="4" />
+
+            {/* Avión blanco que recorre la ruta */}
+            <g className="viaje-avion" opacity="0">
+              <g transform="scale(1.6)">
+                <path
+                  className="viaje-avion-forma"
+                  d="M14 0 L4 -3 L-2 -12 L-6 -12 L-3 -2 L-10 -2 L-13 -6 L-16 -6 L-14 0 L-16 6 L-13 6 L-10 2 L-3 2 L-6 12 L-2 12 L4 3 Z"
+                />
+              </g>
+
+              <animateMotion
+                dur="9s"
+                repeatCount="indefinite"
+                rotate="auto"
+                calcMode="linear"
+                keyPoints="0;1;1"
+                keyTimes="0;0.88;1"
+                path={RUTA_AVION}
+              />
+
+              <animate
+                attributeName="opacity"
+                dur="9s"
+                repeatCount="indefinite"
+                values="0;1;1;0;0"
+                keyTimes="0;0.04;0.86;0.92;1"
+              />
+            </g>
+          </svg>
+
+          {/* Texto */}
+          <div className="viaje-contenido">
+
+            <span className="viaje-eyebrow">
               TU EXPERIENCIA DE VIAJE
             </span>
 
-            <h1>
+            <h1 className="viaje-titulo">
               ¡Hola, {usuario.nombre}!
             </h1>
 
-            <p>
+            <p className="viaje-subtitulo">
               Descubre lugares, experiencias y rutas pensadas para ti.
             </p>
 
           </div>
 
-          <div className="header-destination-badge">
-            <span className="destination-mini-icon">🇲🇽</span>
+          {/* Badge de destino */}
+          <div className="viaje-badge">
+            <BanderaMX ancho={34} />
 
             <div>
               <small>DESTINO DESTACADO</small>
@@ -140,7 +260,7 @@ const DashboardTurista = () => {
             <div className="hero-destination">
 
               <span className="destination-icon">
-                🇲🇽
+                <BanderaMX ancho={30} />
               </span>
 
               <div>

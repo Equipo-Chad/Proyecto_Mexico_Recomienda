@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/DashboardTurista.css';
+import '../styles/BarraNavegacionTurista.css';
 
 export default function BarraNavegacionTurista({ activa = 'panel' }) {
   const navigate = useNavigate();

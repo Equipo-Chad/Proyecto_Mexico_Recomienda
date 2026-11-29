@@ -1,0 +1,482 @@
+/* =========================================================
+   MEXICO RECOMIENDA
+   ENCABEZADO ANIMADO DEL PANEL DEL TURISTA
+   Archivo: src/styles/HeaderTurista.css
+
+   Capas (de atrás hacia adelante):
+   1. Imagen de fondo con zoom lento
+   2. Degradado verde
+   3. Cuadrícula futurista
+   4. Destello que cruza el header
+   5. Ruta + avión (SVG)
+   6. Contenido (texto y badge)
+   ========================================================= */
+
+.viaje-header {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 270px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+
+  padding: 44px 48px;
+  margin-bottom: 28px;
+
+  border-radius: 30px;
+  overflow: hidden;
+
+  color: #ffffff;
+  background: #043f35;
+
+  box-shadow:
+    0 18px 45px rgba(3, 63, 53, 0.18),
+    inset 0 0 0 1px rgba(83, 230, 192, 0.18);
+}
+
+
+/* ---------- 1. Imagen de fondo ---------- */
+
+.viaje-header-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+
+  background: url('../images/turismo_header_mexico.png') center 45% / cover
+    no-repeat;
+
+  transform-origin: 75% 50%;
+  animation: viajeZoom 26s ease-in-out infinite alternate;
+}
+
+
+/* ---------- 2. Degradado verde ---------- */
+
+.viaje-header-degradado {
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+
+  background:
+    radial-gradient(
+      circle at 88% 0%,
+      rgba(0, 223, 134, 0.3),
+      transparent 45%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(2, 55, 47, 0.96) 0%,
+      rgba(4, 92, 75, 0.86) 40%,
+      rgba(0, 128, 96, 0.46) 75%,
+      rgba(0, 170, 125, 0.3) 100%
+    );
+}
+
+
+/* ---------- 3. Cuadrícula futurista ---------- */
+
+.viaje-header-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+
+  background-image:
+    linear-gradient(rgba(83, 230, 192, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(83, 230, 192, 0.08) 1px, transparent 1px);
+  background-size: 38px 38px;
+
+  -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
+
+  animation: viajeGrid 14s linear infinite;
+}
+
+
+/* ---------- Aro decorativo giratorio ---------- */
+
+.viaje-header-aro {
+  position: absolute;
+  z-index: -2;
+
+  width: 380px;
+  height: 380px;
+
+  right: -120px;
+  top: -190px;
+
+  border-radius: 50%;
+  border: 1px dashed rgba(83, 230, 192, 0.3);
+
+  box-shadow:
+    0 0 0 38px rgba(83, 230, 192, 0.03),
+    0 0 0 76px rgba(83, 230, 192, 0.02);
+
+  animation: viajeGiro 45s linear infinite;
+}
+
+
+/* ---------- 4. Destello que cruza ---------- */
+
+.viaje-header-brillo {
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  bottom: -50%;
+  left: -40%;
+
+  width: 28%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.11),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+
+  animation: viajeBrillo 10s ease-in-out infinite;
+}
+
+
+/* ---------- Partículas y hojas ---------- */
+
+.viaje-particula {
+  position: absolute;
+  z-index: 1;
+
+  bottom: -10px;
+  left: var(--x);
+
+  width: var(--s);
+  height: var(--s);
+
+  border-radius: 50%;
+
+  background: rgba(154, 255, 220, 0.85);
+  box-shadow: 0 0 8px rgba(0, 223, 134, 0.9);
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  animation: viajeSube var(--t) linear var(--d) infinite;
+}
+
+.viaje-hoja {
+  position: absolute;
+  z-index: 2;
+
+  font-size: 1.5rem;
+  opacity: 0.55;
+
+  pointer-events: none;
+}
+
+.viaje-hoja-1 {
+  right: 33%;
+  top: 16%;
+  animation: viajeHojaUno 6s ease-in-out infinite;
+}
+
+.viaje-hoja-2 {
+  right: 27%;
+  bottom: 14%;
+  font-size: 1.2rem;
+  animation: viajeHojaDos 7s ease-in-out infinite;
+}
+
+
+/* ---------- 5. Ruta y avión ---------- */
+
+.viaje-ruta {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+}
+
+/* Línea punteada fija (toda la ruta) */
+.viaje-ruta-base {
+  fill: none;
+  stroke: rgba(154, 255, 220, 0.38);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+}
+
+/* Trazo luminoso que se dibuja detrás del avión.
+   Dura lo mismo que el avión (9s) para ir sincronizados. */
+.viaje-ruta-trazo {
+  fill: none;
+  stroke: url(#viajeGradRuta);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+
+  filter: drop-shadow(0 0 4px rgba(0, 223, 134, 0.85));
+
+  animation: viajeTrazo 9s linear infinite;
+}
+
+.viaje-avion-forma {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 5px rgba(154, 255, 220, 0.95));
+}
+
+/* Punto de destino con pulso */
+.viaje-destino-punto {
+  fill: #00df86;
+  filter: drop-shadow(0 0 5px rgba(0, 223, 134, 1));
+}
+
+.viaje-destino-pulso {
+  fill: none;
+  stroke: #53e6c0;
+  stroke-width: 1.5;
+
+  transform-box: fill-box;
+  transform-origin: center;
+
+  animation: viajePulso 2.4s ease-out infinite;
+}
+
+
+/* ---------- 6. Contenido ---------- */
+
+.viaje-contenido {
+  position: relative;
+  z-index: 5;
+
+  max-width: 760px;
+}
+
+.viaje-eyebrow {
+  display: inline-block;
+
+  margin-bottom: 14px;
+  padding: 7px 13px;
+
+  border: 1px solid rgba(83, 230, 192, 0.4);
+  border-radius: 999px;
+
+  background: rgba(0, 223, 134, 0.1);
+  backdrop-filter: blur(6px);
+
+  color: #7ff5cf;
+
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.viaje-header h1.viaje-titulo {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1;
+
+  text-shadow: 0 4px 22px rgba(0, 40, 32, 0.45);
+}
+
+.viaje-header p.viaje-subtitulo {
+  margin: 16px 0 0;
+  max-width: 700px;
+
+  color: rgba(255, 255, 255, 0.82);
+
+  font-size: 1.05rem;
+  line-height: 1.6;
+
+  text-shadow: 0 2px 12px rgba(0, 40, 32, 0.4);
+}
+
+
+/* ---------- Badge de destino ---------- */
+
+.viaje-badge {
+  position: relative;
+  z-index: 6;
+
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  min-width: 190px;
+  padding: 14px 18px;
+
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+
+  color: #073d35;
+
+  box-shadow:
+    0 15px 35px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.5);
+
+  animation: viajeFlota 5s ease-in-out infinite;
+}
+
+.viaje-badge small {
+  display: block;
+
+  color: #6f8782;
+
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.viaje-badge strong {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #073d35;
+
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+
+@keyframes viajeZoom {
+  from { transform: scale(1.03); }
+  to   { transform: scale(1.13); }
+}
+
+@keyframes viajeGrid {
+  from { background-position: 0 0; }
+  to   { background-position: 38px 38px; }
+}
+
+@keyframes viajeGiro {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes viajeBrillo {
+  0%, 55%  { left: -40%; opacity: 0; }
+  65%      { opacity: 1; }
+  100%     { left: 130%; opacity: 0; }
+}
+
+@keyframes viajeSube {
+  0%   { transform: translateY(0);      opacity: 0; }
+  15%  { opacity: 0.85; }
+  100% { transform: translateY(-320px); opacity: 0; }
+}
+
+@keyframes viajeHojaUno {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(8px, -10px) rotate(8deg); }
+}
+
+@keyframes viajeHojaDos {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(-7px, 8px) rotate(-8deg); }
+}
+
+@keyframes viajeFlota {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+
+@keyframes viajeTrazo {
+  0%   { stroke-dashoffset: 1; opacity: 1; }
+  88%  { stroke-dashoffset: 0; opacity: 1; }
+  96%  { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 1; opacity: 0; }
+}
+
+@keyframes viajePulso {
+  0%   { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(3);   opacity: 0; }
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+  .viaje-header {
+    padding: 38px 34px;
+  }
+}
+
+@media (max-width: 950px) {
+  .viaje-header {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 300px;
+  }
+
+  .viaje-badge {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 700px) {
+  .viaje-header {
+    padding: 28px 22px;
+    border-radius: 22px;
+  }
+
+  .viaje-header p.viaje-subtitulo {
+    font-size: 0.92rem;
+  }
+
+  .viaje-badge {
+    align-self: stretch;
+    width: fit-content;
+  }
+}
+
+@media (max-width: 430px) {
+  .viaje-header h1.viaje-titulo {
+    font-size: 2rem;
+  }
+
+  .viaje-eyebrow {
+    font-size: 0.61rem;
+  }
+}
+
+
+/* Accesibilidad: si el sistema pide menos movimiento,
+   se quitan las animaciones y se deja la ruta estática */
+
+@media (prefers-reduced-motion: reduce) {
+  .viaje-header *,
+  .viaje-header::before,
+  .viaje-header::after {
+    animation: none !important;
+  }
+
+  .viaje-avion {
+    display: none;
+  }
+
+  .viaje-ruta-trazo {
+    stroke-dashoffset: 0;
+  }
+}

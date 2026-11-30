@@ -147,10 +147,10 @@ const DashboardLocatario = () => {
   };
 
   const [usuario, setUsuario] = useState({
-    id_usuario: 1,
-    nombre: 'Locatario',
-    reputacion: '4.8',
-  });
+  id_usuario: null,
+  nombre: 'Locatario',
+  reputacion: 0,
+});
 
   const [conversaciones, setConversaciones] = useState([]);
   const [reservas, setReservas] = useState([]);
@@ -193,24 +193,56 @@ const DashboardLocatario = () => {
   });
 
   useEffect(() => {
-    const sesionGuardada = localStorage.getItem('usuario');
-    if (sesionGuardada) {
-      try {
-        const parsed = JSON.parse(sesionGuardada);
-        const datos = parsed?.usuario || parsed;
-        if (datos && datos.nombre) {
+  const sesionGuardada = localStorage.getItem('usuario');
+  if (!sesionGuardada) return;
+
+  try {
+    const parsed = JSON.parse(sesionGuardada);
+    const datos = parsed?.usuario || parsed;
+    if (!datos || !datos.nombre) return;
+
+    const idUsuario = datos.id_usuario || datos.id;
+    const repLocal =
+      datos.reputacion !== undefined && datos.reputacion !== null
+        ? Number(datos.reputacion)
+        : 0;
+
+    setUsuario((prev) => ({
+      ...prev,
+      ...datos,
+      id_usuario: idUsuario || prev.id_usuario,
+      reputacion: repLocal,
+    }));
+
+    // Consultar al backend para tener siempre la reputación real actualizada
+    if (idUsuario) {
+      fetch(`/api/usuarios/${idUsuario}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((perfil) => {
+          if (!perfil) return;
+          const repBackend =
+            perfil.reputacion !== undefined && perfil.reputacion !== null
+              ? Number(perfil.reputacion)
+              : 0;
+
           setUsuario((prev) => ({
             ...prev,
-            ...datos,
-            id_usuario: datos.id_usuario || datos.id || prev.id_usuario,
-            reputacion: datos.reputacion || prev.reputacion,
+            ...perfil,
+            id_usuario: idUsuario,
+            reputacion: repBackend,
           }));
-        }
-      } catch (e) {
-        console.error('Error leyendo sesión del locatario:', e);
-      }
+
+          const actualizado = parsed?.usuario
+            ? { ...parsed, usuario: { ...datos, ...perfil, reputacion: repBackend } }
+            : { ...datos, ...perfil, reputacion: repBackend };
+          localStorage.setItem('usuario', JSON.stringify(actualizado));
+        })
+        .catch(() => {});
     }
-  }, []);
+  } catch (e) {
+    console.error('Error leyendo sesión del locatario:', e);
+  }
+}, []);
 
   useEffect(() => {
     const idLocatario =
@@ -965,7 +997,9 @@ const DashboardLocatario = () => {
                 <h1>Hola, {primerNombre}</h1>
                 <p>Así van tus servicios hoy.</p>
               </div>
-              <EstrellasReputacion puntaje={usuario.reputacion} />
+              <EstrellasReputacion
+                puntaje={serviciosLocatario.length > 0 ? usuario.reputacion : 0}
+              />
             </header>
 
             <div className="loc-cifras">

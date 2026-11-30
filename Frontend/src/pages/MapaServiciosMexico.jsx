@@ -114,7 +114,10 @@ export default function MapaServiciosMexico({
     });
     return grupos;
   }, [ubicados]);
-  const serviciosDelEstado = estadoSel ? porEstado[estadoSel] || [] : [];
+  const serviciosDelEstado = useMemo(
+  () => (estadoSel ? porEstado[estadoSel] || [] : []),
+  [estadoSel, porEstado]
+);
   const totalUbicados = ubicados.filter((s) => s.estadoId).length;
   const sinUbicacion = ubicados.length - totalUbicados;
   const normalizarTexto = (txt = '') =>

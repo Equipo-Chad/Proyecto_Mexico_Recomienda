@@ -1166,3 +1166,82 @@
     max-width: 100%;
   }
 }
+
+.barra-filtros-inicio {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro-cats-desktop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro-cats-movil {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .filtro-cats-desktop {
+    display: none;
+  }
+
+  .filtro-cats-movil {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Oculta las flechas < > del carrusel en celular */
+  .carrusel-controles,
+  .carrusel-flechas,
+  .btn-carrusel-prev,
+  .btn-carrusel-next,
+  .inicio-header-carrusel button[aria-label*="anterior" i],
+  .inicio-header-carrusel button[aria-label*="siguiente" i] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .encabezado-seccion,
+  .inicio-encabezado,
+  .seccion-experiencias-header {
+    margin-bottom: 10px !important;
+    padding-bottom: 0 !important;
+    gap: 8px !important;
+  }
+
+  .encabezado-seccion h2,
+  .inicio-encabezado h2,
+  .seccion-experiencias-header h2 {
+    margin: 4px 0 6px !important;
+    font-size: 1.55rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .barra-filtros-inicio,
+  .inicio-barra-filtros,
+  .filtros-subbarra {
+    margin-top: 8px !important;
+    margin-bottom: 10px !important;
+    gap: 8px !important;
+  }
+
+  /* Evita bloques vacíos o con min-height grande entre filtros y tarjetas */
+  .filtro-cats-desktop {
+    display: none !important;
+  }
+
+  .filtro-cats-movil {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BarraNavegacionTurista from './BarraNavegacionTurista';
+import ServiciosTurista from './ServiciosTurista';
+import { AREAS, normalizarServicioBD } from '../utils/serviciosTurista';
 import '../styles/DashboardTurista.css';
 import '../styles/HeaderTurista.css';
 
@@ -50,6 +52,38 @@ const DashboardTurista = () => {
     rol: 'Turista',
     intereses: [],
   });
+
+  /* Servicios y categoría elegida en "Explora por categoría" */
+  const [servicios, setServicios] = useState([]);
+  const [cargandoServicios, setCargandoServicios] = useState(true);
+  const [areaActiva, setAreaActiva] = useState(null);
+
+  useEffect(() => {
+    let activo = true;
+
+    const cargarServicios = async () => {
+      try {
+        const res = await fetch('/api/servicios');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const lista = Array.isArray(data) ? data : data.servicios || [];
+
+        if (activo) setServicios(lista.map(normalizarServicioBD));
+      } catch (err) {
+        console.warn('No se pudieron cargar los servicios:', err);
+        if (activo) setServicios([]);
+      } finally {
+        if (activo) setCargandoServicios(false);
+      }
+    };
+
+    cargarServicios();
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   useEffect(() => {
     const sesionGuardada = localStorage.getItem('usuario');
@@ -415,91 +449,56 @@ const DashboardTurista = () => {
 
             <div className="categorias-grid">
 
-              <button
-                type="button"
-                className="categoria-card categoria-green"
-                onClick={() => navigate('/inicio')}
-              >
-                <span className="categoria-icon">
-                  🌿
-                </span>
+              {AREAS.map((area) => {
+                const seleccionada = areaActiva === area.id;
 
-                <strong>Naturaleza</strong>
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    className={`categoria-card ${area.clase} ${
+                      seleccionada ? 'categoria-activa' : ''
+                    }`}
+                    aria-pressed={seleccionada}
+                    onClick={() =>
+                      setAreaActiva(seleccionada ? null : area.id)
+                    }
+                  >
+                    <span className="categoria-icon">
+                      {area.icono}
+                    </span>
 
-                <small>
-                  Rutas y ecosistemas
-                </small>
+                    <strong>{area.titulo}</strong>
 
-                <span className="categoria-arrow">
-                  →
-                </span>
-              </button>
+                    <small>
+                      {area.descripcion}
+                    </small>
 
-              <button
-                type="button"
-                className="categoria-card categoria-mint"
-                onClick={() => navigate('/inicio')}
-              >
-                <span className="categoria-icon">
-                  🍲
-                </span>
-
-                <strong>Gastronomía</strong>
-
-                <small>
-                  Sabores tradicionales
-                </small>
-
-                <span className="categoria-arrow">
-                  →
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="categoria-card categoria-dark"
-                onClick={() => navigate('/inicio')}
-              >
-                <span className="categoria-icon">
-                  🏺
-                </span>
-
-                <strong>Artesanías</strong>
-
-                <small>
-                  Tradición local
-                </small>
-
-                <span className="categoria-arrow">
-                  →
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="categoria-card categoria-aqua"
-                onClick={() => navigate('/inicio')}
-              >
-                <span className="categoria-icon">
-                  🏕️
-                </span>
-
-                <strong>Aventura</strong>
-
-                <small>
-                  Experiencias únicas
-                </small>
-
-                <span className="categoria-arrow">
-                  →
-                </span>
-              </button>
+                    <span className="categoria-arrow">
+                      {seleccionada ? '✓' : '→'}
+                    </span>
+                  </button>
+                );
+              })}
 
             </div>
 
           </section>
 
         </div>
+
+        {/* =====================================================
+            SERVICIOS POR CATEGORÍA + CARRUSEL
+            ===================================================== */}
+        <ServiciosTurista
+          servicios={servicios}
+          cargando={cargandoServicios}
+          areaActiva={areaActiva}
+          alLimpiarArea={() => setAreaActiva(null)}
+          intereses={
+            Array.isArray(usuario.intereses) ? usuario.intereses : []
+          }
+        />
 
         {/* =====================================================
             ITINERARIOS

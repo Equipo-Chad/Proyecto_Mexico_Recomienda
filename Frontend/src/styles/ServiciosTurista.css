@@ -1,0 +1,382 @@
+/* =========================================================
+   MEXICO RECOMIENDA
+   SERVICIOS DEL PANEL DEL TURISTA
+   (resultados por categoría + carrusel)
+   Archivo: src/styles/ServiciosTurista.css
+
+   Todo va con el prefijo "svc-" y bajo ".turista-dashboard"
+   para que no choque con global.css ni con Inicio.css.
+   ========================================================= */
+
+
+/* ---------- Categoría seleccionada (tarjetas del panel) ---------- */
+
+.turista-dashboard .categoria-card.categoria-activa {
+  transform: translateY(-4px) !important;
+
+  border-color: #00c978 !important;
+
+  box-shadow:
+    0 0 0 3px rgba(0, 223, 134, 0.28),
+    0 14px 28px rgba(3, 63, 53, 0.14) !important;
+}
+
+.turista-dashboard .categoria-card.categoria-activa .categoria-arrow {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+
+  right: 12px !important;
+  bottom: 12px !important;
+
+  border-radius: 50%;
+
+  background: #00df86;
+  color: #033c30 !important;
+}
+
+
+/* ---------- Paneles ---------- */
+
+.turista-dashboard .svc-panel {
+  margin-bottom: 22px !important;
+
+  /* deja espacio arriba al bajar con scroll (barra móvil) */
+  scroll-margin-top: 84px;
+}
+
+.turista-dashboard .svc-resultados {
+  border-color: rgba(0, 201, 120, 0.45) !important;
+
+  animation: svcAparece 0.35s ease;
+}
+
+@keyframes svcAparece {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.turista-dashboard .svc-panel .panel-heading h2 {
+  margin: 0;
+}
+
+.turista-dashboard .svc-boton-limpiar {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+
+/* ---------- Estado vacío ---------- */
+
+.turista-dashboard .svc-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin: 0;
+  padding: 22px;
+
+  border: 1px dashed rgba(7, 92, 77, 0.25);
+  border-radius: 16px;
+
+  background: rgba(0, 223, 134, 0.05);
+
+  color: #4d6b64;
+  font-size: 0.9rem;
+}
+
+.turista-dashboard .svc-vacio strong {
+  color: #073d35;
+}
+
+.turista-dashboard .svc-vacio span {
+  margin: 0;
+}
+
+
+/* ---------- Cuadrícula de resultados ---------- */
+
+.turista-dashboard .svc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.turista-dashboard .svc-grid .svc-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* ---------- Carrusel ---------- */
+
+.turista-dashboard .svc-controles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.turista-dashboard .svc-flecha {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0 0 2px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1.5px solid #cfe5dd;
+  border-radius: 50%;
+
+  background: #ffffff;
+  color: #075c4d;
+
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 10px rgba(3, 63, 53, 0.08);
+
+  transition: all 0.2s ease;
+}
+
+.turista-dashboard .svc-flecha:hover {
+  background: #075c4d;
+  border-color: #075c4d;
+  color: #ffffff;
+}
+
+.turista-dashboard .svc-visor {
+  width: 100%;
+  padding: 10px 4px 18px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  border-radius: 18px;
+
+  cursor: grab;
+  user-select: none;
+
+  scrollbar-width: thin;
+  scrollbar-color: #9fd8c4 #e8f4ef;
+}
+
+.turista-dashboard .svc-visor-arrastrando {
+  cursor: grabbing;
+}
+
+.turista-dashboard .svc-visor::-webkit-scrollbar {
+  height: 8px;
+}
+
+.turista-dashboard .svc-visor::-webkit-scrollbar-track {
+  background: #e8f4ef;
+  border-radius: 999px;
+}
+
+.turista-dashboard .svc-visor::-webkit-scrollbar-thumb {
+  background: #9fd8c4;
+  border-radius: 999px;
+}
+
+.turista-dashboard .svc-visor::-webkit-scrollbar-thumb:hover {
+  background: #00a879;
+}
+
+.turista-dashboard .svc-track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 22px;
+
+  width: max-content;
+}
+
+
+/* ---------- Tarjeta de servicio ---------- */
+
+.turista-dashboard .svc-card {
+  width: 300px;
+  min-width: 300px;
+  max-width: 300px;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 12px;
+  box-sizing: border-box;
+
+  border: 1px solid #dcebe5;
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow: 0 6px 18px rgba(3, 63, 53, 0.07);
+
+  cursor: pointer;
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.turista-dashboard .svc-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(3, 63, 53, 0.13);
+}
+
+.turista-dashboard .svc-card-imagen-caja {
+  position: relative;
+  width: 100%;
+}
+
+.turista-dashboard .svc-card-imagen {
+  display: block;
+
+  width: 100%;
+  height: 200px;
+  margin: 0 0 12px;
+
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.turista-dashboard .svc-card-paraTi {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+
+  padding: 4px 10px;
+
+  border-radius: 999px;
+
+  background: rgba(4, 63, 53, 0.92);
+  color: #ffffff;
+
+  font-size: 0.74rem;
+  font-weight: 700;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.turista-dashboard .svc-card-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.turista-dashboard .svc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-bottom: 6px;
+}
+
+.turista-dashboard .svc-card-header h3 {
+  margin: 0;
+
+  color: #0b7a62;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.turista-dashboard .svc-card-rating {
+  flex-shrink: 0;
+
+  color: #d9822b;
+
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.turista-dashboard .svc-card-titulo {
+  margin: 0 0 6px;
+
+  color: #073d35;
+
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.turista-dashboard .svc-card-descripcion {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  min-height: 3.9em;
+  margin: 0 0 10px;
+
+  color: #5b7a73;
+
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.turista-dashboard .svc-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-bottom: 10px;
+}
+
+.turista-dashboard .svc-chip {
+  padding: 3px 9px;
+
+  border-radius: 12px;
+
+  background: #e8f6f0;
+  color: #075c4d;
+
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.turista-dashboard .svc-card-precio {
+  margin: auto 0 0;
+
+  color: #073d35;
+
+  font-size: 0.95rem;
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 700px) {
+  .turista-dashboard .svc-card {
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+  }
+
+  .turista-dashboard .svc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .turista-dashboard .svc-grid .svc-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .turista-dashboard .svc-flecha {
+    width: 36px;
+    height: 36px;
+  }
+}

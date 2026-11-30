@@ -95,7 +95,8 @@ router.get('/usuarios/:id', async (req, res) => {
       rol: usuario.rol,
       edad: usuario.edad,
       sexo: usuario.sexo,
-      intereses: parsearIntereses(usuario.intereses)
+      intereses: parsearIntereses(usuario.intereses),
+      reputacion: Number(usuario.reputacion) || 0,
     });
   } catch (error) {
     console.error('Error al obtener perfil:', error);

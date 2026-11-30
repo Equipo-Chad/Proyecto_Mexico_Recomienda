@@ -544,3 +544,117 @@
 .mx-limpiar-etiqueta:hover {
   color: #C86D3B;
 }
+
+.mx-panel-busqueda-etiqueta {
+  position: relative;
+}
+
+.mx-etiqueta-activa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: #EEF7F2;
+  border: 1px solid #B7DEC9;
+}
+
+.mx-chip-etiqueta-activa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1F4E3D;
+}
+
+.mx-btn-quitar-etiqueta-roja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px !important;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #E53935;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.mx-btn-quitar-etiqueta-roja:hover {
+  background-color: #C62828;
+  transform: scale(1.06);
+}
+
+.mx-lista-sugerencias {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #DDD4C4;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(31, 42, 36, 0.14);
+}
+
+.mx-sugerencia-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100% !important;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 0.88rem;
+  color: #1F2A24;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.mx-sugerencia-item:hover {
+  background-color: #F4FAF7;
+}
+
+.mx-sugerencia-item.seleccionada {
+  background-color: #EEF7F2;
+  font-weight: 700;
+  color: #1F4E3D;
+}
+
+.mx-sugerencia-emoji {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.mx-sugerencia-texto {
+  flex: 1;
+}
+
+.mx-sugerencia-check {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #2B8A63;
+}
+
+.mx-sugerencia-vacia {
+  padding: 10px;
+  font-size: 0.84rem;
+  color: #7A847E;
+  text-align: center;
+}

@@ -18,11 +18,11 @@ import {
   nombreEstado,
   resolverUbicacionServicio,
 } from '../utils/EstadosMexico';
+import { ETIQUETAS_TODAS } from '../utils/etiquetasPreferencias';
 
 const COLOR_BOSQUE = '#1F4E3D';
 const COLOR_ACENTO = '#C86D3B';
 const COLOR_SIN_SERVICIOS = '#E6E3DC';
-
 
 const ESCALA = [
   { desde: 1, etiqueta: '1', color: '#9BDCBE' },
@@ -40,6 +40,30 @@ const colorPorConteo = (total) => {
 };
 
 const textoServicios = (n) => (n === 1 ? '1 servicio' : `${n} servicios`);
+
+const normalizarTexto = (txt = '') =>
+  String(txt)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const extraerEtiquetas = (srv) => {
+  const raw = srv?.etiquetas ?? srv?.preferencias ?? [];
+  if (Array.isArray(raw)) return raw.map(String);
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String) : [raw];
+    } catch {
+      return raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+  }
+  return [];
+};
 
 const crearIconoPin = (color) =>
   L.divIcon({
@@ -82,6 +106,21 @@ export default function MapaServiciosMexico({
 }) {
   const [estadoSel, setEstadoSel] = useState(null);
   const [busquedaEtiqueta, setBusquedaEtiqueta] = useState('');
+  const [etiquetaActiva, setEtiquetaActiva] = useState(null); // { id, emoji, etiqueta }
+  const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
+
+  const buscadorRef = useRef(null);
+
+  useEffect(() => {
+    const manejarClicFuera = (e) => {
+      if (buscadorRef.current && !buscadorRef.current.contains(e.target)) {
+        setMostrarSugerencias(false);
+      }
+    };
+    document.addEventListener('mousedown', manejarClicFuera);
+    return () => document.removeEventListener('mousedown', manejarClicFuera);
+  }, []);
+
   const limitesPorEstado = useMemo(() => {
     const limites = {};
     (ESTADOS_GEOJSON?.features || []).forEach((f) => {
@@ -96,7 +135,38 @@ export default function MapaServiciosMexico({
     return limites;
   }, []);
 
-  const ubicados = useMemo(
+  const sugerenciasEtiquetas = useMemo(() => {
+    const q = normalizarTexto(busquedaEtiqueta);
+    return ETIQUETAS_TODAS.filter((item) => {
+      if (!q) return true;
+      return (
+        normalizarTexto(item.etiqueta).includes(q) ||
+        normalizarTexto(item.id).includes(q) ||
+        (item.palabrasClave || []).some((kw) => normalizarTexto(kw).includes(q))
+      );
+    }).slice(0, 8);
+  }, [busquedaEtiqueta]);
+
+  const servicioTieneEtiquetaActiva = useCallback(
+    (srv) => {
+      if (!etiquetaActiva) return true;
+      const objetivoNombre = normalizarTexto(etiquetaActiva.etiqueta);
+      const objetivoCompleto = normalizarTexto(
+        `${etiquetaActiva.emoji} ${etiquetaActiva.etiqueta}`
+      );
+      const tags = extraerEtiquetas(srv).map(normalizarTexto);
+      return tags.some(
+        (t) =>
+          t === objetivoCompleto ||
+          t === objetivoNombre ||
+          t.includes(objetivoNombre)
+      );
+    },
+    [etiquetaActiva]
+  );
+
+  // Todos los servicios con ubicación resuelta
+  const ubicadosTodos = useMemo(
     () =>
       (servicios || []).map((s) => ({
         ...s,
@@ -105,68 +175,24 @@ export default function MapaServiciosMexico({
     [servicios]
   );
 
+  // Servicios filtrados por la etiqueta seleccionada (alimenta mapa de calor, pines y ranking)
+  const ubicadosFiltrados = useMemo(
+    () => ubicadosTodos.filter(servicioTieneEtiquetaActiva),
+    [ubicadosTodos, servicioTieneEtiquetaActiva]
+  );
+
   const porEstado = useMemo(() => {
     const grupos = {};
-    ubicados.forEach((s) => {
+    ubicadosFiltrados.forEach((s) => {
       if (!s.estadoId) return;
       if (!grupos[s.estadoId]) grupos[s.estadoId] = [];
       grupos[s.estadoId].push(s);
     });
     return grupos;
-  }, [ubicados]);
-  const serviciosDelEstado = useMemo(
-  () => (estadoSel ? porEstado[estadoSel] || [] : []),
-  [estadoSel, porEstado]
-);
-  const totalUbicados = ubicados.filter((s) => s.estadoId).length;
-  const sinUbicacion = ubicados.length - totalUbicados;
-  const normalizarTexto = (txt = '') =>
-  String(txt)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+  }, [ubicadosFiltrados]);
 
-const extraerEtiquetas = (srv) => {
-  const raw = srv?.etiquetas ?? srv?.preferencias ?? [];
-  if (Array.isArray(raw)) return raw.map(String);
-  if (typeof raw === 'string') {
-    try {
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.map(String) : [raw];
-    } catch {
-      return raw.split(',').map((t) => t.trim()).filter(Boolean);
-    }
-  }
-  return [];
-};
-const coincideConBusqueda = useCallback(
-  (srv) => {
-    const q = normalizarTexto(busquedaEtiqueta);
-    if (!q) return true;
-
-    const etiquetas = extraerEtiquetas(srv).join(' ');
-    const campos = [
-      etiquetas,
-      srv.titulo || srv.nombre || '',
-      srv.categoria || '',
-      srv.ubicacionOriginal || srv.ubicacion || '',
-    ].join(' ');
-
-    return normalizarTexto(campos).includes(q);
-  },
-  [busquedaEtiqueta]
-);
-const serviciosDelEstadoFiltrados = useMemo(
-  () => serviciosDelEstado.filter(coincideConBusqueda),
-  [serviciosDelEstado, coincideConBusqueda]
-);
-
-const serviciosGlobalesFiltrados = useMemo(
-  () => ubicados.filter((s) => s.estadoId && coincideConBusqueda(s)),
-  [ubicados, coincideConBusqueda]
-);
-
+  const totalUbicados = ubicadosFiltrados.filter((s) => s.estadoId).length;
+  const sinUbicacion = ubicadosFiltrados.length - totalUbicados;
 
   const ranking = useMemo(
     () =>
@@ -183,8 +209,23 @@ const serviciosGlobalesFiltrados = useMemo(
   );
   const maxTotal = ranking.length > 0 ? ranking[0].total : 0;
 
-  
-  
+  const serviciosDelEstado = useMemo(
+    () => (estadoSel ? porEstado[estadoSel] || [] : []),
+    [estadoSel, porEstado]
+  );
+
+  const seleccionarEtiqueta = (item) => {
+    setEtiquetaActiva(item);
+    setBusquedaEtiqueta('');
+    setMostrarSugerencias(false);
+  };
+
+  const quitarEtiquetaActiva = () => {
+    setEtiquetaActiva(null);
+    setBusquedaEtiqueta('');
+    setMostrarSugerencias(false);
+  };
+
   const alternarEstado = (id) =>
     setEstadoSel((prev) => (prev === id ? null : id));
 
@@ -214,10 +255,13 @@ const serviciosGlobalesFiltrados = useMemo(
   const alCadaEstado = (feature, layer) => {
     const { id, nombre } = feature.properties;
     const total = (porEstado[id] || []).length;
+    const sufijoFiltro = etiquetaActiva ? ` con ${etiquetaActiva.etiqueta}` : '';
 
     layer.bindTooltip(
       `<strong>${nombre}</strong><br/>${
-        total === 0 ? 'Sin servicios por ahora' : textoServicios(total)
+        total === 0
+          ? `Sin servicios${sufijoFiltro} por ahora`
+          : `${textoServicios(total)}${sufijoFiltro}`
       }`,
       { sticky: true, direction: 'top', className: 'mx-tooltip' }
     );
@@ -229,9 +273,9 @@ const serviciosGlobalesFiltrados = useMemo(
     });
   };
 
-  const claveCapa = `${estadoSel || 'todos'}|${ranking
-    .map((e) => `${e.id}:${e.total}`)
-    .join(',')}`;
+  const claveCapa = `${estadoSel || 'todos'}|${
+    etiquetaActiva ? etiquetaActiva.id : 'sin-etiqueta'
+  }|${ranking.map((e) => `${e.id}:${e.total}`).join(',')}`;
 
   const estadoDestacado = useMemo(
     () =>
@@ -287,8 +331,8 @@ const serviciosGlobalesFiltrados = useMemo(
       <header className="mx-mapa-encabezado">
         <h2 id="mx-mapa-titulo">Servicios turísticos en el mapa de México</h2>
         <p>
-          Selecciona un estado en el mapa o en el selector para ver cuántos
-          servicios están registrados y cuáles son.
+          Selecciona un estado en el mapa o filtra por etiqueta para descubrir
+          qué experiencias están disponibles en cada región.
           {filtrado && ' Solo se muestran los resultados de tus filtros.'}
         </p>
       </header>
@@ -328,7 +372,7 @@ const serviciosGlobalesFiltrados = useMemo(
               )}
 
               {estadoSel &&
-                ubicados
+                ubicadosFiltrados
                   .filter((s) => s.coords && s.estadoId === estadoSel)
                   .map((s) => (
                     <Marker
@@ -388,152 +432,197 @@ const serviciosGlobalesFiltrados = useMemo(
 
           <div className="mx-mapa-hero-contador">
             <span className="mx-contador-linea-superior">
-              SERVICIOS REGISTRADOS
+              {etiquetaActiva
+                ? `SERVICIOS DE ${etiquetaActiva.etiqueta.toUpperCase()}`
+                : 'SERVICIOS REGISTRADOS'}
             </span>
             <span className="mx-contador-linea-inferior">
-              {conteoMostrado} {conteoMostrado === 1 ? 'EXPERIENCIA' : 'EXPERIENCIAS'}
+              {conteoMostrado}{' '}
+              {conteoMostrado === 1 ? 'EXPERIENCIA' : 'EXPERIENCIAS'}
               {estadoSel ? ` EN ${nombreEstado(estadoSel).toUpperCase()}` : ''}
             </span>
           </div>
         </div>
 
         <aside className="mx-panel" aria-live="polite">
-  <h3 className="mx-panel-titulo-naranja">¿Qué servicio buscas?</h3>
+          <h3 className="mx-panel-titulo-naranja">¿Qué servicio buscas?</h3>
 
-  <div className="mx-panel-selector">
-    <label htmlFor="mx-selector-estado">Seleccionar estado</label>
-    <select
-      id="mx-selector-estado"
-      value={estadoSel || ''}
-      onChange={(e) => setEstadoSel(e.target.value || null)}
-    >
-      <option value="">Todos los estados</option>
-      {LISTA_ESTADOS.map((e) => {
-        const total = (porEstado[e.id] || []).length;
-        return (
-          <option key={e.id} value={e.id}>
-            {e.nombre}
-            {total > 0 ? ` (${total})` : ''}
-          </option>
-        );
-      })}
-    </select>
-  </div>
+          <div className="mx-panel-selector">
+            <label htmlFor="mx-selector-estado">Seleccionar estado</label>
+            <select
+              id="mx-selector-estado"
+              value={estadoSel || ''}
+              onChange={(e) => setEstadoSel(e.target.value || null)}
+            >
+              <option value="">Todos los estados</option>
+              {LISTA_ESTADOS.map((e) => {
+                const total = (porEstado[e.id] || []).length;
+                return (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                    {total > 0 ? ` (${total})` : ''}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
 
-  <div className="mx-panel-busqueda-etiqueta">
-    <label htmlFor="mx-buscar-etiqueta">
-      {estadoSel
-        ? `Buscar etiqueta en ${nombreEstado(estadoSel)}`
-        : 'Buscar por etiqueta'}
-    </label>
-    <div className="mx-input-etiqueta-wrap">
-      <input
-        id="mx-buscar-etiqueta"
-        type="text"
-        placeholder="Escribe una etiqueta..."
-        value={busquedaEtiqueta}
-        onChange={(e) => setBusquedaEtiqueta(e.target.value)}
-      />
-      {busquedaEtiqueta && (
-        <button
-          type="button"
-          className="mx-limpiar-etiqueta"
-          onClick={() => setBusquedaEtiqueta('')}
-          aria-label="Limpiar búsqueda"
-        >
-          ✕
-        </button>
-      )}
-    </div>
-  </div>
+          <div className="mx-panel-busqueda-etiqueta" ref={buscadorRef}>
+            <label htmlFor="mx-buscar-etiqueta">Filtrar por etiqueta</label>
 
-  {!estadoSel && !busquedaEtiqueta.trim() && (
-    <>
-      <h3 className="mx-panel-titulo">
-        {totalUbicados === 0
-          ? 'Aún no hay servicios registrados en el mapa'
-          : `${textoServicios(totalUbicados)} en ${ranking.length} ${
-              ranking.length === 1 ? 'estado' : 'estados'
-            }`}
-      </h3>
+            {etiquetaActiva && (
+              <div className="mx-etiqueta-activa-row">
+                <span className="mx-chip-etiqueta-activa">
+                  <span>{etiquetaActiva.emoji}</span>
+                  <span>{etiquetaActiva.etiqueta}</span>
+                </span>
+                <button
+                  type="button"
+                  className="mx-btn-quitar-etiqueta-roja"
+                  onClick={quitarEtiquetaActiva}
+                  title="Quitar filtro de etiqueta"
+                  aria-label="Quitar filtro de etiqueta"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
 
-      {ranking.length > 0 && (
-        <ol className="mx-ranking">
-          {ranking.map((e) => (
-            <li key={e.id}>
+            <div className="mx-input-etiqueta-wrap">
+              <input
+                id="mx-buscar-etiqueta"
+                type="text"
+                placeholder={
+                  etiquetaActiva
+                    ? 'Buscar otra etiqueta para cambiar...'
+                    : 'Ej. Alpinismo, Gastronomía, Taller...'
+                }
+                value={busquedaEtiqueta}
+                onFocus={() => setMostrarSugerencias(true)}
+                onChange={(e) => {
+                  setBusquedaEtiqueta(e.target.value);
+                  setMostrarSugerencias(true);
+                }}
+              />
+            </div>
+
+            {mostrarSugerencias && (
+              <ul className="mx-lista-sugerencias" role="listbox">
+                {sugerenciasEtiquetas.length === 0 ? (
+                  <li className="mx-sugerencia-vacia">
+                    No se encontraron etiquetas con ese nombre.
+                  </li>
+                ) : (
+                  sugerenciasEtiquetas.map((item) => {
+                    const esActual = etiquetaActiva?.id === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className={`mx-sugerencia-item ${
+                            esActual ? 'seleccionada' : ''
+                          }`}
+                          onClick={() => seleccionarEtiqueta(item)}
+                        >
+                          <span className="mx-sugerencia-emoji">
+                            {item.emoji}
+                          </span>
+                          <span className="mx-sugerencia-texto">
+                            {item.etiqueta}
+                          </span>
+                          {esActual && (
+                            <span className="mx-sugerencia-check">Activa</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })
+                )}
+              </ul>
+            )}
+          </div>
+
+          {!estadoSel && (
+            <>
+              <h3 className="mx-panel-titulo">
+                {totalUbicados === 0
+                  ? etiquetaActiva
+                    ? `No hay servicios de ${etiquetaActiva.etiqueta} registrados`
+                    : 'Aún no hay servicios registrados en el mapa'
+                  : `${textoServicios(totalUbicados)} en ${ranking.length} ${
+                      ranking.length === 1 ? 'estado' : 'estados'
+                    }`}
+              </h3>
+
+              {ranking.length > 0 && (
+                <ol className="mx-ranking">
+                  {ranking.map((e) => (
+                    <li key={e.id}>
+                      <button
+                        type="button"
+                        className="mx-ranking-item"
+                        onClick={() => alternarEstado(e.id)}
+                      >
+                        <span className="mx-ranking-nombre">{e.nombre}</span>
+                        <span
+                          className="mx-ranking-barra"
+                          aria-hidden="true"
+                        >
+                          <i
+                            style={{
+                              width: `${
+                                maxTotal > 0 ? (e.total / maxTotal) * 100 : 0
+                              }%`,
+                            }}
+                          />
+                        </span>
+                        <span className="mx-ranking-total">{e.total}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
+          )}
+
+          {estadoSel && (
+            <>
               <button
                 type="button"
-                className="mx-ranking-item"
-                onClick={() => alternarEstado(e.id)}
+                className="mx-volver"
+                onClick={() => setEstadoSel(null)}
               >
-                <span className="mx-ranking-nombre">{e.nombre}</span>
-                <span className="mx-ranking-barra" aria-hidden="true">
-                  <i
-                    style={{
-                      width: `${maxTotal > 0 ? (e.total / maxTotal) * 100 : 0}%`,
-                    }}
-                  />
-                </span>
-                <span className="mx-ranking-total">{e.total}</span>
+                ← Todos los estados
               </button>
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
-  )}
+              <h3 className="mx-panel-titulo">{nombreEstado(estadoSel)}</h3>
+              <p className="mx-panel-conteo">
+                {serviciosDelEstado.length === 0
+                  ? etiquetaActiva
+                    ? `No hay servicios de ${etiquetaActiva.etiqueta} en este estado.`
+                    : 'Todavía no hay servicios registrados en este estado.'
+                  : `${textoServicios(serviciosDelEstado.length)} ${
+                      serviciosDelEstado.length === 1
+                        ? 'disponible'
+                        : 'disponibles'
+                    }:`}
+              </p>
 
-  {!estadoSel && busquedaEtiqueta.trim() && (
-    <>
-      <h3 className="mx-panel-titulo">
-        {serviciosGlobalesFiltrados.length === 0
-          ? 'Sin coincidencias para esa etiqueta'
-          : textoServicios(serviciosGlobalesFiltrados.length)}
-      </h3>
-      {serviciosGlobalesFiltrados.length > 0 && (
-        <ul className="mx-lista">
-          {serviciosGlobalesFiltrados.map(renderServicio)}
-        </ul>
-      )}
-    </>
-  )}
+              {serviciosDelEstado.length > 0 && (
+                <ul className="mx-lista">
+                  {serviciosDelEstado.map(renderServicio)}
+                </ul>
+              )}
+            </>
+          )}
 
-  {estadoSel && (
-    <>
-      <button
-        type="button"
-        className="mx-volver"
-        onClick={() => setEstadoSel(null)}
-      >
-        ← Todos los estados
-      </button>
-      <h3 className="mx-panel-titulo">{nombreEstado(estadoSel)}</h3>
-      <p className="mx-panel-conteo">
-        {serviciosDelEstadoFiltrados.length === 0
-          ? 'No hay servicios con ese filtro en este estado.'
-          : `${textoServicios(serviciosDelEstadoFiltrados.length)} ${
-              serviciosDelEstadoFiltrados.length === 1
-                ? 'disponible'
-                : 'disponibles'
-            }:`}
-      </p>
-
-      {serviciosDelEstadoFiltrados.length > 0 && (
-        <ul className="mx-lista">
-          {serviciosDelEstadoFiltrados.map(renderServicio)}
-        </ul>
-      )}
-    </>
-  )}
-
-  {sinUbicacion > 0 && (
-    <p className="mx-nota">
-      {sinUbicacion === 1
-        ? '1 servicio no tiene una ubicación reconocible para el mapa.'
-        : `${sinUbicacion} servicios no tienen una ubicación reconocible para el mapa.`}
-    </p>
-  )}
-</aside>
+          {sinUbicacion > 0 && (
+            <p className="mx-nota">
+              {sinUbicacion === 1
+                ? '1 servicio no tiene una ubicación reconocible para el mapa.'
+                : `${sinUbicacion} servicios no tienen una ubicación reconocible para el mapa.`}
+            </p>
+          )}
+        </aside>
       </div>
     </section>
   );

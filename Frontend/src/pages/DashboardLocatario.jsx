@@ -998,7 +998,7 @@ const DashboardLocatario = () => {
                 <p>Así van tus servicios hoy.</p>
               </div>
               <EstrellasReputacion
-                puntaje={serviciosLocatario.length > 0 ? usuario.reputacion : 0}
+                puntaje={servicios.length > 0 ? usuario.reputacion : 0}
               />
             </header>
 

@@ -73,7 +73,7 @@
 
 .mx-mapa-lienzo .leaflet-container {
   font-family: inherit;
-  background-color: #EEF3EF;
+  background-color: #eef5f1;
 }
 
 .mx-tooltip {
@@ -452,4 +452,95 @@
   .mx-servicio-precio {
     grid-column: 2;
   }
+}
+
+.mx-mapa-lienzo .leaflet-container {
+  background-color: #eef5f1;
+}
+.mx-mapa-columna-izq {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.mx-mapa-hero-contador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 4px 4px;
+  line-height: 1.08;
+}
+
+.mx-contador-linea-superior {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: #1F2A24;
+  text-transform: uppercase;
+}
+
+.mx-contador-linea-inferior {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: #F39C12;
+  text-transform: uppercase;
+}
+
+.mx-panel-titulo-naranja {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #C86D3B;
+  letter-spacing: -0.2px;
+}
+
+.mx-panel-busqueda-etiqueta label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1F4E3D;
+}
+
+.mx-input-etiqueta-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mx-input-etiqueta-wrap input {
+  width: 100%;
+  padding: 9px 34px 9px 12px;
+  border: 1.5px solid #DDD4C4;
+  border-radius: 10px;
+  background-color: #FAF8F5;
+  color: #1F2A24;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mx-input-etiqueta-wrap input:focus {
+  border-color: #C86D3B;
+  background-color: #FFFFFF;
+}
+
+.mx-limpiar-etiqueta {
+  position: absolute;
+  right: 8px;
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  color: #7A847E;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mx-limpiar-etiqueta:hover {
+  color: #C86D3B;
 }

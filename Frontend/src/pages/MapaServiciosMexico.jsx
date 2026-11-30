@@ -21,6 +21,8 @@ import {
 
 const COLOR_BOSQUE = '#1F4E3D';
 const COLOR_ACENTO = '#C86D3B';
+const COLOR_SIN_SERVICIOS = '#E6E3DC';
+
 
 const ESCALA = [
   { desde: 1, etiqueta: '1', color: '#9BDCBE' },
@@ -48,7 +50,6 @@ const crearIconoPin = (color) =>
     popupAnchor: [0, -20],
   });
 
-const ICONO_NORMAL = crearIconoPin(COLOR_BOSQUE);
 const ICONO_DESTACADO = crearIconoPin(COLOR_ACENTO);
 
 function AjustarVista({ estadoId, limites }) {
@@ -80,7 +81,7 @@ export default function MapaServiciosMexico({
   imagenFallback,
 }) {
   const [estadoSel, setEstadoSel] = useState(null);
-
+  const [busquedaEtiqueta, setBusquedaEtiqueta] = useState('');
   const limitesPorEstado = useMemo(() => {
     const limites = {};
     (ESTADOS_GEOJSON?.features || []).forEach((f) => {
@@ -89,7 +90,7 @@ export default function MapaServiciosMexico({
           limites[f.properties.id] = L.geoJSON(f).getBounds();
         }
       } catch {
-        // Ignorar geometría inválida si existiera
+        // Ignorar geometría inválida
       }
     });
     return limites;
@@ -113,9 +114,53 @@ export default function MapaServiciosMexico({
     });
     return grupos;
   }, [ubicados]);
-
+  const serviciosDelEstado = estadoSel ? porEstado[estadoSel] || [] : [];
   const totalUbicados = ubicados.filter((s) => s.estadoId).length;
   const sinUbicacion = ubicados.length - totalUbicados;
+  const normalizarTexto = (txt = '') =>
+  String(txt)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const extraerEtiquetas = (srv) => {
+  const raw = srv?.etiquetas ?? srv?.preferencias ?? [];
+  if (Array.isArray(raw)) return raw.map(String);
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String) : [raw];
+    } catch {
+      return raw.split(',').map((t) => t.trim()).filter(Boolean);
+    }
+  }
+  return [];
+};
+const coincideConBusqueda = (srv) => {
+  const q = normalizarTexto(busquedaEtiqueta);
+  if (!q) return true;
+
+  const etiquetas = extraerEtiquetas(srv).join(' ');
+  const campos = [
+    etiquetas,
+    srv.titulo || srv.nombre || '',
+    srv.categoria || '',
+    srv.ubicacionOriginal || srv.ubicacion || '',
+  ].join(' ');
+
+  return normalizarTexto(campos).includes(q);
+};
+
+const serviciosDelEstadoFiltrados = useMemo(
+  () => serviciosDelEstado.filter(coincideConBusqueda),
+  [serviciosDelEstado, busquedaEtiqueta]
+);
+
+const serviciosGlobalesFiltrados = useMemo(
+  () => ubicados.filter((s) => s.estadoId && coincideConBusqueda(s)),
+  [ubicados, busquedaEtiqueta]
+);
 
   const ranking = useMemo(
     () =>
@@ -124,13 +169,16 @@ export default function MapaServiciosMexico({
         total: (porEstado[e.id] || []).length,
       }))
         .filter((e) => e.total > 0)
-        .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, 'es')),
+        .sort(
+          (a, b) =>
+            b.total - a.total || a.nombre.localeCompare(b.nombre, 'es')
+        ),
     [porEstado]
   );
   const maxTotal = ranking.length > 0 ? ranking[0].total : 0;
 
-  const serviciosDelEstado = estadoSel ? porEstado[estadoSel] || [] : [];
-
+  
+  
   const alternarEstado = (id) =>
     setEstadoSel((prev) => (prev === id ? null : id));
 
@@ -139,13 +187,21 @@ export default function MapaServiciosMexico({
     const total = (porEstado[id] || []).length;
     const color = colorPorConteo(total);
     const seleccionado = id === estadoSel;
+    const tieneServicios = total > 0;
 
     return {
-      color: '#6F8B7E',
-      weight: 1,
+      color: tieneServicios ? '#4E7363' : '#9AA59F',
+      weight: seleccionado ? 2.5 : tieneServicios ? 1.4 : 1,
+      dashArray: tieneServicios ? null : '4 4',
       opacity: 1,
-      fillColor: color || '#FFFFFF',
-      fillOpacity: seleccionado ? (color ? 0.82 : 0.4) : color ? 0.62 : 0.08,
+      fillColor: color || COLOR_SIN_SERVICIOS,
+      fillOpacity: seleccionado
+        ? tieneServicios
+          ? 0.85
+          : 0.72
+        : tieneServicios
+        ? 0.78
+        : 0.55,
     };
   };
 
@@ -174,7 +230,9 @@ export default function MapaServiciosMexico({
   const estadoDestacado = useMemo(
     () =>
       estadoSel
-        ? (ESTADOS_GEOJSON?.features || []).find((f) => f.properties?.id === estadoSel)
+        ? (ESTADOS_GEOJSON?.features || []).find(
+            (f) => f.properties?.id === estadoSel
+          )
         : null,
     [estadoSel]
   );
@@ -210,6 +268,10 @@ export default function MapaServiciosMexico({
     </li>
   );
 
+  const conteoMostrado = estadoSel
+    ? serviciosDelEstado.length
+    : totalUbicados;
+
   return (
     <section
       id="mapa-servicios-mexico"
@@ -219,180 +281,165 @@ export default function MapaServiciosMexico({
       <header className="mx-mapa-encabezado">
         <h2 id="mx-mapa-titulo">Servicios turísticos en el mapa de México</h2>
         <p>
-          Selecciona un estado en el mapa o en el selector para ver cuántos servicios
-          están registrados y cuáles son.
+          Selecciona un estado en el mapa o en el selector para ver cuántos
+          servicios están registrados y cuáles son.
           {filtrado && ' Solo se muestran los resultados de tus filtros.'}
         </p>
       </header>
 
       <div className="mx-mapa-cuerpo">
-        <div className="mx-mapa-lienzo">
-          <MapContainer
-            bounds={LIMITES_MEXICO}
-            boundsOptions={{ padding: [8, 8] }}
-            maxBounds={LIMITES_NAVEGACION}
-            maxBoundsViscosity={0.7}
-            minZoom={3}
-            zoomSnap={0.25}
-            scrollWheelZoom={false}
-            style={{ height: '100%', width: '100%' }}
-          >
-            <TileLayer
-              attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-
-            <GeoJSON
-              key={claveCapa}
-              data={ESTADOS_GEOJSON}
-              style={estiloEstado}
-              onEachFeature={alCadaEstado}
-            />
-
-            {estadoDestacado && (
-              <GeoJSON
-                key={`contorno-${estadoSel}`}
-                data={estadoDestacado}
-                interactive={false}
-                style={{ color: COLOR_ACENTO, weight: 3.5, fill: false }}
+        <div className="mx-mapa-columna-izq">
+          <div className="mx-mapa-lienzo">
+            <MapContainer
+              bounds={LIMITES_MEXICO}
+              boundsOptions={{ padding: [8, 8] }}
+              maxBounds={LIMITES_NAVEGACION}
+              maxBoundsViscosity={0.7}
+              minZoom={3}
+              zoomSnap={0.25}
+              scrollWheelZoom={false}
+              style={{ height: '100%', width: '100%' }}
+            >
+              <TileLayer
+                attribution="Tiles © Esri — Esri, DeLorme, NAVTEQ"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
               />
-            )}
 
-            {ubicados
-              .filter((s) => s.coords)
-              .map((s) => {
-                const enSeleccion = estadoSel && s.estadoId === estadoSel;
-                return (
-                  <Marker
-                    key={`pin-${s.id}`}
-                    position={s.coords}
-                    icon={enSeleccion ? ICONO_DESTACADO : ICONO_NORMAL}
-                    opacity={estadoSel && !enSeleccion ? 0.45 : 1}
-                    zIndexOffset={enSeleccion ? 500 : 0}
-                  >
-                    <Popup>
-                      <div className="mx-popup">
-                        <strong>{s.titulo}</strong>
-                        <span>
-                          {s.ubicacionOriginal ||
-                            s.ubicacion ||
-                            nombreEstado(s.estadoId)}
-                        </span>
-                        <span>${s.precio} MXN</span>
-                        <button
-                          type="button"
-                          onClick={() => onVerServicio && onVerServicio(s.id)}
-                        >
-                          Ver servicio
-                        </button>
-                      </div>
-                    </Popup>
-                  </Marker>
-                );
-              })}
+              <GeoJSON
+                key={claveCapa}
+                data={ESTADOS_GEOJSON}
+                style={estiloEstado}
+                onEachFeature={alCadaEstado}
+              />
 
-            <AjustarVista estadoId={estadoSel} limites={limitesPorEstado} />
-          </MapContainer>
+              {estadoDestacado && (
+                <GeoJSON
+                  key={`contorno-${estadoSel}`}
+                  data={estadoDestacado}
+                  interactive={false}
+                  style={{ color: COLOR_ACENTO, weight: 3.5, fill: false }}
+                />
+              )}
 
-          <div className="mx-leyenda" aria-label="Leyenda: servicios por estado">
-            <span className="mx-leyenda-titulo">Servicios por estado</span>
-            <ul>
-              {ESCALA.map((nivel) => (
-                <li key={nivel.etiqueta}>
-                  <i style={{ backgroundColor: nivel.color }} aria-hidden="true" />
-                  {nivel.etiqueta}
+              {estadoSel &&
+                ubicados
+                  .filter((s) => s.coords && s.estadoId === estadoSel)
+                  .map((s) => (
+                    <Marker
+                      key={`pin-${s.id}`}
+                      position={s.coords}
+                      icon={ICONO_DESTACADO}
+                      zIndexOffset={500}
+                    >
+                      <Popup>
+                        <div className="mx-popup">
+                          <strong>{s.titulo}</strong>
+                          <span>
+                            {s.ubicacionOriginal ||
+                              s.ubicacion ||
+                              nombreEstado(s.estadoId)}
+                          </span>
+                          <span>${s.precio} MXN</span>
+                          <button
+                            type="button"
+                            onClick={() => onVerServicio && onVerServicio(s.id)}
+                          >
+                            Ver servicio
+                          </button>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  ))}
+
+              <AjustarVista estadoId={estadoSel} limites={limitesPorEstado} />
+            </MapContainer>
+
+            <div className="mx-leyenda" aria-label="Leyenda: servicios por estado">
+              <span className="mx-leyenda-titulo">Servicios por estado</span>
+              <ul>
+                <li>
+                  <i
+                    style={{
+                      backgroundColor: COLOR_SIN_SERVICIOS,
+                      border: '1px dashed #9AA59F',
+                    }}
+                    aria-hidden="true"
+                  />
+                  Sin servicios aún
                 </li>
-              ))}
-            </ul>
+                {ESCALA.map((nivel) => (
+                  <li key={nivel.etiqueta}>
+                    <i
+                      style={{ backgroundColor: nivel.color }}
+                      aria-hidden="true"
+                    />
+                    {nivel.etiqueta}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="mx-mapa-hero-contador">
+            <span className="mx-contador-linea-superior">
+              SERVICIOS REGISTRADOS
+            </span>
+            <span className="mx-contador-linea-inferior">
+              {conteoMostrado} {conteoMostrado === 1 ? 'EXPERIENCIA' : 'EXPERIENCIAS'}
+              {estadoSel ? ` EN ${nombreEstado(estadoSel).toUpperCase()}` : ''}
+            </span>
           </div>
         </div>
 
         <aside className="mx-panel" aria-live="polite">
-          <div className="mx-panel-selector">
-            <label htmlFor="mx-selector-estado">Seleccionar estado</label>
-            <select
-              id="mx-selector-estado"
-              value={estadoSel || ''}
-              onChange={(e) => setEstadoSel(e.target.value || null)}
-            >
-              <option value="">Todos los estados</option>
-              {LISTA_ESTADOS.map((e) => {
-                const total = (porEstado[e.id] || []).length;
-                return (
-                  <option key={e.id} value={e.id}>
-                    {e.nombre}
-                    {total > 0 ? ` (${total})` : ''}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
+  <h3 className="mx-panel-titulo-naranja">¿Qué servicio buscas?</h3>
 
-          {!estadoSel && (
-            <>
-              <h3 className="mx-panel-titulo">
-                {totalUbicados === 0
-                  ? 'Aún no hay servicios registrados en el mapa'
-                  : `${textoServicios(totalUbicados)} en ${ranking.length} ${
-                      ranking.length === 1 ? 'estado' : 'estados'
-                    }`}
-              </h3>
+  <div className="mx-panel-selector">
+    <label htmlFor="mx-selector-estado">Seleccionar estado</label>
+    <select
+      id="mx-selector-estado"
+      value={estadoSel || ''}
+      onChange={(e) => setEstadoSel(e.target.value || null)}
+    >
+      <option value="">Todos los estados</option>
+      {LISTA_ESTADOS.map((e) => {
+        const total = (porEstado[e.id] || []).length;
+        return (
+          <option key={e.id} value={e.id}>
+            {e.nombre}
+            {total > 0 ? ` (${total})` : ''}
+          </option>
+        );
+      })}
+    </select>
+  </div>
 
-              {ranking.length > 0 && (
-                <ol className="mx-ranking">
-                  {ranking.map((e) => (
-                    <li key={e.id}>
-                      <button
-                        type="button"
-                        className="mx-ranking-item"
-                        onClick={() => alternarEstado(e.id)}
-                      >
-                        <span className="mx-ranking-nombre">{e.nombre}</span>
-                        <span className="mx-ranking-barra" aria-hidden="true">
-                          <i style={{ width: `${(e.total / maxTotal) * 100}%` }} />
-                        </span>
-                        <span className="mx-ranking-total">{e.total}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </>
-          )}
-
-          {estadoSel && (
-            <>
-              <button
-                type="button"
-                className="mx-volver"
-                onClick={() => setEstadoSel(null)}
-              >
-                ← Todos los estados
-              </button>
-              <h3 className="mx-panel-titulo">{nombreEstado(estadoSel)}</h3>
-              <p className="mx-panel-conteo">
-                {serviciosDelEstado.length === 0
-                  ? 'Todavía no hay servicios registrados en este estado.'
-                  : `${textoServicios(serviciosDelEstado.length)} ${
-                      serviciosDelEstado.length === 1 ? 'registrado' : 'registrados'
-                    } en este estado:`}
-              </p>
-
-              {serviciosDelEstado.length > 0 && (
-                <ul className="mx-lista">
-                  {serviciosDelEstado.map(renderServicio)}
-                </ul>
-              )}
-            </>
-          )}
-
-          {sinUbicacion > 0 && (
-            <p className="mx-nota">
-              {sinUbicacion === 1
-                ? '1 servicio no tiene una ubicación reconocible para el mapa.'
-                : `${sinUbicacion} servicios no tienen una ubicación reconocible para el mapa.`}
-            </p>
-          )}
+  <div className="mx-panel-busqueda-etiqueta">
+    <label htmlFor="mx-buscar-etiqueta">
+      {estadoSel
+        ? `Buscar por etiqueta en ${nombreEstado(estadoSel)}`
+        : 'Buscar por etiqueta o experiencia'}
+    </label>
+    <div className="mx-input-etiqueta-wrap">
+      <input
+        id="mx-buscar-etiqueta"
+        type="text"
+        placeholder="Ej. senderismo, gastronomía, taller..."
+        value={busquedaEtiqueta}
+        onChange={(e) => setBusquedaEtiqueta(e.target.value)}
+      />
+      {busquedaEtiqueta && (
+        <button
+          type="button"
+          className="mx-limpiar-etiqueta"
+          onClick={() => setBusquedaEtiqueta('')}
+          aria-label="Limpiar búsqueda de etiqueta"
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  </div>
         </aside>
       </div>
     </section>

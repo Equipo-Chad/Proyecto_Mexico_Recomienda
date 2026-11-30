@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -137,21 +137,23 @@ const extraerEtiquetas = (srv) => {
   }
   return [];
 };
-const coincideConBusqueda = (srv) => {
-  const q = normalizarTexto(busquedaEtiqueta);
-  if (!q) return true;
+const coincideConBusqueda = useCallback(
+  (srv) => {
+    const q = normalizarTexto(busquedaEtiqueta);
+    if (!q) return true;
 
-  const etiquetas = extraerEtiquetas(srv).join(' ');
-  const campos = [
-    etiquetas,
-    srv.titulo || srv.nombre || '',
-    srv.categoria || '',
-    srv.ubicacionOriginal || srv.ubicacion || '',
-  ].join(' ');
+    const etiquetas = extraerEtiquetas(srv).join(' ');
+    const campos = [
+      etiquetas,
+      srv.titulo || srv.nombre || '',
+      srv.categoria || '',
+      srv.ubicacionOriginal || srv.ubicacion || '',
+    ].join(' ');
 
-  return normalizarTexto(campos).includes(q);
-};
-
+    return normalizarTexto(campos).includes(q);
+  },
+  [busquedaEtiqueta]
+);
 const serviciosDelEstadoFiltrados = useMemo(
   () => serviciosDelEstado.filter(coincideConBusqueda),
   [serviciosDelEstado, busquedaEtiqueta]
@@ -417,14 +419,14 @@ const serviciosGlobalesFiltrados = useMemo(
   <div className="mx-panel-busqueda-etiqueta">
     <label htmlFor="mx-buscar-etiqueta">
       {estadoSel
-        ? `Buscar por etiqueta en ${nombreEstado(estadoSel)}`
-        : 'Buscar por etiqueta o experiencia'}
+        ? `Buscar etiqueta en ${nombreEstado(estadoSel)}`
+        : 'Buscar por etiqueta'}
     </label>
     <div className="mx-input-etiqueta-wrap">
       <input
         id="mx-buscar-etiqueta"
         type="text"
-        placeholder="Ej. senderismo, gastronomía, taller..."
+        placeholder="Escribe una etiqueta..."
         value={busquedaEtiqueta}
         onChange={(e) => setBusquedaEtiqueta(e.target.value)}
       />
@@ -433,14 +435,101 @@ const serviciosGlobalesFiltrados = useMemo(
           type="button"
           className="mx-limpiar-etiqueta"
           onClick={() => setBusquedaEtiqueta('')}
-          aria-label="Limpiar búsqueda de etiqueta"
+          aria-label="Limpiar búsqueda"
         >
           ✕
         </button>
       )}
     </div>
   </div>
-        </aside>
+
+  {!estadoSel && !busquedaEtiqueta.trim() && (
+    <>
+      <h3 className="mx-panel-titulo">
+        {totalUbicados === 0
+          ? 'Aún no hay servicios registrados en el mapa'
+          : `${textoServicios(totalUbicados)} en ${ranking.length} ${
+              ranking.length === 1 ? 'estado' : 'estados'
+            }`}
+      </h3>
+
+      {ranking.length > 0 && (
+        <ol className="mx-ranking">
+          {ranking.map((e) => (
+            <li key={e.id}>
+              <button
+                type="button"
+                className="mx-ranking-item"
+                onClick={() => alternarEstado(e.id)}
+              >
+                <span className="mx-ranking-nombre">{e.nombre}</span>
+                <span className="mx-ranking-barra" aria-hidden="true">
+                  <i
+                    style={{
+                      width: `${maxTotal > 0 ? (e.total / maxTotal) * 100 : 0}%`,
+                    }}
+                  />
+                </span>
+                <span className="mx-ranking-total">{e.total}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  )}
+
+  {!estadoSel && busquedaEtiqueta.trim() && (
+    <>
+      <h3 className="mx-panel-titulo">
+        {serviciosGlobalesFiltrados.length === 0
+          ? 'Sin coincidencias para esa etiqueta'
+          : textoServicios(serviciosGlobalesFiltrados.length)}
+      </h3>
+      {serviciosGlobalesFiltrados.length > 0 && (
+        <ul className="mx-lista">
+          {serviciosGlobalesFiltrados.map(renderServicio)}
+        </ul>
+      )}
+    </>
+  )}
+
+  {estadoSel && (
+    <>
+      <button
+        type="button"
+        className="mx-volver"
+        onClick={() => setEstadoSel(null)}
+      >
+        ← Todos los estados
+      </button>
+      <h3 className="mx-panel-titulo">{nombreEstado(estadoSel)}</h3>
+      <p className="mx-panel-conteo">
+        {serviciosDelEstadoFiltrados.length === 0
+          ? 'No hay servicios con ese filtro en este estado.'
+          : `${textoServicios(serviciosDelEstadoFiltrados.length)} ${
+              serviciosDelEstadoFiltrados.length === 1
+                ? 'disponible'
+                : 'disponibles'
+            }:`}
+      </p>
+
+      {serviciosDelEstadoFiltrados.length > 0 && (
+        <ul className="mx-lista">
+          {serviciosDelEstadoFiltrados.map(renderServicio)}
+        </ul>
+      )}
+    </>
+  )}
+
+  {sinUbicacion > 0 && (
+    <p className="mx-nota">
+      {sinUbicacion === 1
+        ? '1 servicio no tiene una ubicación reconocible para el mapa.'
+        : `${sinUbicacion} servicios no tienen una ubicación reconocible para el mapa.`}
+    </p>
+  )}
+</aside>
       </div>
     </section>
   );

@@ -329,7 +329,7 @@ export default function MapaServiciosMexico({
       aria-labelledby="mx-mapa-titulo"
     >
       <header className="mx-mapa-encabezado">
-        <h2 id="mx-mapa-titulo">Servicios turísticos en el mapa de México</h2>
+        <h2 id="mx-mapa-titulo">Busca tus servicios en el mapa</h2>
         <p>
           Selecciona un estado en el mapa o filtra por etiqueta para descubrir
           qué experiencias están disponibles en cada región.

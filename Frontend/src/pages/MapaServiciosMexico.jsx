@@ -156,13 +156,14 @@ const coincideConBusqueda = useCallback(
 );
 const serviciosDelEstadoFiltrados = useMemo(
   () => serviciosDelEstado.filter(coincideConBusqueda),
-  [serviciosDelEstado, busquedaEtiqueta]
+  [serviciosDelEstado, coincideConBusqueda]
 );
 
 const serviciosGlobalesFiltrados = useMemo(
   () => ubicados.filter((s) => s.estadoId && coincideConBusqueda(s)),
-  [ubicados, busquedaEtiqueta]
+  [ubicados, coincideConBusqueda]
 );
+
 
   const ranking = useMemo(
     () =>

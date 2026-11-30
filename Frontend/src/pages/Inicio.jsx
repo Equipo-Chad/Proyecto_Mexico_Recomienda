@@ -182,6 +182,7 @@ const Inicio = () => {
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
   const [etiquetaActiva, setEtiquetaActiva] = useState('');
   const [soloMisPreferencias, setSoloMisPreferencias] = useState(false);
+  const [categoriasAbiertas, setCategoriasAbiertas] = useState(false);
 
   const [esMovil, setEsMovil] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
@@ -234,6 +235,7 @@ const Inicio = () => {
       }
     }
   }, []);
+
 
   useEffect(() => {
     let activo = true;
@@ -288,6 +290,11 @@ const Inicio = () => {
       .filter((c) => c && !CATEGORIAS_BASE.includes(c));
     return [...CATEGORIAS_BASE, ...new Set(extras)];
   }, [servicios]);
+  
+  const otrasCategorias = useMemo(
+  () => CATEGORIAS_BASE.filter((cat) => cat !== categoriaActiva),
+  [categoriaActiva]
+);
 
   const hayFiltrosActivos =
     Boolean(busquedaActiva) ||
@@ -730,40 +737,116 @@ const Inicio = () => {
               gap: '8px',
             }}
           >
-            {categoriasDisponibles.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                style={estiloChipCategoria(categoriaActiva === cat)}
-                onClick={() => setCategoriaActiva(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Vista clásica en laptop / escritorio */}
+    <div className="filtro-cats-desktop">
+      {categoriasDisponibles.map((cat) => (
+        <button
+          key={cat}
+          type="button"
+          style={estiloChipCategoria(categoriaActiva === cat)}
+          onClick={() => setCategoriaActiva(cat)}
+        >
+          {cat}
+        </button>
+      ))}
 
-            {interesesUsuario.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSoloMisPreferencias((prev) => !prev)}
-                style={{
-                  width: 'auto',
-                  margin: 0,
-                  padding: '7px 15px',
-                  borderRadius: '999px',
-                  border: '1.5px solid #C86D3B',
-                  backgroundColor: soloMisPreferencias ? '#C86D3B' : '#FFF8F3',
-                  color: soloMisPreferencias ? '#FFFFFF' : '#C86D3B',
-                  fontSize: '0.84rem',
-                  fontWeight: 600,
-                  lineHeight: 1.2,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ✨ Mis Preferencias
-              </button>
-            )}
-          </div>
+      {interesesUsuario.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setSoloMisPreferencias((prev) => !prev)}
+          style={{
+            width: 'auto',
+            margin: 0,
+            padding: '7px 15px',
+            borderRadius: '999px',
+            border: '1.5px solid #C86D3B',
+            backgroundColor: soloMisPreferencias ? '#C86D3B' : '#FFF8F3',
+            color: soloMisPreferencias ? '#FFFFFF' : '#C86D3B',
+            fontSize: '0.84rem',
+            fontWeight: 600,
+            lineHeight: 1.2,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          ✨ Mis Preferencias
+        </button>
+      )}
+    </div>
+
+    {/* Vista acordeón animada en celular */}
+    <div className="filtro-cats-movil">
+      <div className="categorias-acordeon-wrap">
+        <button
+          type="button"
+          className={`chip-cat-principal ${categoriasAbiertas ? 'abierto' : ''}`}
+          onClick={() => setCategoriasAbiertas((prev) => !prev)}
+          aria-expanded={categoriasAbiertas}
+        >
+          <span>{categoriaActiva}</span>
+          <span className="chip-cat-flecha" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+
+        <div
+          className={`categorias-desplegable ${
+            categoriasAbiertas ? 'abierto' : ''
+          }`}
+        >
+          {otrasCategorias.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className="chip-cat-opcion"
+              tabIndex={categoriasAbiertas ? 0 : -1}
+              onClick={() => {
+                setCategoriaActiva(cat);
+                setCategoriasAbiertas(false);
+              }}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {interesesUsuario.length > 0 && (
+          <button
+            type="button"
+            className={`chip-mis-preferencias ${
+              soloMisPreferencias ? 'activo' : ''
+            }`}
+            onClick={() => setSoloMisPreferencias((prev) => !prev)}
+          >
+            ✨ Mis Preferencias
+          </button>
+        )}
+      </div>
+    </div>
+
+                {interesesUsuario.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSoloMisPreferencias((prev) => !prev)}
+                    style={{
+                      width: 'auto',
+                      margin: 0,
+                      padding: '7px 15px',
+                      borderRadius: '999px',
+                      border: '1.5px solid #C86D3B',
+                      backgroundColor: soloMisPreferencias ? '#C86D3B' : '#FFF8F3',
+                      color: soloMisPreferencias ? '#FFFFFF' : '#C86D3B',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      lineHeight: 1.2,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ✨ Mis Preferencias
+                  </button>
+                )}
+              </div>
 
           <div
             style={{

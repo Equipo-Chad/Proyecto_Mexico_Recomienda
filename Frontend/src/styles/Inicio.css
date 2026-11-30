@@ -572,6 +572,7 @@
   color: #5C6660 !important;
   display: -webkit-box !important;
   -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
   min-height: 2.6em !important;
@@ -897,5 +898,271 @@
     flex: 1 1 100% !important;
     max-width: 100% !important;
     flex-wrap: wrap !important;
+  }
+}
+
+
+
+
+.chip-cat-principal:hover {
+  background-color: #28624D;
+}
+
+.chip-cat-flecha {
+  display: inline-block;
+  font-size: 0.9rem;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chip-cat-principal.abierto .chip-cat-flecha {
+  transform: rotate(-90deg);
+}
+
+
+
+.categorias-desplegable.abierto {
+  max-width: 720px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  margin-left: 0;
+}
+
+.chip-cat-opcion {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #DDD4C4;
+  background-color: #FFFFFF;
+  color: #1F2A24;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-cat-opcion:hover {
+  border-color: #1F4E3D;
+  background-color: #F4FAF7;
+  color: #1F4E3D;
+}
+.categorias-acordeon-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botón principal verde compacto y perfectamente centrado */
+.chip-cat-principal {
+  position: relative;
+  z-index: 2;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border-radius: 999px;
+  border: 1.5px solid #1F4E3D;
+  background-color: #1F4E3D;
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(31, 78, 61, 0.16);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.chip-cat-principal span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.chip-cat-principal:hover {
+  background-color: #28624D;
+}
+
+.chip-cat-flecha {
+  font-size: 0.85rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chip-cat-principal.abierto .chip-cat-flecha {
+  transform: rotate(-90deg);
+}
+
+/* Despliegue horizontal sin cortar el último botón */
+.categorias-desplegable {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-16px);
+  margin-left: -8px;
+  transition:
+    max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.categorias-desplegable.abierto {
+  max-width: 1100px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  margin-left: 0;
+}
+
+.chip-cat-opcion {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border-radius: 999px;
+  border: 1.5px solid #DDD4C4;
+  background-color: #FFFFFF;
+  color: #1F2A24;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-cat-opcion:hover {
+  border-color: #1F4E3D;
+  background-color: #F4FAF7;
+  color: #1F4E3D;
+}
+
+/* Botón Mis Preferencias con texto blanco y acento naranja limpio */
+.chip-mis-preferencias {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 15px !important;
+  border-radius: 999px;
+  border: 1.5px solid #C86D3B;
+  background-color: #C86D3B;
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.chip-mis-preferencias:not(.activo) {
+  background-color: #D9824E;
+  border-color: #D9824E;
+  opacity: 0.9;
+}
+
+.chip-mis-preferencias:hover {
+  background-color: #B35B2B;
+  border-color: #B35B2B;
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .categorias-desplegable.abierto {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+.chip-mis-preferencias.activo {
+  background-color: #C86D3B;
+  color: #FFFFFF;
+}
+
+/* Ajuste responsivo en pantallas pequeñas */
+@media (max-width: 768px) {
+  .categorias-desplegable.abierto {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+.categorias-acordeon-wrap button.chip-cat-principal,
+.categorias-acordeon-wrap button.chip-cat-principal:hover,
+.categorias-acordeon-wrap button.chip-cat-principal:focus,
+.categorias-acordeon-wrap button.chip-cat-principal.abierto {
+  background-color: #1F4E3D !important;
+  border-color: #1F4E3D !important;
+  color: #FFFFFF !important;
+}
+
+.categorias-acordeon-wrap button.chip-cat-principal span,
+.categorias-acordeon-wrap button.chip-cat-principal .chip-cat-flecha {
+  color: #FFFFFF !important;
+}
+
+/* Por defecto (laptop / escritorio): se ve la barra original */
+.filtro-cats-desktop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro-cats-movil {
+  display: none;
+}
+
+/* En celular (hasta 768px): ocultamos la barra larga y activamos el acordeón */
+@media (max-width: 768px) {
+  .filtro-cats-desktop {
+    display: none;
+  }
+
+  .filtro-cats-movil {
+    display: block;
+    width: 100%;
+  }
+
+  .categorias-acordeon-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .categorias-desplegable {
+    flex-wrap: wrap;
+    max-width: 0;
+  }
+
+  .categorias-desplegable.abierto {
+    max-width: 100%;
   }
 }

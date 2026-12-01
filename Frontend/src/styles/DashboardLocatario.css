@@ -1507,3 +1507,282 @@
     transition: none !important;
   }
 }
+/* === MEJORA PANEL LOCATARIO MOVIL Y ELIMINAR === */
+
+.loc-card-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.loc-btn--peligro {
+  background-color: #FFF5F5;
+  color: #B42318;
+  border: 1.5px solid #F3B8B4;
+}
+
+.loc-btn--peligro:hover:not(:disabled) {
+  background-color: #FEE4E2;
+  border-color: #D92D20;
+  color: #912018;
+}
+
+.modal-edicion-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-edicion-footer-der {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.btn-eliminar-en-modal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #F3B8B4;
+  background-color: #FFF5F5;
+  color: #B42318;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-eliminar-en-modal:hover {
+  background-color: #FEE4E2;
+  border-color: #D92D20;
+}
+
+/* Modal de confirmación de borrado */
+.modal-confirm-backdrop {
+  z-index: 1200;
+}
+
+.modal-confirm-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: #FFFFFF;
+  border-radius: 18px;
+  padding: 24px 22px;
+  box-shadow: 0 20px 44px rgba(15, 28, 22, 0.28);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.modal-confirm-icono {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background-color: #FEE4E2;
+  color: #D92D20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-confirm-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  color: #1F2A24;
+}
+
+.modal-confirm-texto {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #526058;
+}
+
+.modal-confirm-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #FEF3F2;
+  border: 1px solid #FECDCA;
+  color: #B42318;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.modal-confirm-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-confirmar-eliminar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background-color: #D92D20;
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-confirmar-eliminar:hover:not(:disabled) {
+  background-color: #B42318;
+}
+
+.btn-confirmar-eliminar:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Diseño compacto y ordenado del panel en celular */
+@media (max-width: 900px) {
+  .loc-sidebar {
+    position: static !important;
+    padding: 12px 14px 14px !important;
+    gap: 10px !important;
+  }
+
+  .loc-marca {
+    gap: 10px !important;
+  }
+
+  .loc-marca-icono {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .loc-marca strong {
+    font-size: 0.98rem !important;
+  }
+
+  .loc-marca small {
+    font-size: 0.76rem !important;
+  }
+
+  .loc-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 16px 2px 0 !important;
+    margin-right: -14px;
+  }
+
+  .loc-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .loc-nav-item {
+    padding: 8px 12px !important;
+    font-size: 0.83rem !important;
+    border-radius: 10px !important;
+  }
+
+  .loc-publicar {
+    padding: 9px 14px !important;
+    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+  }
+
+  .loc-pie-sidebar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding-top: 8px !important;
+  }
+
+  .loc-usuario {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+
+  .loc-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.85rem !important;
+    flex-shrink: 0;
+  }
+
+  .loc-usuario strong {
+    font-size: 0.86rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  .loc-usuario small {
+    font-size: 0.72rem !important;
+  }
+
+  .loc-enlace {
+    flex-shrink: 0 !important;
+    padding: 7px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+  }
+
+  .loc-main {
+    padding: 18px 14px 40px !important;
+  }
+
+  .loc-seccion-header h1,
+  .loc-encabezado h1 {
+    font-size: 1.45rem !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .loc-card-pie {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .loc-card-acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .loc-card-acciones .loc-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 10px;
+  }
+
+  .modal-edicion-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-edicion-footer-der {
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .btn-eliminar-en-modal {
+    width: 100%;
+    justify-content: center;
+  }
+}

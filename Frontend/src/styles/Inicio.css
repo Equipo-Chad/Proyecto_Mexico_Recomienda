@@ -1245,3 +1245,60 @@
     height: auto !important;
   }
 }
+
+/* === FIX MOVIL INICIO === */
+@media (max-width: 768px) {
+  .controles-carrusel {
+    display: none !important;
+  }
+
+  .encabezado-seccion {
+    margin-bottom: 12px !important;
+  }
+
+  .encabezado-seccion h1 {
+    font-size: 1.55rem !important;
+    line-height: 1.18 !important;
+  }
+
+  .barra-filtros-inicio {
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .filtro-cats-movil {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .categorias-acordeon-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .categorias-desplegable {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    transform: none !important;
+    transition: max-height 0.28s ease, opacity 0.2s ease, margin-top 0.2s ease !important;
+  }
+
+  .categorias-desplegable.abierto {
+    max-height: 260px !important;
+    margin-top: 10px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}

@@ -11,6 +11,8 @@ import {
   MapPin,
   Users,
   Pencil,
+  Trash2,
+  AlertTriangle,
   Check,
   X,
   Leaf,
@@ -154,6 +156,9 @@ const DashboardLocatario = () => {
 
   const [conversaciones, setConversaciones] = useState([]);
   const [reservas, setReservas] = useState([]);
+  const [servicioAEliminar, setServicioAEliminar] = useState(null);
+  const [eliminandoServicio, setEliminandoServicio] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState('');
   const [cargandoReservas, setCargandoReservas] = useState(true);
   const [servicios, setServicios] = useState([]);
   const [cargandoServicios, setCargandoServicios] = useState(true);
@@ -279,6 +284,58 @@ const DashboardLocatario = () => {
 
     cargarServicios();
   }, [usuario]);
+
+  const solicitarEliminarServicio = (srv) => {
+    setErrorEliminar('');
+    setServicioAEliminar(srv);
+  };
+
+  const cancelarEliminarServicio = () => {
+    if (eliminandoServicio) return;
+    setServicioAEliminar(null);
+    setErrorEliminar('');
+  };
+
+  const confirmarEliminarServicio = async () => {
+    if (!servicioAEliminar || eliminandoServicio) return;
+    const idSrv = servicioAEliminar.id_servicio || servicioAEliminar.id;
+    if (!idSrv) return;
+
+    setEliminandoServicio(true);
+    setErrorEliminar('');
+    try {
+      const idLoc =
+        usuario?.id_usuario || usuario?.usuario?.id_usuario || usuario?.id || '';
+      const res = await fetch(
+        `/api/servicios/${idSrv}?id_locatario=${encodeURIComponent(idLoc)}`,
+        { method: 'DELETE' }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorEliminar(data.error || 'No se pudo eliminar el servicio.');
+        return;
+      }
+
+      setServicios((prev) =>
+        prev.filter((item) => (item.id_servicio || item.id) !== idSrv)
+      );
+      setReservas((prev) =>
+        prev.filter((r) => Number(r.id_servicio) !== Number(idSrv))
+      );
+      if (
+        servicioEditando &&
+        (servicioEditando.id_servicio || servicioEditando.id) === idSrv
+      ) {
+        setServicioEditando(null);
+      }
+      setServicioAEliminar(null);
+    } catch (err) {
+      console.error('Error al eliminar servicio:', err);
+      setErrorEliminar('Error de conexión al intentar eliminar el servicio.');
+    } finally {
+      setEliminandoServicio(false);
+    }
+  };
 
   const cambiarEstadoReserva = async (idReserva, nuevoEstado) => {
     try {
@@ -795,13 +852,23 @@ const DashboardLocatario = () => {
             </strong>
             <span className="loc-card-cupo">Hasta {limite} personas</span>
           </div>
-          <button
-            type="button"
-            className="loc-btn loc-btn--contorno loc-btn--chico"
-            onClick={() => abrirModalEdicion(srv)}
-          >
-            <Pencil size={14} aria-hidden="true" /> Editar
-          </button>
+          <div className="loc-card-acciones">
+            <button
+              type="button"
+              className="loc-btn loc-btn--contorno loc-btn--chico"
+              onClick={() => abrirModalEdicion(srv)}
+            >
+              <Pencil size={14} aria-hidden="true" /> Editar
+            </button>
+            <button
+              type="button"
+              className="loc-btn loc-btn--peligro loc-btn--chico"
+              onClick={() => solicitarEliminarServicio(srv)}
+              aria-label={`Eliminar ${srv.nombre}`}
+            >
+              <Trash2 size={14} aria-hidden="true" /> Eliminar
+            </button>
+          </div>
         </div>
       </article>
     );
@@ -1439,20 +1506,80 @@ const DashboardLocatario = () => {
               <div className="modal-edicion-footer">
                 <button
                   type="button"
-                  onClick={cerrarModalEdicion}
-                  className="btn-cancelar-modal"
+                  onClick={() => solicitarEliminarServicio(servicioEditando)}
+                  className="btn-eliminar-en-modal"
                 >
-                  Cancelar
+                  <Trash2 size={15} aria-hidden="true" /> Eliminar servicio
                 </button>
-                <button
-                  type="submit"
-                  disabled={guardandoEdicion}
-                  className="btn-guardar-modal"
-                >
-                  {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
-                </button>
+                <div className="modal-edicion-footer-der">
+                  <button
+                    type="button"
+                    onClick={cerrarModalEdicion}
+                    className="btn-cancelar-modal"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={guardandoEdicion}
+                    className="btn-guardar-modal"
+                  >
+                    {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
+                  </button>
+                </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmación para eliminar servicio */}
+      {servicioAEliminar && (
+        <div
+          className="modal-edicion-backdrop modal-confirm-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-confirmar-eliminar"
+          onClick={cancelarEliminarServicio}
+        >
+          <div
+            className="modal-confirm-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-confirm-icono" aria-hidden="true">
+              <AlertTriangle size={26} />
+            </div>
+            <h3 id="titulo-confirmar-eliminar">¿Eliminar este servicio?</h3>
+            <p className="modal-confirm-texto">
+              Estás a punto de eliminar{' '}
+              <strong>"{servicioAEliminar.nombre}"</strong>. Esta acción no se
+              puede deshacer y borrará también sus reservas y comentarios
+              asociados.
+            </p>
+
+            {errorEliminar && (
+              <p className="modal-confirm-error">{errorEliminar}</p>
+            )}
+
+            <div className="modal-confirm-acciones">
+              <button
+                type="button"
+                className="btn-cancelar-modal"
+                onClick={cancelarEliminarServicio}
+                disabled={eliminandoServicio}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-confirmar-eliminar"
+                onClick={confirmarEliminarServicio}
+                disabled={eliminandoServicio}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                {eliminandoServicio ? 'Eliminando...' : 'Sí, eliminar'}
+              </button>
+            </div>
           </div>
         </div>
       )}

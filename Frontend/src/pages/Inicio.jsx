@@ -267,6 +267,37 @@ const Inicio = () => {
     () => parsearListaJSON(usuario?.intereses),
     [usuario]
   );
+  const serviciosConEstado = useMemo(() => {
+  return [...servicios]
+    .map((srv) => {
+      const estadoRaw = String(srv.estado || 'Activo').trim().toLowerCase();
+      let estadoEtiqueta = 'Activo';
+      if (estadoRaw.includes('mantenimiento')) {
+        estadoEtiqueta = 'En mantenimiento';
+      } else if (
+        estadoRaw.includes('desactivado') ||
+        estadoRaw.includes('inactivo') ||
+        estadoRaw.includes('pausado')
+      ) {
+        estadoEtiqueta = 'Desactivado';
+      }
+
+      const noDisponible = estadoEtiqueta !== 'Activo';
+      const { score, esParaTi } = calcularPuntajeRecomendacion(
+        srv,
+        interesesUsuario
+      );
+
+      return {
+        ...srv,
+        estadoNormalizado: estadoEtiqueta,
+        noDisponible,
+        _score: score,
+        esParaTi,
+      };
+    })
+    .sort((a, b) => b._score - a._score);
+}, [servicios, interesesUsuario]);
 
   const serviciosRecomendados = useMemo(() => {
     return [...servicios]
@@ -302,56 +333,7 @@ const Inicio = () => {
     Boolean(etiquetaActiva) ||
     soloMisPreferencias;
 
-  const serviciosFiltrados = useMemo(() => {
-  const q = normalizarTexto(busquedaActiva);
-  const esBusquedaExplicita = Boolean(q);
-  const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase);
-
-  return serviciosConEstado.filter((srv) => {
-    // Oculta mantenimiento/desactivados salvo que se busque explícitamente por texto
-    if (srv.noDisponible && !esBusquedaExplicita) {
-      return false;
-    }
-
-    if (q) {
-      const coincideTexto =
-        normalizarTexto(srv.titulo).includes(q) ||
-        normalizarTexto(srv.ubicacion).includes(q) ||
-        normalizarTexto(srv.descripcion).includes(q) ||
-        normalizarTexto(srv.categoria).includes(q) ||
-        normalizarTexto(srv.estadoNormalizado).includes(q) ||
-        (srv.etiquetas || []).some((t) => normalizarTexto(t).includes(q));
-      if (!coincideTexto) return false;
-    }
-
-    if (categoriaActiva !== 'Todas') {
-      if (normalizarTexto(srv.categoria) !== normalizarTexto(categoriaActiva)) {
-        return false;
-      }
-    }
-
-    if (etiquetaActiva) {
-      const target = limpiarEtiquetaBase(etiquetaActiva);
-      const tieneTag = (srv.etiquetas || []).some((t) =>
-        limpiarEtiquetaBase(t).includes(target)
-      );
-      if (!tieneTag) return false;
-    }
-
-    if (soloMisPreferencias && interesesLimpios.length > 0) {
-      if (!srv.esParaTi) return false;
-    }
-
-    return true;
-  });
-}, [
-  serviciosConEstado,
-  busquedaActiva,
-  categoriaActiva,
-  etiquetaActiva,
-  soloMisPreferencias,
-  interesesUsuario,
-]);
+  
   const pasoCarrusel = esMovil
     ? typeof window !== 'undefined'
       ? window.innerWidth - 20
@@ -478,37 +460,7 @@ const Inicio = () => {
     transition: 'all 0.18s ease',
   });
 
-  const serviciosConEstado = useMemo(() => {
-  return [...servicios]
-    .map((srv) => {
-      const estadoRaw = String(srv.estado || 'Activo').trim().toLowerCase();
-      let estadoEtiqueta = 'Activo';
-      if (estadoRaw.includes('mantenimiento')) {
-        estadoEtiqueta = 'En mantenimiento';
-      } else if (
-        estadoRaw.includes('desactivado') ||
-        estadoRaw.includes('inactivo') ||
-        estadoRaw.includes('pausado')
-      ) {
-        estadoEtiqueta = 'Desactivado';
-      }
-
-      const noDisponible = estadoEtiqueta !== 'Activo';
-      const { score, esParaTi } = calcularPuntajeRecomendacion(
-        srv,
-        interesesUsuario
-      );
-
-      return {
-        ...srv,
-        estadoNormalizado: estadoEtiqueta,
-        noDisponible,
-        _score: score,
-        esParaTi,
-      };
-    })
-    .sort((a, b) => b._score - a._score);
-}, [servicios, interesesUsuario]);
+  
 
 
   const renderTarjetaServicio = (servicio) => {

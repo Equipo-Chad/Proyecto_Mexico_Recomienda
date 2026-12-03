@@ -210,6 +210,18 @@ export default function DetalleServicio() {
           Number.isFinite(latRaw) &&
           Number.isFinite(lngRaw) &&
           !(latRaw === 0 && lngRaw === 0);
+        const estadoRaw = String(data.estado || "Activo").trim().toLowerCase();
+        let estadoNormalizado = "Activo";
+        if (estadoRaw.includes("mantenimiento")) {
+          estadoNormalizado = "En mantenimiento";
+        } else if (
+          estadoRaw.includes("desactivado") ||
+          estadoRaw.includes("inactivo") ||
+          estadoRaw.includes("pausado")
+        ) {
+          estadoNormalizado = "Desactivado";
+        }
+        const noDisponible = estadoNormalizado !== "Activo";
 
         setServicio({
           id: data.id || data.id_servicio || id,
@@ -237,6 +249,8 @@ export default function DetalleServicio() {
           ],
           cupoMaximo: data.cupoMaximo || data.limite_carga || "Cupo estándar",
           limite_carga: Number.isFinite(cupoNum) && cupoNum > 0 ? cupoNum : null,
+          estado: estadoNormalizado,
+          noDisponible,
         });
         setCargando(false);
       })
@@ -698,14 +712,28 @@ export default function DetalleServicio() {
 
           <button
             type="button"
-            onClick={() => setMostrarPagos((prev) => !prev)}
-            className="btn-reservar-servicio"
+            disabled={servicio?.noDisponible}
+            onClick={() => {
+              if (servicio?.noDisponible) return;
+              setMostrarPagos(true);
+            }}
           >
-            {mostrarPagos ? "Ocultar Métodos de Pago" : "Reservar y Pagar"}
+            {servicio?.noDisponible ? `Servicio ${servicio.estado}` : "Reservar ahora"}
           </button>
         </div>
-
-        {mostrarPagos && (
+              {servicio?.noDisponible && (
+          <div className="detalle-aviso-no-disponible">
+            <strong>
+              {servicio.estado === "En mantenimiento"
+                ? "🛠️ Este servicio está en mantenimiento"
+                : "⛔ Este servicio está desactivado"}
+            </strong>
+            <p>
+              Por el momento no se pueden realizar reservaciones para esta experiencia.
+            </p>
+          </div>
+        )}
+       {mostrarPagos && !servicio?.noDisponible && (
           <MetodosPago servicio={servicio} usuarioId={usuarioId} />
         )}
 

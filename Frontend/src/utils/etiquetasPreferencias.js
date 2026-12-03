@@ -40,6 +40,36 @@ export const ETIQUETAS_TODAS = [
   { id: "hospedaje_general", etiqueta: "Hospedaje Sustentable", emoji: "⛺", nivel: "general", familia: "hospedaje", palabrasClave: ["hospedaje", "alojamiento", "estancia", "descanso"] },
   { id: "historia", etiqueta: "Historia & Patrimonio", emoji: "🏛️", nivel: "general", familia: "historia", palabrasClave: ["historia", "historico", "patrimonio", "cultural", "museo"] },
   { id: "wellness", etiqueta: "Bienestar & Relajación", emoji: "💆", nivel: "general", familia: "bienestar", palabrasClave: ["bienestar", "relajacion", "descanso", "spa", "salud"] },
+
+  // =========================================================
+  // NIVEL 3: ETIQUETAS COTIDIANAS, DIRECTAS Y POPULARES
+  // =========================================================
+  { id: "natacion_simple", etiqueta: "Natación", emoji: "🏊", nivel: "general", familia: "naturaleza", palabrasClave: ["natacion", "nadar", "alberca", "rio", "cenote", "agua"] },
+  { id: "montanas", etiqueta: "Montañas", emoji: "⛰️", nivel: "general", familia: "naturaleza", palabrasClave: ["montana", "montanas", "cerro", "mirador", "sierra", "cumbre"] },
+  { id: "playa", etiqueta: "Playa", emoji: "🏖️", nivel: "general", familia: "naturaleza", palabrasClave: ["playa", "mar", "costa", "arena", "oleaje", "bahia"] },
+  { id: "bosque", etiqueta: "Bosque", emoji: "🌲", nivel: "general", familia: "naturaleza", palabrasClave: ["bosque", "arboles", "pinos", "selva", "aire libre"] },
+  { id: "cascadas", etiqueta: "Cascadas", emoji: "💦", nivel: "general", familia: "naturaleza", palabrasClave: ["cascada", "cascadas", "salto", "agua", "poza", "rio"] },
+  { id: "rios_lagunas", etiqueta: "Ríos & Lagunas", emoji: "🏞️", nivel: "general", familia: "naturaleza", palabrasClave: ["rio", "rios", "laguna", "lago", "manantial", "agua"] },
+  { id: "caminata", etiqueta: "Caminata", emoji: "🚶", nivel: "general", familia: "aventura", palabrasClave: ["caminata", "caminar", "paseo", "recorrido", "sendero"] },
+  { id: "bicicleta", etiqueta: "Bicicleta", emoji: "🚲", nivel: "general", familia: "aventura", palabrasClave: ["bicicleta", "bici", "rodada", "ciclismo", "paseo en bici"] },
+  { id: "comida", etiqueta: "Comida", emoji: "🍽️", nivel: "general", familia: "gastronomia", palabrasClave: ["comida", "comer", "restaurante", "fonda", "platillos", "alimentos"] },
+  { id: "hamburguesas", etiqueta: "Hamburguesas", emoji: "🍔", nivel: "particular", familia: "gastronomia", palabrasClave: ["hamburguesa", "hamburguesas", "burger", "carne", "papas", "grill"] },
+  { id: "tacos", etiqueta: "Tacos", emoji: "🌮", nivel: "particular", familia: "gastronomia", palabrasClave: ["taco", "tacos", "taqueria", "pastor", "suadero", "barbacoa", "carnitas"] },
+  { id: "antojitos", etiqueta: "Antojitos Mexicanos", emoji: "🫔", nivel: "particular", familia: "gastronomia", palabrasClave: ["antojitos", "quesadillas", "sopes", "gorditas", "tamales", "elotes", "garnachas"] },
+  { id: "mariscos", etiqueta: "Mariscos", emoji: "🦐", nivel: "particular", familia: "gastronomia", palabrasClave: ["mariscos", "pescado", "ceviche", "camaron", "coctel", "aguachile"] },
+  { id: "cafe", etiqueta: "Café", emoji: "☕", nivel: "general", familia: "gastronomia", palabrasClave: ["cafe", "cafeteria", "espresso", "pan", "desayuno", "merienda"] },
+  { id: "postres", etiqueta: "Postres & Panadería", emoji: "🍰", nivel: "particular", familia: "gastronomia", palabrasClave: ["postre", "postres", "pan", "panaderia", "nieve", "helado", "dulces"] },
+  { id: "bebidas", etiqueta: "Bebidas Artesanales", emoji: "🍹", nivel: "particular", familia: "gastronomia", palabrasClave: ["bebida", "bebidas", "mezcal", "pulque", "cerveza artesanal", "aguas frescas"] },
+  { id: "pueblos_magicos", etiqueta: "Pueblos Mágicos", emoji: "🏘️", nivel: "general", familia: "cultura", palabrasClave: ["pueblo magico", "pueblos magicos", "pueblo", "centro", "plaza", "kiosco"] },
+  { id: "artesanias", etiqueta: "Artesanías", emoji: "🧺", nivel: "general", familia: "cultura", palabrasClave: ["artesania", "artesanias", "hecho a mano", "recuerdos", "mercado"] },
+  { id: "talleres", etiqueta: "Talleres", emoji: "🛠️", nivel: "general", familia: "cultura", palabrasClave: ["taller", "talleres", "aprender", "clase", "curso", "manualidades"] },
+  { id: "museos", etiqueta: "Museos", emoji: "🖼️", nivel: "general", familia: "historia", palabrasClave: ["museo", "museos", "galeria", "historia", "exposicion"] },
+  { id: "fotografia", etiqueta: "Fotografía", emoji: "📸", nivel: "general", familia: "cultura", palabrasClave: ["foto", "fotografia", "paisaje", "mirador", "retrato"] },
+  { id: "cabanas_simple", etiqueta: "Cabañas", emoji: "🛖", nivel: "general", familia: "hospedaje", palabrasClave: ["cabana", "cabanas", "hospedaje", "dormir", "fin de semana"] },
+  { id: "hotel_eco", etiqueta: "Hotel & Posada", emoji: "🏨", nivel: "general", familia: "hospedaje", palabrasClave: ["hotel", "posada", "habitacion", "hospedaje", "estancia"] },
+  { id: "familiar", etiqueta: "Plan Familiar", emoji: "👨‍👩‍👧‍👦", nivel: "general", familia: "bienestar", palabrasClave: ["familia", "familiar", "ninos", "todos", "convivencia"] },
+  { id: "parejas", etiqueta: "Escapada en Pareja", emoji: "💑", nivel: "general", familia: "bienestar", palabrasClave: ["pareja", "romantico", "cena", "escapada", "aniversario"] },
+  { id: "pet_friendly", etiqueta: "Pet Friendly", emoji: "🐶", nivel: "general", familia: "bienestar", palabrasClave: ["perro", "mascota", "mascotas", "pet friendly", "animales"] },
 ];
 
 export const ETIQUETAS_PARTICULARES = ETIQUETAS_TODAS.filter((e) => e.nivel === "particular");

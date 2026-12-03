@@ -303,49 +303,55 @@ const Inicio = () => {
     soloMisPreferencias;
 
   const serviciosFiltrados = useMemo(() => {
-    const q = normalizarTexto(busquedaActiva);
-    const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase);
+  const q = normalizarTexto(busquedaActiva);
+  const esBusquedaExplicita = Boolean(q);
+  const interesesLimpios = interesesUsuario.map(limpiarEtiquetaBase);
 
-    return serviciosRecomendados.filter((srv) => {
-      if (q) {
-        const coincideTexto =
-          normalizarTexto(srv.titulo).includes(q) ||
-          normalizarTexto(srv.ubicacion).includes(q) ||
-          normalizarTexto(srv.descripcion).includes(q) ||
-          normalizarTexto(srv.categoria).includes(q) ||
-          (srv.etiquetas || []).some((t) => normalizarTexto(t).includes(q));
-        if (!coincideTexto) return false;
+  return serviciosConEstado.filter((srv) => {
+    // Oculta mantenimiento/desactivados salvo que se busque explícitamente por texto
+    if (srv.noDisponible && !esBusquedaExplicita) {
+      return false;
+    }
+
+    if (q) {
+      const coincideTexto =
+        normalizarTexto(srv.titulo).includes(q) ||
+        normalizarTexto(srv.ubicacion).includes(q) ||
+        normalizarTexto(srv.descripcion).includes(q) ||
+        normalizarTexto(srv.categoria).includes(q) ||
+        normalizarTexto(srv.estadoNormalizado).includes(q) ||
+        (srv.etiquetas || []).some((t) => normalizarTexto(t).includes(q));
+      if (!coincideTexto) return false;
+    }
+
+    if (categoriaActiva !== 'Todas') {
+      if (normalizarTexto(srv.categoria) !== normalizarTexto(categoriaActiva)) {
+        return false;
       }
+    }
 
-      if (categoriaActiva !== 'Todas') {
-        if (normalizarTexto(srv.categoria) !== normalizarTexto(categoriaActiva)) {
-          return false;
-        }
-      }
+    if (etiquetaActiva) {
+      const target = limpiarEtiquetaBase(etiquetaActiva);
+      const tieneTag = (srv.etiquetas || []).some((t) =>
+        limpiarEtiquetaBase(t).includes(target)
+      );
+      if (!tieneTag) return false;
+    }
 
-      if (etiquetaActiva) {
-        const target = limpiarEtiquetaBase(etiquetaActiva);
-        const tieneTag = (srv.etiquetas || []).some((t) =>
-          limpiarEtiquetaBase(t).includes(target)
-        );
-        if (!tieneTag) return false;
-      }
+    if (soloMisPreferencias && interesesLimpios.length > 0) {
+      if (!srv.esParaTi) return false;
+    }
 
-      if (soloMisPreferencias && interesesLimpios.length > 0) {
-        if (!srv.esParaTi) return false;
-      }
-
-      return true;
-    });
-  }, [
-    serviciosRecomendados,
-    busquedaActiva,
-    categoriaActiva,
-    etiquetaActiva,
-    soloMisPreferencias,
-    interesesUsuario,
-  ]);
-
+    return true;
+  });
+}, [
+  serviciosConEstado,
+  busquedaActiva,
+  categoriaActiva,
+  etiquetaActiva,
+  soloMisPreferencias,
+  interesesUsuario,
+]);
   const pasoCarrusel = esMovil
     ? typeof window !== 'undefined'
       ? window.innerWidth - 20
@@ -386,7 +392,7 @@ const Inicio = () => {
       behavior: 'smooth',
     });
   };
-
+  
   const iniciarArrastre = (e) => {
     const el = visorCarruselRef.current;
     if (!el) return;
@@ -426,10 +432,11 @@ const Inicio = () => {
     setSoloMisPreferencias(false);
   };
 
-  const verDetalle = (id) => {
-    if (hasDraggedRef.current) return;
-    navigate(`/servicio/${id}`);
-  };
+  const verDetalle = (servicio) => {
+  if (hasDraggedRef.current) return;
+  if (servicio?.noDisponible) return;
+  navigate(`/servicio/${servicio.id}`);
+};
 
   const enviarFormularioIA = (e) => {
     e.preventDefault();
@@ -471,11 +478,48 @@ const Inicio = () => {
     transition: 'all 0.18s ease',
   });
 
-  const renderTarjetaServicio = (servicio) => (
+  const serviciosConEstado = useMemo(() => {
+  return [...servicios]
+    .map((srv) => {
+      const estadoRaw = String(srv.estado || 'Activo').trim().toLowerCase();
+      let estadoEtiqueta = 'Activo';
+      if (estadoRaw.includes('mantenimiento')) {
+        estadoEtiqueta = 'En mantenimiento';
+      } else if (
+        estadoRaw.includes('desactivado') ||
+        estadoRaw.includes('inactivo') ||
+        estadoRaw.includes('pausado')
+      ) {
+        estadoEtiqueta = 'Desactivado';
+      }
+
+      const noDisponible = estadoEtiqueta !== 'Activo';
+      const { score, esParaTi } = calcularPuntajeRecomendacion(
+        srv,
+        interesesUsuario
+      );
+
+      return {
+        ...srv,
+        estadoNormalizado: estadoEtiqueta,
+        noDisponible,
+        _score: score,
+        esParaTi,
+      };
+    })
+    .sort((a, b) => b._score - a._score);
+}, [servicios, interesesUsuario]);
+
+
+  const renderTarjetaServicio = (servicio) => {
+  const bloqueado = Boolean(servicio.noDisponible);
+
+  return (
     <div
       key={servicio.id}
-      className="tarjeta-carrusel"
-      onClick={() => verDetalle(servicio.id)}
+      className={`tarjeta-carrusel ${bloqueado ? 'tarjeta-no-disponible' : ''}`}
+      aria-disabled={bloqueado}
+      onClick={() => verDetalle(servicio)}
     >
       <div style={{ position: 'relative', width: '100%' }}>
         <img
@@ -488,23 +532,38 @@ const Inicio = () => {
             e.currentTarget.src = IMAGEN_FALLBACK;
           }}
         />
-        {servicio.esParaTi && (
+
+        {bloqueado ? (
           <span
-            style={{
-              position: 'absolute',
-              top: '10px',
-              left: '10px',
-              backgroundColor: 'rgba(31, 78, 61, 0.92)',
-              color: '#FAF7F2',
-              fontSize: '0.74rem',
-              fontWeight: 700,
-              padding: '4px 10px',
-              borderRadius: '999px',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
-            }}
+            className={`badge-estado-servicio ${
+              servicio.estadoNormalizado === 'En mantenimiento'
+                ? 'estado-mantenimiento'
+                : 'estado-desactivado'
+            }`}
           >
-            ✨ Para ti
+            {servicio.estadoNormalizado === 'En mantenimiento'
+              ? '🛠️ En mantenimiento'
+              : '⛔ Desactivado'}
           </span>
+        ) : (
+          servicio.esParaTi && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '10px',
+                left: '10px',
+                backgroundColor: 'rgba(31, 78, 61, 0.92)',
+                color: '#FAF7F2',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                padding: '4px 10px',
+                borderRadius: '999px',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
+              }}
+            >
+              ✨ Para ti
+            </span>
+          )
         )}
       </div>
 
@@ -517,6 +576,14 @@ const Inicio = () => {
         <p className="titulo-servicio">{servicio.titulo}</p>
 
         <p className="descripcion-servicio">{servicio.descripcion}</p>
+
+        {bloqueado && (
+          <p className="aviso-estado-bloqueo">
+            {servicio.estadoNormalizado === 'En mantenimiento'
+              ? 'En mantenimiento — No disponible para reservar ni ver detalles.'
+              : 'Desactivado — No disponible para reservar ni ver detalles.'}
+          </p>
+        )}
 
         <div className="meta-servicio-tarjeta">
           <span className="chip-cupo-tarjeta">
@@ -535,6 +602,7 @@ const Inicio = () => {
       </div>
     </div>
   );
+};
 
   return (
     <div className="inicio-contenedor">

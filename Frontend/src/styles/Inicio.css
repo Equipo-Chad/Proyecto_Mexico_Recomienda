@@ -1245,3 +1245,45 @@
     height: auto !important;
   }
 }
+
+.tarjeta-carrusel.tarjeta-no-disponible {
+  opacity: 0.72;
+  cursor: not-allowed;
+  filter: grayscale(35%);
+}
+
+.tarjeta-carrusel.tarjeta-no-disponible:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.badge-estado-servicio {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.badge-estado-servicio.estado-mantenimiento {
+  background-color: #c86d3b;
+}
+
+.badge-estado-servicio.estado-desactivado {
+  background-color: #5c6660;
+}
+
+.aviso-estado-bloqueo {
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8a3b12;
+  background-color: #fff3eb;
+  border: 1px solid #f3c6ab;
+}

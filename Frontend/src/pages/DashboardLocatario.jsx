@@ -16,13 +16,49 @@ import {
   Check,
   X,
   Leaf,
+  Menu,
   Heart,
   Star,
 } from 'lucide-react';
 import '../styles/DashboardLocatario.css';
+import '../styles/HeaderTurista.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
 import EstrellasReputacion from './EstrellasReputacion';
 import SelectorMapa from './SelectorMapa';
+
+
+const BanderaMX = ({ ancho = 34 }) => (
+  <svg
+    width={ancho}
+    height={Math.round(ancho * 0.7)}
+    viewBox="0 0 30 21"
+    role="img"
+    aria-label="México"
+    style={{
+      display: 'block',
+      borderRadius: 4,
+      boxShadow: '0 2px 6px rgba(0,0,0,0.22)',
+    }}
+  >
+    <rect width="10" height="21" fill="#006847" />
+    <rect x="10" width="10" height="21" fill="#ffffff" />
+    <rect x="20" width="10" height="21" fill="#ce1126" />
+    <circle cx="15" cy="10.5" r="2.6" fill="#a97c2f" opacity="0.85" />
+  </svg>
+);
+
+const PARTICULAS_LOC = [
+  { x: '6%',  s: '3px', t: '9s',  d: '0s' },
+  { x: '17%', s: '2px', t: '12s', d: '2s' },
+  { x: '31%', s: '4px', t: '10s', d: '4s' },
+  { x: '47%', s: '2px', t: '13s', d: '1s' },
+  { x: '60%', s: '3px', t: '9s',  d: '5s' },
+  { x: '72%', s: '4px', t: '11s', d: '3s' },
+  { x: '84%', s: '2px', t: '12s', d: '6s' },
+  { x: '93%', s: '3px', t: '10s', d: '2.5s' },
+];
+
+const RUTA_AVION_LOC = 'M -40 70 C 200 -10, 440 10, 620 80 S 830 165, 920 150';
 
 const CATEGORIAS_SERVICIO = [
   'Hospedaje',
@@ -986,14 +1022,110 @@ const DashboardLocatario = () => {
     );
   };
 
+  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add('con-barra-locatario');
+    return () => {
+      document.body.classList.remove('con-barra-locatario');
+      document.body.classList.remove('barra-locatario-abierta');
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('barra-locatario-abierta', menuAbierto);
+    if (!menuAbierto) return undefined;
+
+    const alPresionar = (e) => {
+      if (e.key === 'Escape') setMenuAbierto(false);
+    };
+    window.addEventListener('keydown', alPresionar);
+    return () => window.removeEventListener('keydown', alPresionar);
+  }, [menuAbierto]);
+
+  const seleccionarSeccion = (id) => {
+    irASeccion(id);
+    setMenuAbierto(false);
+  };
+
+  const encabezadosSeccion = {
+    resumen: {
+      eyebrow: 'TU ESPACIO DE ANFITRIÓN',
+      titulo: `¡Hola, ${primerNombre}!`,
+      subtitulo:
+        'Gestiona tus experiencias comunitarias, atiende reservas y conecta con viajeros.',
+    },
+    servicios: {
+      eyebrow: 'CATÁLOGO DEL LOCATARIO',
+      titulo: 'Mis servicios',
+      subtitulo: `${
+        servicios.length === 1
+          ? '1 servicio publicado.'
+          : `${servicios.length} servicios publicados.`
+      } Edita precios, fotos, ubicación o elimina cuando lo necesites.`,
+    },
+    favoritos: {
+      eyebrow: 'PREFERENCIAS Y POPULARIDAD',
+      titulo: 'Favoritos',
+      subtitulo:
+        'Los servicios que guardaste y los tuyos que más buscan los turistas.',
+    },
+    reservas: {
+      eyebrow: 'GESTIÓN DE SOLICITUDES',
+      titulo: 'Reservas',
+      subtitulo: `${
+        reservas.length === 1
+          ? '1 reserva recibida.'
+          : `${reservas.length} reservas recibidas.`
+      } Confirma o cancela cada solicitud desde aquí.`,
+    },
+    mensajes: {
+      eyebrow: 'ATENCIÓN A VIAJEROS',
+      titulo: 'Mensajes',
+      subtitulo:
+        conversaciones.length === 1
+          ? '1 turista te ha escrito directamente.'
+          : `${conversaciones.length} turistas te han escrito directamente.`,
+    },
+  };
+
+  const infoHeader = encabezadosSeccion[seccion] || encabezadosSeccion.resumen;
+
   /* ---------- Render ---------- */
 
   return (
     <div className="loc-shell">
-      <aside className="loc-sidebar">
+      {/* Barra superior fija en móvil / tablet pequeña */}
+      <header className="loc-topbar">
+        <button
+          type="button"
+          className="loc-hamburguesa"
+          aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuAbierto}
+          onClick={() => setMenuAbierto((v) => !v)}
+        >
+          {menuAbierto ? <X size={20} /> : <Menu size={20} />}
+        </button>
+
+        <strong className="loc-topbar-titulo">
+          {'🌿 Mexico Recomienda · Locatario'}
+        </strong>
+      </header>
+
+      {/* Fondo oscuro detrás del menú lateral móvil */}
+      <div
+        className={`loc-overlay ${menuAbierto ? 'loc-overlay--visible' : ''}`}
+        onClick={() => setMenuAbierto(false)}
+        aria-hidden="true"
+      />
+
+      {/* Barra lateral verde esmeralda estilo Panel Turista */}
+      <aside
+        className={`loc-sidebar ${menuAbierto ? 'loc-sidebar--abierta' : ''}`}
+      >
         <div className="loc-marca">
           <span className="loc-marca-icono" aria-hidden="true">
-            <Leaf size={20} />
+            <Leaf size={24} />
           </span>
           <div>
             <strong>Mexico Recomienda</strong>
@@ -1001,7 +1133,18 @@ const DashboardLocatario = () => {
           </div>
         </div>
 
+        <div className="loc-perfil-card">
+          <span className="loc-avatar" aria-hidden="true">
+            {inicial}
+          </span>
+          <div className="loc-perfil-datos">
+            <span className="loc-perfil-label">TU ESPACIO · LOCATARIO</span>
+            <strong>{usuario.nombre}</strong>
+          </div>
+        </div>
+
         <nav className="loc-nav" aria-label="Secciones del panel">
+          <span className="loc-nav-titulo">NAVEGACIÓN</span>
           {SECCIONES.map(({ id, etiqueta, Icono }) => {
             const activa = seccion === id;
             const cuenta = insignias[id];
@@ -1011,9 +1154,11 @@ const DashboardLocatario = () => {
                 type="button"
                 className={`loc-nav-item ${activa ? 'loc-nav-item--activa' : ''}`}
                 aria-current={activa ? 'page' : undefined}
-                onClick={() => irASeccion(id)}
+                onClick={() => seleccionarSeccion(id)}
               >
-                <Icono size={18} aria-hidden="true" />
+                <span className="loc-nav-icono" aria-hidden="true">
+                  <Icono size={16} />
+                </span>
                 <span>{etiqueta}</span>
                 {cuenta > 0 && <span className="loc-nav-cuenta">{cuenta}</span>}
               </button>
@@ -1021,35 +1166,39 @@ const DashboardLocatario = () => {
           })}
         </nav>
 
-        <button
-          type="button"
-          className="loc-publicar"
-          onClick={() => navigate('/nuevo-servicio')}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Publicar servicio
-        </button>
-
         <div className="loc-pie-sidebar">
-          <div className="loc-usuario">
-            <span className="loc-avatar" aria-hidden="true">
-              {inicial}
-            </span>
-            <div>
-              <strong>{usuario.nombre}</strong>
-              <small>Locatario</small>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="loc-publicar"
+            onClick={() => {
+              setMenuAbierto(false);
+              navigate('/nuevo-servicio');
+            }}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Publicar servicio
+          </button>
 
           <button
             type="button"
-            className="loc-enlace"
-            onClick={() => navigate('/inicio')}
+            className="loc-btn-turistas"
+            onClick={() => {
+              setMenuAbierto(false);
+              navigate('/inicio');
+            }}
           >
             <Compass size={16} aria-hidden="true" />
             Ver sitio de turistas
           </button>
-          <button type="button" className="loc-enlace" onClick={cerrarSesion}>
+
+          <button
+            type="button"
+            className="loc-btn-salir"
+            onClick={() => {
+              setMenuAbierto(false);
+              cerrarSesion();
+            }}
+          >
             <LogOut size={16} aria-hidden="true" />
             Salir
           </button>
@@ -1057,47 +1206,226 @@ const DashboardLocatario = () => {
       </aside>
 
       <main className="loc-main">
-        {seccion === 'resumen' && (
-          <>
-            <header className="loc-encabezado">
-              <div>
-                <h1>Hola, {primerNombre}</h1>
-                <p>Así van tus servicios hoy.</p>
-              </div>
-              <EstrellasReputacion
-                puntaje={servicios.length > 0 ? usuario.reputacion : 0}
-              />
-            </header>
+        {/* Encabezado animado idéntico al Panel del Turista */}
+        <section className="viaje-header">
+          <div className="viaje-header-bg" aria-hidden="true"></div>
+          <div className="viaje-header-degradado" aria-hidden="true"></div>
+          <div className="viaje-header-grid" aria-hidden="true"></div>
+          <div className="viaje-header-aro" aria-hidden="true"></div>
+          <div className="viaje-header-brillo" aria-hidden="true"></div>
 
-            <div className="loc-cifras">
-              <div className="loc-cifra">
-                <strong>{serviciosActivos}</strong>
-                <span>Servicios activos</span>
-              </div>
-              <div className="loc-cifra">
-                <strong>{reservasPendientes.length}</strong>
-                <span>Reservas por atender</span>
-              </div>
-              <div className="loc-cifra">
-                <strong>{conversaciones.length}</strong>
-                <span>Conversaciones</span>
-              </div>
-              <div className="loc-cifra">
-                <strong>${formatearMonto(montoConfirmado)}</strong>
-                <span>En reservas confirmadas</span>
+          {PARTICULAS_LOC.map((p, i) => (
+            <span
+              key={i}
+              className="viaje-particula"
+              aria-hidden="true"
+              style={{
+                '--x': p.x,
+                '--s': p.s,
+                '--t': p.t,
+                '--d': p.d,
+              }}
+            ></span>
+          ))}
+
+          <span className="viaje-hoja viaje-hoja-1" aria-hidden="true">{'🌿'}</span>
+          <span className="viaje-hoja viaje-hoja-2" aria-hidden="true">{'🍃'}</span>
+
+          <svg
+            className="viaje-ruta"
+            viewBox="0 0 1200 300"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="viajeGradRuta"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="920"
+                y2="0"
+              >
+                <stop offset="0" stopColor="#53e6c0" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#53e6c0" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#00df86" />
+              </linearGradient>
+            </defs>
+
+            <path className="viaje-ruta-base" d={RUTA_AVION_LOC} />
+            <path
+              className="viaje-ruta-trazo"
+              d={RUTA_AVION_LOC}
+              pathLength="1"
+            />
+            <circle className="viaje-destino-pulso" cx="920" cy="150" r="6" />
+            <circle className="viaje-destino-punto" cx="920" cy="150" r="4" />
+
+            <g className="viaje-avion" opacity="0">
+              <g transform="scale(1.6)">
+                <path
+                  className="viaje-avion-forma"
+                  d="M14 0 L4 -3 L-2 -12 L-6 -12 L-3 -2 L-10 -2 L-13 -6 L-16 -6 L-14 0 L-16 6 L-13 6 L-10 2 L-3 2 L-6 12 L-2 12 L4 3 Z"
+                />
+              </g>
+
+              <animateMotion
+                dur="9s"
+                repeatCount="indefinite"
+                rotate="auto"
+                calcMode="linear"
+                keyPoints="0;1;1"
+                keyTimes="0;0.88;1"
+                path={RUTA_AVION_LOC}
+              />
+
+              <animate
+                attributeName="opacity"
+                dur="9s"
+                repeatCount="indefinite"
+                values="0;1;1;0;0"
+                keyTimes="0;0.04;0.86;0.92;1"
+              />
+            </g>
+          </svg>
+
+          <div className="viaje-contenido">
+            <span className="viaje-eyebrow">{infoHeader.eyebrow}</span>
+            <h1 className="viaje-titulo">{infoHeader.titulo}</h1>
+            <p className="viaje-subtitulo">{infoHeader.subtitulo}</p>
+          </div>
+
+          <div className="viaje-badge">
+            <div className="viaje-badge-fila">
+              <BanderaMX ancho={34} />
+              <div>
+                <small>ANFITRIÓN VERIFICADO</small>
+                <strong>México Recomienda</strong>
               </div>
             </div>
 
+            <div className="viaje-badge-eco loc-badge-reputacion">
+              <EstrellasReputacion
+                puntaje={servicios.length > 0 ? usuario.reputacion : 0}
+              />
+            </div>
+          </div>
+        </section>
+
+        {seccion === 'resumen' && (
+          <>
+            {/* Hero compacto estilo Turista adaptado al Locatario */}
+            <section className="viaje-hero">
+              <div className="viaje-hero-aro viaje-hero-aro-1" aria-hidden="true"></div>
+              <div className="viaje-hero-aro viaje-hero-aro-2" aria-hidden="true"></div>
+
+              <div className="viaje-hero-contenido">
+                <span className="viaje-hero-tag">
+                  {'✦ MÉXICO · TURISMO SUSTENTABLE'}
+                </span>
+
+                <h2 className="viaje-hero-titulo">
+                  Tus experiencias locales
+                  <br />
+                  impulsan tu comunidad.
+                </h2>
+
+                <p className="viaje-hero-texto">
+                  Publica nuevos servicios turísticos, actualiza tarifas y
+                  ubicación en el mapa y responde rápido a los viajeros.
+                </p>
+
+                <button
+                  type="button"
+                  className="viaje-hero-boton"
+                  onClick={() => navigate('/nuevo-servicio')}
+                >
+                  Publicar nuevo servicio
+                  <span>{'→'}</span>
+                </button>
+              </div>
+
+              <div className="viaje-hero-pista" aria-hidden="true">
+                <p className="viaje-hero-pista-texto">
+                  Sigue bajando para gestionar
+                </p>
+                <div className="viaje-hero-pista-flecha">{'↓'}</div>
+              </div>
+            </section>
+
+            {/* Tarjetas de métricas rápidas */}
+            <section className="loc-stats-grid" aria-label="Indicadores del locatario">
+              <button
+                type="button"
+                className="loc-stat-card"
+                onClick={() => seleccionarSeccion('servicios')}
+              >
+                <span className="loc-stat-icon loc-stat-icon--green" aria-hidden="true">
+                  <MapPinned size={22} />
+                </span>
+                <div className="loc-stat-texto">
+                  <span>Servicios activos</span>
+                  <strong>{serviciosActivos}</strong>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="loc-stat-card"
+                onClick={() => seleccionarSeccion('reservas')}
+              >
+                <span className="loc-stat-icon loc-stat-icon--blue" aria-hidden="true">
+                  <CalendarCheck size={22} />
+                </span>
+                <div className="loc-stat-texto">
+                  <span>Reservas por atender</span>
+                  <strong>{reservasPendientes.length}</strong>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="loc-stat-card"
+                onClick={() => seleccionarSeccion('mensajes')}
+              >
+                <span className="loc-stat-icon loc-stat-icon--neon" aria-hidden="true">
+                  <MessageCircle size={22} />
+                </span>
+                <div className="loc-stat-texto">
+                  <span>Conversaciones</span>
+                  <strong>{conversaciones.length}</strong>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="loc-stat-card"
+                onClick={() => seleccionarSeccion('reservas')}
+              >
+                <span className="loc-stat-icon loc-stat-icon--amber" aria-hidden="true">
+                  <Star size={22} />
+                </span>
+                <div className="loc-stat-texto">
+                  <span>En reservas confirmadas</span>
+                  <strong>${formatearMonto(montoConfirmado)}</strong>
+                </div>
+              </button>
+            </section>
+
+            {/* Paneles de actividad reciente */}
             <div className="loc-dos-col">
               <section className="loc-panel">
                 <div className="loc-panel-cabecera">
-                  <h2>Reservas por atender</h2>
+                  <div>
+                    <span className="loc-panel-kicker">SOLICITUDES</span>
+                    <h2>Reservas por atender</h2>
+                  </div>
                   <button
                     type="button"
                     className="loc-link"
-                    onClick={() => irASeccion('reservas')}
+                    onClick={() => seleccionarSeccion('reservas')}
                   >
-                    Ver todas
+                    {'Ver todas →'}
                   </button>
                 </div>
                 {renderListaReservas(
@@ -1108,13 +1436,16 @@ const DashboardLocatario = () => {
 
               <section className="loc-panel">
                 <div className="loc-panel-cabecera">
-                  <h2>Mensajes recientes</h2>
+                  <div>
+                    <span className="loc-panel-kicker">COMUNICACIÓN</span>
+                    <h2>Mensajes recientes</h2>
+                  </div>
                   <button
                     type="button"
                     className="loc-link"
-                    onClick={() => irASeccion('mensajes')}
+                    onClick={() => seleccionarSeccion('mensajes')}
                   >
-                    Ver todos
+                    {'Ver todos →'}
                   </button>
                 </div>
                 {conversaciones.length === 0 ? (
@@ -1133,18 +1464,20 @@ const DashboardLocatario = () => {
         )}
 
         {seccion === 'servicios' && (
-          <>
-            <header className="loc-encabezado">
+          <section className="loc-panel">
+            <div className="loc-panel-cabecera">
               <div>
-                <h1>Mis servicios</h1>
-                <p>
-                  {servicios.length === 1
-                    ? '1 servicio publicado.'
-                    : `${servicios.length} servicios publicados.`}{' '}
-                  Edita precios, fotos y ubicación cuando lo necesites.
-                </p>
+                <span className="loc-panel-kicker">ADMINISTRACIÓN</span>
+                <h2>Tus servicios publicados</h2>
               </div>
-            </header>
+              <button
+                type="button"
+                className="loc-btn loc-btn--primario loc-btn--chico"
+                onClick={() => navigate('/nuevo-servicio')}
+              >
+                <Plus size={15} aria-hidden="true" /> Nuevo servicio
+              </button>
+            </div>
 
             {cargandoServicios && (
               <p className="loc-muted">Cargando servicios registrados...</p>
@@ -1163,7 +1496,7 @@ const DashboardLocatario = () => {
                 </p>
                 <button
                   type="button"
-                  className="loc-btn loc-btn--naranja"
+                  className="loc-btn loc-btn--primario"
                   onClick={() => navigate('/nuevo-servicio')}
                 >
                   <Plus size={16} aria-hidden="true" /> Publicar servicio
@@ -1176,145 +1509,144 @@ const DashboardLocatario = () => {
                 {servicios.map(renderServicio)}
               </div>
             )}
-          </>
+          </section>
         )}
 
         {seccion === 'favoritos' && (
-          <>
-            <header className="loc-encabezado">
-              <div>
-                <h1>Favoritos</h1>
-                <p>
-                  Los servicios que guardaste y los tuyos que más buscan los
-                  turistas.
-                </p>
+          <div className="loc-favoritos">
+            <section
+              className="loc-panel fav-guardados"
+              aria-labelledby="fav-guardados"
+            >
+              <div className="loc-panel-cabecera">
+                <h2 id="fav-guardados" className="fav-titulo-panel">
+                  <span className="fav-icono-titulo" aria-hidden="true">
+                    <Heart size={16} fill="currentColor" />
+                  </span>
+                  Guardados por ti
+                </h2>
+                <span className="fav-contador">{favoritos.length}</span>
               </div>
-            </header>
 
-            <div className="loc-favoritos">
-              <section className="loc-panel fav-guardados" aria-labelledby="fav-guardados">
-                <div className="loc-panel-cabecera">
-                  <h2 id="fav-guardados" className="fav-titulo-panel">
-                    <span className="fav-icono-titulo" aria-hidden="true">
-                      <Heart size={16} fill="currentColor" />
-                    </span>
-                    Guardados por ti
-                  </h2>
-                  <span className="fav-contador">{favoritos.length}</span>
-                </div>
+              {errorFavoritos && <p className="loc-error">{errorFavoritos}</p>}
 
-                {errorFavoritos && <p className="loc-error">{errorFavoritos}</p>}
-
-                {cargandoFavoritos ? (
-                  <p className="loc-muted">Cargando tus favoritos...</p>
-                ) : favoritos.length === 0 && !errorFavoritos ? (
-                  <div className="fav-vacio">
-                    <span className="fav-vacio-icono" aria-hidden="true">
-                      <Heart size={26} />
-                    </span>
-                    <p className="loc-muted">
-                      Aún no guardas ningún servicio. Toca el corazón en la
-                      página de un servicio para verlo aquí.
-                    </p>
-                    <button
-                      type="button"
-                      className="loc-btn loc-btn--primario loc-btn--chico"
-                      onClick={() => navigate('/inicio')}
-                    >
-                      <Compass size={14} aria-hidden="true" /> Explorar servicios
-                    </button>
-                  </div>
-                ) : (
-                  <ul className="fav-lista">{favoritos.map(renderFavorito)}</ul>
-                )}
-              </section>
-
-              <section className="loc-panel fav-top" aria-labelledby="fav-frecuentados">
-                <div className="loc-panel-cabecera">
-                  <h2 id="fav-frecuentados">Lo que más buscan los turistas</h2>
-                  <Star size={20} className="fav-top-estrella" fill="currentColor" aria-hidden="true" />
-                </div>
-
-                <div className="fav-selector" role="group" aria-label="Ordenar mis servicios por">
-                  <button
-                    type="button"
-                    aria-pressed={criterioRanking === 'reservas'}
-                    className={criterioRanking === 'reservas' ? 'activo' : ''}
-                    onClick={() => setCriterioRanking('reservas')}
-                  >
-                    Más reservados
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={criterioRanking === 'calificacion'}
-                    className={criterioRanking === 'calificacion' ? 'activo' : ''}
-                    onClick={() => setCriterioRanking('calificacion')}
-                  >
-                    Mejor calificados
-                  </button>
-                </div>
-
-                {cargandoServicios || cargandoReservas ? (
-                  <p className="fav-top-texto">Calculando tu ranking...</p>
-                ) : rankingServicios.length === 0 ? (
-                  <p className="fav-top-texto">
-                    Cuando publiques servicios y los turistas los reserven o
-                    califiquen, aquí verás cuáles destacan.
+              {cargandoFavoritos ? (
+                <p className="loc-muted">Cargando tus favoritos...</p>
+              ) : favoritos.length === 0 && !errorFavoritos ? (
+                <div className="fav-vacio">
+                  <span className="fav-vacio-icono" aria-hidden="true">
+                    <Heart size={26} />
+                  </span>
+                  <p className="loc-muted">
+                    Aún no guardas ningún servicio. Toca el corazón en la
+                    página de un servicio para verlo aquí.
                   </p>
-                ) : (
-                  <ol className="fav-ranking">{rankingServicios.map(renderRanking)}</ol>
-                )}
-              </section>
-            </div>
-          </>
+                  <button
+                    type="button"
+                    className="loc-btn loc-btn--primario loc-btn--chico"
+                    onClick={() => navigate('/inicio')}
+                  >
+                    <Compass size={14} aria-hidden="true" /> Explorar servicios
+                  </button>
+                </div>
+              ) : (
+                <ul className="fav-lista">{favoritos.map(renderFavorito)}</ul>
+              )}
+            </section>
+
+            <section
+              className="loc-panel fav-top"
+              aria-labelledby="fav-frecuentados"
+            >
+              <div className="loc-panel-cabecera">
+                <h2 id="fav-frecuentados">Lo que más buscan los turistas</h2>
+                <Star
+                  size={20}
+                  className="fav-top-estrella"
+                  fill="currentColor"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div
+                className="fav-selector"
+                role="group"
+                aria-label="Ordenar mis servicios por"
+              >
+                <button
+                  type="button"
+                  aria-pressed={criterioRanking === 'reservas'}
+                  className={criterioRanking === 'reservas' ? 'activo' : ''}
+                  onClick={() => setCriterioRanking('reservas')}
+                >
+                  Más reservados
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={criterioRanking === 'calificacion'}
+                  className={criterioRanking === 'calificacion' ? 'activo' : ''}
+                  onClick={() => setCriterioRanking('calificacion')}
+                >
+                  Mejor calificados
+                </button>
+              </div>
+
+              {cargandoServicios || cargandoReservas ? (
+                <p className="fav-top-texto">Calculando tu ranking...</p>
+              ) : rankingServicios.length === 0 ? (
+                <p className="fav-top-texto">
+                  Cuando publiques servicios y los turistas los reserven o
+                  califiquen, aquí verás cuáles destacan.
+                </p>
+              ) : (
+                <ol className="fav-ranking">
+                  {rankingServicios.map(renderRanking)}
+                </ol>
+              )}
+            </section>
+          </div>
         )}
 
         {seccion === 'reservas' && (
-          <>
-            <header className="loc-encabezado">
+          <section className="loc-panel">
+            <div className="loc-panel-cabecera">
               <div>
-                <h1>Reservas</h1>
-                <p>
-                  {reservas.length === 1
-                    ? '1 reserva recibida.'
-                    : `${reservas.length} reservas recibidas.`}{' '}
-                  Confirma o cancela cada una desde aquí.
-                </p>
+                <span className="loc-panel-kicker">HISTORIAL</span>
+                <h2>Todas tus reservas</h2>
               </div>
-            </header>
-            <section className="loc-panel">
-              {renderListaReservas(
-                reservas,
-                'Aún no tienes reservas en tus servicios.'
-              )}
-            </section>
-          </>
+            </div>
+            {renderListaReservas(
+              reservas,
+              'Aún no tienes reservas en tus servicios.'
+            )}
+          </section>
         )}
 
         {seccion === 'mensajes' && (
-          <>
-            <header className="loc-encabezado">
+          <section className="loc-panel">
+            <div className="loc-panel-cabecera">
               <div>
-                <h1>Mensajes</h1>
-                <p>
-                  <Users size={15} className="loc-inline-icono" aria-hidden="true" />
-                  {conversaciones.length === 1
-                    ? ' 1 turista te ha escrito.'
-                    : ` ${conversaciones.length} turistas te han escrito.`}
-                </p>
+                <span className="loc-panel-kicker">BANDEJA DE ENTRADA</span>
+                <h2>
+                  <Users size={18} className="loc-inline-icono" aria-hidden="true" />{' '}
+                  Conversaciones con turistas
+                </h2>
               </div>
-            </header>
-            <section className="loc-panel">
-              {conversaciones.length === 0 ? (
-                <p className="loc-muted">Aún no tienes mensajes de turistas.</p>
-              ) : (
-                <div className="loc-lista">
-                  {conversaciones.map(renderConversacion)}
-                </div>
-              )}
-            </section>
-          </>
+            </div>
+            {conversaciones.length === 0 ? (
+              <p className="loc-muted">Aún no tienes mensajes de turistas.</p>
+            ) : (
+              <div className="loc-lista">
+                {conversaciones.map(renderConversacion)}
+              </div>
+            )}
+          </section>
         )}
+
+        <footer className="loc-dashboard-footer">
+          <span>{'🌿 México Recomienda'}</span>
+          <span>Panel de locatario · Turismo comunitario sustentable</span>
+        </footer>
       </main>
 
       {/* Modal completo para editar todos los campos del servicio */}

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { ServicioTuristico, Reporte, Comentario, Usuario } = require('../models');
+const { ServicioTuristico, Reporte, Comentario, Usuario, Reserva, Mensaje } = require('../models');
 const multer = require('multer');
 const { subirImagenAzure } = require('../utils/azureStorage');
 
@@ -555,6 +555,47 @@ router.post('/:id/comentarios/:idComentario/like', async (req, res) => {
   } catch (error) {
     console.error('Error al actualizar like del comentario:', error);
     return res.status(500).json({ error: 'Error al actualizar el like del comentario.' });
+  }
+});
+
+
+// Eliminar un servicio turístico y sus registros dependientes
+router.delete('/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'ID de servicio inválido.' });
+    }
+
+    const servicio = await ServicioTuristico.findByPk(id);
+    if (!servicio) {
+      return res.status(404).json({ error: 'Servicio no encontrado.' });
+    }
+
+    const idLocatarioReq = req.query?.id_locatario || req.body?.id_locatario;
+    if (idLocatarioReq && Number(servicio.id_locatario) !== Number(idLocatarioReq)) {
+      return res.status(403).json({ error: 'No tienes permiso para eliminar este servicio.' });
+    }
+
+    const idLocatario = servicio.id_locatario;
+
+    // Limpiar registros asociados para evitar errores de llave foránea en MySQL
+    for (const Modelo of [Reserva, Comentario, Reporte, Mensaje]) {
+      if (Modelo && Modelo.rawAttributes && Modelo.rawAttributes.id_servicio) {
+        await Modelo.destroy({ where: { id_servicio: id } });
+      }
+    }
+
+    await servicio.destroy();
+
+    if (typeof recalcularReputacionLocatario === 'function' && idLocatario) {
+      await recalcularReputacionLocatario(idLocatario);
+    }
+
+    return res.json({ mensaje: 'Servicio eliminado correctamente.', id_servicio: id });
+  } catch (error) {
+    console.error('Error al eliminar servicio:', error);
+    return res.status(500).json({ error: 'No se pudo eliminar el servicio.' });
   }
 });
 

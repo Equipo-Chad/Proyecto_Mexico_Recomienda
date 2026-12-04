@@ -1345,3 +1345,43 @@
   background-color: #fff3eb;
   border: 1px solid #f3c6ab;
 }
+
+/* Filtro gris para servicios no disponibles en búsqueda */
+.tarjeta-carrusel.tarjeta-no-disponible {
+  filter: grayscale(100%);
+  opacity: 0.72;
+  background-color: #f3f4f3;
+  cursor: not-allowed !important;
+  user-select: none;
+}
+
+.tarjeta-carrusel.tarjeta-no-disponible:hover {
+  transform: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Mantiene el badge legible sin perder su tono cálido */
+.badge-estado-locatario {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.badge-estado-locatario.estado-mantenimiento {
+  background-color: #FFF8DC;
+  color: #9A6700;
+  border: 1px solid #F0DF9B;
+}
+
+.badge-estado-locatario.estado-desactivado {
+  background-color: #ECEFED;
+  color: #4A5550;
+  border: 1px solid #CFD6D2;
+}

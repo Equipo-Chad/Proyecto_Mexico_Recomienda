@@ -159,6 +159,7 @@ const normalizarServicioBD = (item, index) => {
     rating: Number(
       item.calificacion_promedio ?? item.rating ?? defaultRef?.rating ?? 4.9
     ).toFixed(1),
+    estado: item.estado || 'Activo',
   };
 };
 
@@ -463,9 +464,15 @@ const Inicio = () => {
     setSoloMisPreferencias(false);
   };
 
-  const verDetalle = (servicio) => {
+  const verDetalle = (e, servicio) => {
   if (hasDraggedRef.current) return;
-  if (servicio?.noDisponible) return;
+  if (servicio?.noDisponible) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    return;
+  }
   navigate(`/servicio/${servicio.id}`);
 };
 
@@ -520,7 +527,7 @@ const Inicio = () => {
       key={servicio.id}
       className={`tarjeta-carrusel ${bloqueado ? 'tarjeta-no-disponible' : ''}`}
       aria-disabled={bloqueado}
-      onClick={() => verDetalle(servicio)}
+      onClick={(e) => verDetalle(e, servicio)}
     >
       <div style={{ position: 'relative', width: '100%' }}>
         <img
@@ -536,15 +543,13 @@ const Inicio = () => {
 
         {bloqueado ? (
           <span
-            className={`badge-estado-servicio ${
+            className={`badge-estado-locatario ${
               servicio.estadoNormalizado === 'En mantenimiento'
                 ? 'estado-mantenimiento'
                 : 'estado-desactivado'
             }`}
           >
-            {servicio.estadoNormalizado === 'En mantenimiento'
-              ? '🛠️ En mantenimiento'
-              : '⛔ Desactivado'}
+            {servicio.estadoNormalizado}
           </span>
         ) : (
           servicio.esParaTi && (
@@ -578,14 +583,6 @@ const Inicio = () => {
 
         <p className="descripcion-servicio">{servicio.descripcion}</p>
 
-        {bloqueado && (
-          <p className="aviso-estado-bloqueo">
-            {servicio.estadoNormalizado === 'En mantenimiento'
-              ? 'En mantenimiento — No disponible para reservar ni ver detalles.'
-              : 'Desactivado — No disponible para reservar ni ver detalles.'}
-          </p>
-        )}
-
         <div className="meta-servicio-tarjeta">
           <span className="chip-cupo-tarjeta">
             👥 Máx. {servicio.limiteCarga} pers.
@@ -604,7 +601,6 @@ const Inicio = () => {
     </div>
   );
 };
-
   return (
     <div className="inicio-contenedor">
       <nav className="navbar">

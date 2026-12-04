@@ -40,6 +40,10 @@ router.post('/generar-itinerario', async (req, res) => {
       },
       body: JSON.stringify({
         ...preferenciasUsuario,
+        preferencias_texto:
+          typeof preferenciasUsuario.preferencias_texto === 'string'
+            ? preferenciasUsuario.preferencias_texto
+            : '',
         servicios_disponibles: Array.isArray(preferenciasUsuario.servicios_disponibles)
           ? preferenciasUsuario.servicios_disponibles
           : []

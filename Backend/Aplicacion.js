@@ -48,7 +48,7 @@ app.get('*', (req, res) => {
     // Sincroniza los modelos con la base de datos
     //await sequelize.sync({ alter: true });
     await sequelize.sync();
-    
+
     app.listen(puerto, () => {
       console.log(`Servidor corriendo en puerto :${puerto}`);
     });

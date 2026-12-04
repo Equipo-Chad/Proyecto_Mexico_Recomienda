@@ -12,12 +12,6 @@ app = FastAPI(title="México Recomienda - Microservicio de IA")
 # Cliente de Gemini
 client = genai.Client()
 
-for modelo in client.models.list():
-    acciones = modelo.supported_actions or []
-
-    if "generateContent" in acciones:
-        print(modelo.name)
-
 # Datos que recibirá Python desde Express
 class PreferenciasViaje(BaseModel):
     destino: str
@@ -43,11 +37,11 @@ def generar_itinerario(datos: PreferenciasViaje):
 
         INFORMACIÓN DEL TURISTA:
 
-        - Destino: {datos.destino}
-        - Duración: {datos.dias} días
-        - Presupuesto total: ${datos.presupuesto_mxn} MXN
-        - Número de personas: {datos.personas}
-        - Viajan niños: {"Sí" if datos.viajan_ninos else "No"}
+- Destino: {datos.destino}
+- Duración: {datos.dias} días
+- Presupuesto total: ${datos.presupuesto_mxn} MXN
+- Número de personas: {datos.personas}
+- Viajan niños: {"Sí" if datos.viajan_ninos else "No"}
 
         SERVICIOS DISPONIBLES EN LA PLATAFORMA:
 
@@ -55,15 +49,15 @@ def generar_itinerario(datos: PreferenciasViaje):
 
         REGLAS OBLIGATORIAS:
 
-        1. El itinerario debe durar exactamente los días solicitados.
-        2. No debes superar el presupuesto total indicado.
-        3. Utiliza exclusivamente los servicios proporcionados.
-        4. No inventes nombres, precios, ubicaciones ni identificadores.
-        5. Considera si viajan niños al seleccionar actividades.
-        6. Prioriza el turismo sustentable y los prestadores locales.
-        7. Si no existen suficientes servicios para generar un
+1. El itinerario debe durar exactamente los días solicitados.
+2. No debes superar el presupuesto total indicado.
+3. Utiliza exclusivamente los servicios proporcionados.
+4. No inventes nombres, precios, ubicaciones ni identificadores.
+5. Considera si viajan niños al seleccionar actividades.
+6. Prioriza el turismo sustentable y los prestadores locales.
+7. Si no existen suficientes servicios para generar un
            itinerario adecuado, indícalo claramente.
-        8. El presupuesto corresponde al grupo completo.
+8. El presupuesto corresponde al grupo completo.
 
         FORMATO DE RESPUESTA:
 
@@ -96,7 +90,7 @@ def generar_itinerario(datos: PreferenciasViaje):
         for intento in range(3):
             try:
                 response = client.models.generate_content(
-                    model="gemini-3.5-flash-lite",
+                    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",

@@ -15,6 +15,11 @@ import PiePagina from "./pages/PiePagina";
 import Favoritos from "./pages/Favoritos";
 import MisReservas from './pages/MisReservas';
 import MisMensajes from './pages/MisMensajes';
+import RedComunitaria from './pages/RedComunitaria';
+import Contactanos from './pages/Contactanos';
+import PreguntasFrecuentes from './pages/PreguntasFrecuentes';
+import PoliticaCookies from './pages/PoliticaCookies';
+import PoliticaPrivacidad from './pages/PoliticaPrivacidad';
 
 export default function App() {
   return (
@@ -28,6 +33,11 @@ export default function App() {
         <Route path="/locatario" element={<DashboardLocatario />} />
         <Route path="/turista" element={<DashboardTurista />} />
         <Route path="/servicio/:id" element={<DetalleServicio />} />
+        <Route path="/redes/:slug" element={<RedComunitaria />} />
+        <Route path="/contactanos" element={<Contactanos />} />
+        <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />
+        <Route path="/politica-de-cookies" element={<PoliticaCookies />} />
+        <Route path="/politica-de-privacidad" element={<PoliticaPrivacidad />} />
         <Route path="/preferencias" element={<PreferenciasTurista />} />
         <Route path="/nuevo-servicio" element={<NuevoServicio />} />
         <Route path="/favoritos" element={<Favoritos />} />

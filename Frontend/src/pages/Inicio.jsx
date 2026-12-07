@@ -465,23 +465,50 @@ const Inicio = () => {
   };
 
   const verDetalle = (e, servicio) => {
-  if (hasDraggedRef.current) return;
-  if (servicio?.noDisponible) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
+    if (hasDraggedRef.current) return;
+    if (servicio?.noDisponible) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
     }
-    return;
-  }
-  navigate(`/servicio/${servicio.id}`);
-};
+    navigate(`/servicio/${servicio.id}`);
+  };
 
-  const enviarFormularioIA = (e) => {
+  const enviarFormularioIA = async (e) => {
     e.preventDefault();
-    alert(
-      '¡Frontend listo! Los datos del planificador se enviarán al backend de FastAPI/Gemini.'
-    );
-    setModalIA(false);
+    setCargandoIA(true);
+    setErrorIA('');
+    setItinerarioIA(null);
+
+    const formData = new FormData(e.currentTarget);
+    const payload = {
+      destino: String(formData.get('destino') || '').trim(),
+      dias: Number(formData.get('dias') || 1),
+      presupuesto_mxn: Number(formData.get('presupuesto') || 0),
+      personas: Number(formData.get('personas') || 1),
+      viajan_ninos: formData.get('ninos') === 'on',
+      preferencias_texto: interesesUsuario.join(', '),
+      servicios_disponibles: servicios.map((s) => ({
+        id: s.id,
+        nombre: s.titulo,
+        descripcion: s.descripcion,
+        precio: s.precio,
+        lat: s.latitud,
+        lon: s.longitud,
+        categoria: s.categoria,
+      })),
+    };
+
+    try {
+      const data = await generarItinerarioIA(payload);
+      setItinerarioIA(data.itinerario_generado ?? data);
+    } catch (err) {
+      setErrorIA(err.message || 'No se pudo generar el itinerario con IA.');
+    } finally {
+      setCargandoIA(false);
+    }
   };
 
   const manejarBusqueda = (e) => {
@@ -495,6 +522,8 @@ const Inicio = () => {
     setCategoriaActiva('Todas');
     setEtiquetaActiva('');
     setSoloMisPreferencias(false);
+    setErrorIA('');
+    setItinerarioIA(null);
   };
 
   const estiloChipCategoria = (activo) => ({

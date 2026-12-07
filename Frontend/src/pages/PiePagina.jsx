@@ -6,22 +6,22 @@ const REDES_COMUNITARIAS = [
   {
     nombre: 'Red Sierra y Bosque',
     logo: '🌲',
-    destino: '/explorar',
+    destino: '/redes/sierra-y-bosque',
   },
   {
     nombre: 'Rutas Artesanales',
     logo: '🏺',
-    destino: '/explorar',
+    destino: '/redes/rutas-artesanales',
   },
   {
     nombre: 'Colectivo Manglar',
     logo: '🛶',
-    destino: '/explorar',
+    destino: '/redes/colectivo-manglar',
   },
   {
     nombre: 'Sabores de la Tierra',
     logo: '☕',
-    destino: '/explorar',
+    destino: '/redes/sabores-de-la-tierra',
   },
 ];
 
@@ -51,20 +51,16 @@ export default function PiePagina({ mostrarRedes = true }) {
           <div className="footer-columna-izq">
             <ul className="footer-enlaces-lista">
               <li>
-                <a href="/#contacto">CONTÁCTANOS</a>
+                <Link to="/contactanos">CONTÁCTANOS</Link>
               </li>
               <li>
-                <Link to="/explorar">PREGUNTAS FRECUENTES</Link>
+                <Link to="/preguntas-frecuentes">PREGUNTAS FRECUENTES</Link>
               </li>
               <li>
-                <a href="#cookies" onClick={(e) => e.preventDefault()}>
-                  POLÍTICA DE COOKIES
-                </a>
+                <Link to="/politica-de-cookies">POLÍTICA DE COOKIES</Link>
               </li>
               <li>
-                <a href="#privacidad" onClick={(e) => e.preventDefault()}>
-                  POLÍTICA DE PRIVACIDAD
-                </a>
+                <Link to="/politica-de-privacidad">POLÍTICA DE PRIVACIDAD</Link>
               </li>
             </ul>
 

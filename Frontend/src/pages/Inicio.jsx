@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Inicio.css';
 import MapaServiciosMexico from './MapaServiciosMexico';
+import { generarItinerarioIA } from '../services/api';
 import {
   ETIQUETAS_TEXTO as ETIQUETAS_FILTRO,
   calcularPuntajeRecomendacion,
@@ -177,6 +178,9 @@ const Inicio = () => {
   const [usuario, setUsuario] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalIA, setModalIA] = useState(false);
+  const [itinerarioIA, setItinerarioIA] = useState(null);
+  const [cargandoIA, setCargandoIA] = useState(false);
+  const [errorIA, setErrorIA] = useState('');
 
   const [terminoBusqueda, setTerminoBusqueda] = useState('');
   const [busquedaActiva, setBusquedaActiva] = useState('');
@@ -1008,13 +1012,17 @@ const Inicio = () => {
         />
       </main>
 
-      {usuario && modalIA && (
+     {usuario && modalIA && (
         <div className="modal-overlay">
           <div className="modal-ia">
             <button
               type="button"
               className="btn-cerrar-modal"
-              onClick={() => setModalIA(false)}
+              onClick={() => {
+                setModalIA(false);
+                setErrorIA('');
+                setItinerarioIA(null);
+              }}
             >
               ✖
             </button>
@@ -1072,10 +1080,52 @@ const Inicio = () => {
                 </div>
               </div>
 
-              <button type="submit" className="btn-generar-ia">
-                Generar Itinerario
+              <button
+                type="submit"
+                className="btn-generar-ia"
+                disabled={cargandoIA}
+              >
+                {cargandoIA ? 'Generando...' : 'Generar itinerario'}
               </button>
             </form>
+
+            {cargandoIA && (
+              <p style={{ marginTop: '14px' }}>
+                Generando itinerario optimizado con IA...
+              </p>
+            )}
+
+            {errorIA && (
+              <p style={{ marginTop: '14px', color: '#c0392b', fontWeight: 600 }}>
+                {errorIA}
+              </p>
+            )}
+
+            {itinerarioIA && (
+              <div
+                style={{
+                  marginTop: '16px',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#f5f2eb',
+                  maxHeight: '260px',
+                  overflowY: 'auto',
+                }}
+              >
+                <pre
+                  style={{
+                    margin: 0,
+                    whiteSpace: 'pre-wrap',
+                    fontSize: '0.85rem',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {typeof itinerarioIA === 'string'
+                    ? itinerarioIA
+                    : JSON.stringify(itinerarioIA, null, 2)}
+                </pre>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -1,0 +1,16 @@
+{
+  "files": {
+    "main.css": "/static/css/main.ac3e99c8.css",
+    "main.js": "/static/js/main.7a89a2f2.js",
+    "static/js/453.b59ae7a3.chunk.js": "/static/js/453.b59ae7a3.chunk.js",
+    "static/media/turismo_header_mexico.png": "/static/media/turismo_header_mexico.cf31eedfb10fc21ce532.png",
+    "index.html": "/index.html",
+    "main.ac3e99c8.css.map": "/static/css/main.ac3e99c8.css.map",
+    "main.7a89a2f2.js.map": "/static/js/main.7a89a2f2.js.map",
+    "453.b59ae7a3.chunk.js.map": "/static/js/453.b59ae7a3.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.ac3e99c8.css",
+    "static/js/main.7a89a2f2.js"
+  ]
+}

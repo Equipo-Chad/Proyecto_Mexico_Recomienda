@@ -21,10 +21,9 @@
 }
 
 .portada-marca {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  flex-shrink: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .marca-icono {
@@ -620,11 +619,12 @@
 
 
 .marca-logo-komuni {
-  display: inline-flex;
-  align-items: baseline;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   gap: 2px;
-  padding-right: 10px;
-  margin-right: 4px;
+  padding: 2px 14px 2px 0;
+  margin-right: 10px;
   border-right: 1px solid rgba(255, 255, 255, 0.35);
   user-select: none;
   flex-shrink: 0;
@@ -637,6 +637,8 @@
   text-transform: lowercase;
   color: #ffffff;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 .marca-logo-komuni-punto {
@@ -645,4 +647,14 @@
   border-radius: 50%;
   background: #ffffff;
   display: inline-block;
+  align-self: flex-end;
+  margin-bottom: 1px;
+  flex-shrink: 0;
+}
+
+
+.portada-marca > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }

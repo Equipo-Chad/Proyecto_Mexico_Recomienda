@@ -2460,3 +2460,58 @@ body.con-barra-locatario #root {
   font-size: 0.85rem;
   background: #ffffff;
 }
+
+/* === Estrellas Reputacion Contorno y Relleno === */
+.reputacion-estrellas,
+.estrellas-reputacion,
+[class*="estrella"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  vertical-align: middle !important;
+  line-height: 1 !important;
+  flex-wrap: nowrap !important;
+}
+
+.estrella-vacia,
+.estrella-llena,
+.estrella-activa,
+[class*="estrella"] > span,
+[class*="estrella"] > svg {
+  font-size: 1.2rem !important;
+  line-height: 1 !important;
+}
+
+.estrella-vacia svg,
+svg.estrella-vacia,
+.estrella-llena svg,
+svg.estrella-llena,
+.estrella-activa svg,
+svg.estrella-activa {
+  width: 19px !important;
+  height: 19px !important;
+  flex-shrink: 0 !important;
+}
+
+.estrella-vacia,
+.estrella-vacia svg,
+svg.estrella-vacia {
+  color: #94a3b8 !important;
+  fill: #ffffff !important;
+  stroke: #64748b !important;
+  stroke-width: 2px !important;
+  opacity: 1 !important;
+}
+
+.estrella-llena,
+.estrella-activa,
+.estrella-llena svg,
+.estrella-activa svg,
+svg.estrella-llena,
+svg.estrella-activa {
+  color: #f59e0b !important;
+  fill: #fbbf24 !important;
+  stroke: #d97706 !important;
+  stroke-width: 1.8px !important;
+  opacity: 1 !important;
+}

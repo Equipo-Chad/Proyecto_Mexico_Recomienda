@@ -25,7 +25,7 @@ export default function EstrellasReputacion({ puntaje, reputacion }) {
           return (
             <span
               key={estrella}
-              className={`estrella-reputacion ${activa ? 'activa' : ''}`}
+              className={`${`estrella-reputacion ${activa ? 'activa' : ''} ${activa ? 'estrella-llena' : 'estrella-vacia'}`}`}
             >
               {activa ? '★' : '☆'}
             </span>

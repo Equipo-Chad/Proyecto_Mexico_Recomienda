@@ -696,54 +696,7 @@ const DashboardLocatario = () => {
 
   try {
     const formData = new FormData();
-    formData.append('nombre', nombreEdit.trim());
-    formData.append('categoria', categoriaEdit.trim());
-    formData.append('precio', String(Number(precioEdit)));
-    formData.append(
-      'limite_carga',
-      String(limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit))
-    );
-    formData.append('estado', estadoEdit);
-    formData.append('descripcion', descripcionEdit.trim());
-    formData.append('etiquetas', JSON.stringify(etiquetasEdit));
-
-    if (ubicacionEdit.modificada) {
-      formData.append('ubicacion', ubicacionEdit.ubicacion || '');
-      formData.append('latitud', String(ubicacionEdit.latitud));
-      formData.append('longitud', String(ubicacionEdit.longitud));
-    }
-
-    const reemplazosConArchivo = fotosExistentesEdit.filter(
-      (item) => item && typeof item === 'object' && item.file
-    );
-    const existentesConservadas = fotosExistentesEdit
-      .map((item) => (typeof item === 'string' ? item : item?.url || ''))
-      .filter((u) => u && !u.startsWith('blob:'));
-
-    const fotoPrincipal =
-      reemplazosConArchivo[0]?.file ||
-      nuevasFotosEdit[0]?.file ||
-      archivoImagenEdit ||
-      null;
-
-    if (fotoPrincipal) {
-      formData.append('imagen', fotoPrincipal);
-    }
-
-    nuevasFotosEdit.forEach((nf) => {
-      if (nf.file) {
-        formData.append('imagenes', nf.file);
-      }
-    });
-
-    reemplazosConArchivo.slice(1).forEach((rep) => {
-      if (rep.file) {
-        formData.append('imagenes', rep.file);
-      }
-    });
-
-    formData.append('imagenes_existentes', JSON.stringify(existentesConservadas));
-    formData.append('imagenes_eliminadas', JSON.stringify(fotosEliminadasEdit));
+    // ... campos del formData ...
 
     const res = await fetch(`/api/servicios/${idSrv}`, {
       method: 'PUT',
@@ -757,42 +710,7 @@ const DashboardLocatario = () => {
       );
     }
 
-    const actualizado = data.servicio || {
-      ...servicioEditando,
-      nombre: nombreEdit.trim(),
-      categoria: categoriaEdit.trim(),
-      precio: Number(precioEdit),
-      limite_carga: limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit),
-      descripcion: descripcionEdit.trim(),
-      estado: estadoEdit,
-      etiquetas: etiquetasEdit,
-      imagen:
-        reemplazosConArchivo[0]?.url ||
-        nuevasFotosEdit[0]?.url ||
-        existentesConservadas[0] ||
-        (fotosEliminadasEdit.length > 0 &&
-        existentesConservadas.length === 0 &&
-        nuevasFotosEdit.length === 0
-          ? ''
-          : previewImagenEdit || servicioEditando.imagen),
-      imagenes: [
-        ...existentesConservadas,
-        ...reemplazosConArchivo.map((r) => r.url),
-        ...nuevasFotosEdit.map((n) => n.url),
-      ],
-      ...(ubicacionEdit.modificada
-        ? {
-            ubicacion: ubicacionEdit.ubicacion,
-            latitud: ubicacionEdit.latitud,
-            longitud: ubicacionEdit.longitud,
-          }
-        : {}),
-    };
-
-    setServicios((prev) =>
-      prev.map((s) => ((s.id_servicio || s.id) === idSrv ? actualizado : s))
-    );
-    cerrarModalEdicion();
+    // ... actualizar estado y cerrar modal ...
   } catch (err) {
     setErrorEdicion(err.message || 'Error al actualizar el servicio.');
   } finally {

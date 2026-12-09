@@ -27,7 +27,6 @@ import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasP
 import EstrellasReputacion from './EstrellasReputacion';
 import SelectorMapa from './SelectorMapa';
 
-
 const BanderaMX = ({ ancho = 34 }) => (
   <svg
     width={ancho}
@@ -69,8 +68,6 @@ const CATEGORIAS_SERVICIO = [
   'Aventura',
 ];
 
-// Secciones de la barra lateral. La sección activa vive en la URL (#servicios, #reservas...)
-// para que al volver desde el chat se regrese al mismo lugar.
 const SECCIONES = [
   { id: 'resumen', etiqueta: 'Resumen', Icono: LayoutGrid },
   { id: 'servicios', etiqueta: 'Mis servicios', Icono: MapPinned },
@@ -79,7 +76,6 @@ const SECCIONES = [
   { id: 'mensajes', etiqueta: 'Mensajes', Icono: MessageCircle },
 ];
 
-// Centro de México (CDMX): punto de partida del mapa cuando un servicio aún no tiene ubicación
 const COORD_DEFECTO = { lat: 19.4326, lng: -99.1332 };
 
 const normalizarTexto = (txt = '') =>
@@ -106,7 +102,6 @@ const parsearEtiquetasServicio = (rawEtiquetas) => {
   return [];
 };
 
-// Number(null) vale 0, así que se valida aparte para no mandar el mapa al punto (0, 0)
 const aNumeroValido = (valor) => {
   if (valor === null || valor === undefined || valor === '') return null;
   const n = Number(valor);
@@ -153,7 +148,6 @@ const claseEstadoReserva = (estado = '') => {
   return 'loc-pill--alerta';
 };
 
-// Calificación mostrable: solo si el servicio ya tiene reseñas
 const calificacionDe = (srv) => {
   const resenas = Number(srv?.total_resenas ?? 0);
   if (resenas > 0 && srv?.calificacion_promedio != null) {
@@ -186,10 +180,10 @@ const DashboardLocatario = () => {
   };
 
   const [usuario, setUsuario] = useState({
-  id_usuario: null,
-  nombre: 'Locatario',
-  reputacion: 0,
-});
+    id_usuario: null,
+    nombre: 'Locatario',
+    reputacion: 0,
+  });
 
   const [conversaciones, setConversaciones] = useState([]);
   const [reservas, setReservas] = useState([]);
@@ -201,15 +195,12 @@ const DashboardLocatario = () => {
   const [cargandoServicios, setCargandoServicios] = useState(true);
   const [errorServicios, setErrorServicios] = useState('');
 
-  // Favoritos: servicios que el locatario guardó con el corazón
   const [favoritos, setFavoritos] = useState([]);
   const [cargandoFavoritos, setCargandoFavoritos] = useState(true);
   const [errorFavoritos, setErrorFavoritos] = useState('');
   const [quitandoFavorito, setQuitandoFavorito] = useState(null);
-  // Criterio del ranking de mis servicios: 'reservas' | 'calificacion'
   const [criterioRanking, setCriterioRanking] = useState('reservas');
 
-  // Estados del modal de edición completa del servicio
   const [servicioEditando, setServicioEditando] = useState(null);
   const [nombreEdit, setNombreEdit] = useState('');
   const [categoriaEdit, setCategoriaEdit] = useState('Hospedaje');
@@ -227,8 +218,6 @@ const DashboardLocatario = () => {
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState('');
 
-  // Ubicación del servicio en edición.
-  // "modificada" evita sobrescribir la ubicación guardada si la persona no toca el mapa.
   const [ubicacionEdit, setUbicacionEdit] = useState({
     ubicacion: '',
     latitud: COORD_DEFECTO.lat,
@@ -238,56 +227,55 @@ const DashboardLocatario = () => {
   });
 
   useEffect(() => {
-  const sesionGuardada = localStorage.getItem('usuario');
-  if (!sesionGuardada) return;
+    const sesionGuardada = localStorage.getItem('usuario');
+    if (!sesionGuardada) return;
 
-  try {
-    const parsed = JSON.parse(sesionGuardada);
-    const datos = parsed?.usuario || parsed;
-    if (!datos || !datos.nombre) return;
+    try {
+      const parsed = JSON.parse(sesionGuardada);
+      const datos = parsed?.usuario || parsed;
+      if (!datos || !datos.nombre) return;
 
-    const idUsuario = datos.id_usuario || datos.id;
-    const repLocal =
-      datos.reputacion !== undefined && datos.reputacion !== null
-        ? Number(datos.reputacion)
-        : 0;
+      const idUsuario = datos.id_usuario || datos.id;
+      const repLocal =
+        datos.reputacion !== undefined && datos.reputacion !== null
+          ? Number(datos.reputacion)
+          : 0;
 
-    setUsuario((prev) => ({
-      ...prev,
-      ...datos,
-      id_usuario: idUsuario || prev.id_usuario,
-      reputacion: repLocal,
-    }));
+      setUsuario((prev) => ({
+        ...prev,
+        ...datos,
+        id_usuario: idUsuario || prev.id_usuario,
+        reputacion: repLocal,
+      }));
 
-    // Consultar al backend para tener siempre la reputación real actualizada
-    if (idUsuario) {
-      fetch(`/api/usuarios/${idUsuario}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((perfil) => {
-          if (!perfil) return;
-          const repBackend =
-            perfil.reputacion !== undefined && perfil.reputacion !== null
-              ? Number(perfil.reputacion)
-              : 0;
+      if (idUsuario) {
+        fetch(`/api/usuarios/${idUsuario}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((perfil) => {
+            if (!perfil) return;
+            const repBackend =
+              perfil.reputacion !== undefined && perfil.reputacion !== null
+                ? Number(perfil.reputacion)
+                : 0;
 
-          setUsuario((prev) => ({
-            ...prev,
-            ...perfil,
-            id_usuario: idUsuario,
-            reputacion: repBackend,
-          }));
+            setUsuario((prev) => ({
+              ...prev,
+              ...perfil,
+              id_usuario: idUsuario,
+              reputacion: repBackend,
+            }));
 
-          const actualizado = parsed?.usuario
-            ? { ...parsed, usuario: { ...datos, ...perfil, reputacion: repBackend } }
-            : { ...datos, ...perfil, reputacion: repBackend };
-          localStorage.setItem('usuario', JSON.stringify(actualizado));
-        })
-        .catch(() => {});
+            const actualizado = parsed?.usuario
+              ? { ...parsed, usuario: { ...datos, ...perfil, reputacion: repBackend } }
+              : { ...datos, ...perfil, reputacion: repBackend };
+            localStorage.setItem('usuario', JSON.stringify(actualizado));
+          })
+          .catch(() => {});
+      }
+    } catch (e) {
+      console.error('Error leyendo sesión del locatario:', e);
     }
-  } catch (e) {
-    console.error('Error leyendo sesión del locatario:', e);
-  }
-}, []);
+  }, []);
 
   useEffect(() => {
     const idLocatario =
@@ -439,7 +427,6 @@ const DashboardLocatario = () => {
     };
   }, [idUsuarioActual]);
 
-  // El endpoint alterna el corazón: como la lista solo muestra favoritos, aquí siempre se quita.
   const quitarFavorito = async (idServicio) => {
     if (!idUsuarioActual || quitandoFavorito) return;
     setQuitandoFavorito(idServicio);
@@ -458,7 +445,6 @@ const DashboardLocatario = () => {
         prev.filter((s) => Number(s.id_servicio || s.id) !== Number(idServicio))
       );
 
-      // Mantiene sincronizada la lista de favoritos guardada en la sesión
       if (Array.isArray(data.favoritos)) {
         try {
           const raw = JSON.parse(localStorage.getItem('usuario') || 'null');
@@ -497,7 +483,11 @@ const DashboardLocatario = () => {
   /* ---------- Edición de servicio ---------- */
 
   const abrirModalEdicion = (srv) => {
-    setServicioEditando(srv);
+    setServicioEditando({
+      ...srv,
+      horario_dias: srv.horario_dias || 'Lun-Dom · 08:00-19:00',
+      permite_ninos: srv.permite_ninos ?? true,
+    });
     setNombreEdit(srv.nombre || srv.titulo || '');
     setCategoriaEdit(srv.categoria || 'Hospedaje');
     setPrecioEdit(
@@ -521,9 +511,12 @@ const DashboardLocatario = () => {
     setBusquedaEtiquetaEdit('');
     setArchivoImagenEdit(null);
     setPreviewImagenEdit(srv.imagen || '');
-    const galeriaInicial = Array.isArray(srv.imagenes) && srv.imagenes.length > 0
-      ? srv.imagenes.filter(Boolean)
-      : (srv.imagen ? [srv.imagen] : []);
+    const galeriaInicial =
+      Array.isArray(srv.imagenes) && srv.imagenes.length > 0
+        ? srv.imagenes.filter(Boolean)
+        : srv.imagen
+        ? [srv.imagen]
+        : [];
     setFotosExistentesEdit(galeriaInicial);
     setFotosEliminadasEdit([]);
     setNuevasFotosEdit([]);
@@ -569,34 +562,34 @@ const DashboardLocatario = () => {
   };
 
   const agregarFotosEdicion = (e) => {
-  const lista = Array.from(e.target.files || []);
-  e.target.value = '';
-  if (lista.length === 0) return;
+    const lista = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (lista.length === 0) return;
 
-  const validas = [];
-  for (const file of lista) {
-    if (!file.type.startsWith('image/')) {
-      setErrorEdicion('Todos los archivos deben ser imágenes válidas (JPG, PNG o WEBP).');
-      return;
+    const validas = [];
+    for (const file of lista) {
+      if (!file.type.startsWith('image/')) {
+        setErrorEdicion('Todos los archivos deben ser imágenes válidas (JPG, PNG o WEBP).');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setErrorEdicion('Cada imagen no debe superar los 5 MB.');
+        return;
+      }
+      validas.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        url: URL.createObjectURL(file),
+        nombre: file.name,
+      });
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorEdicion('Cada imagen no debe superar los 5 MB.');
-      return;
-    }
-    validas.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      file,
-      url: URL.createObjectURL(file),
-      nombre: file.name,
-    });
-  }
 
-  setErrorEdicion('');
-  setNuevasFotosEdit((prev) => [...prev, ...validas]);
-  if (!archivoImagenEdit && validas[0]?.file) {
-    setArchivoImagenEdit(validas[0].file);
-  }
-};
+    setErrorEdicion('');
+    setNuevasFotosEdit((prev) => [...prev, ...validas]);
+    if (!archivoImagenEdit && validas[0]?.file) {
+      setArchivoImagenEdit(validas[0].file);
+    }
+  };
 
   const reemplazarFotoExistenteEdicion = (index, e) => {
     const file = e.target.files?.[0];
@@ -687,49 +680,9 @@ const DashboardLocatario = () => {
   };
 
   const guardarCambiosServicio = async (e) => {
-  e.preventDefault();
-  if (!servicioEditando) return;
+    e.preventDefault();
+    if (!servicioEditando) return;
 
-  const idSrv = servicioEditando.id_servicio || servicioEditando.id;
-  setGuardandoEdicion(true);
-  setErrorEdicion('');
-
-  try {
-    const formData = new FormData();
-    // ... campos del formData ...
-
-    const res = await fetch(`/api/servicios/${idSrv}`, {
-      method: 'PUT',
-      body: formData,
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(
-        data.error || 'No se pudieron guardar los cambios del servicio.'
-      );
-    }
-
-    // ... actualizar estado y cerrar modal ...
-  } catch (err) {
-    setErrorEdicion(err.message || 'Error al actualizar el servicio.');
-  } finally {
-    setGuardandoEdicion(false);
-  }
-};
-  const existentesConservadas = fotosExistentesEdit
-    .map((item) => (typeof item === 'string' ? item : item?.url || ''))
-    .filter((u) => u && !u.startsWith('blob:'));
-
-  const fotoPrincipal =
-    reemplazosConArchivo[0]?.file ||
-    nuevasFotosEdit[0]?.file ||
-    archivoImagenEdit ||
-    null;
-
-  if (fotoPrincipal) {
-    formData.append('imagen', fotoPrincipal);
-  }
     const idSrv = servicioEditando.id_servicio || servicioEditando.id;
     setGuardandoEdicion(true);
     setErrorEdicion('');
@@ -747,14 +700,25 @@ const DashboardLocatario = () => {
       formData.append('descripcion', descripcionEdit.trim());
       formData.append('etiquetas', JSON.stringify(etiquetasEdit));
 
-      // Solo se envía la ubicación si la persona la cambió en el mapa
+      if (servicioEditando.horario_dias !== undefined) {
+        formData.append('horario_dias', String(servicioEditando.horario_dias));
+      }
+      if (servicioEditando.permite_ninos !== undefined) {
+        formData.append(
+          'permite_ninos',
+          String(Boolean(servicioEditando.permite_ninos))
+        );
+      }
+
       if (ubicacionEdit.modificada) {
         formData.append('ubicacion', ubicacionEdit.ubicacion || '');
         formData.append('latitud', String(ubicacionEdit.latitud));
         formData.append('longitud', String(ubicacionEdit.longitud));
       }
 
-      const reemplazosConArchivo = fotosExistentesEdit.filter((item) => item && typeof item === 'object' && item.file);
+      const reemplazosConArchivo = fotosExistentesEdit.filter(
+        (item) => item && typeof item === 'object' && item.file
+      );
       const existentesConservadas = fotosExistentesEdit
         .map((item) => (typeof item === 'string' ? item : item?.url || ''))
         .filter((u) => u && !u.startsWith('blob:'));
@@ -809,7 +773,9 @@ const DashboardLocatario = () => {
           reemplazosConArchivo[0]?.url ||
           nuevasFotosEdit[0]?.url ||
           existentesConservadas[0] ||
-          (fotosEliminadasEdit.length > 0 && existentesConservadas.length === 0 && nuevasFotosEdit.length === 0
+          (fotosEliminadasEdit.length > 0 &&
+          existentesConservadas.length === 0 &&
+          nuevasFotosEdit.length === 0
             ? ''
             : previewImagenEdit || servicioEditando.imagen),
         imagenes: [
@@ -862,9 +828,6 @@ const DashboardLocatario = () => {
     [reservas]
   );
 
-  // Mis servicios ordenados por lo que más piden los turistas o por mejor puntuación.
-  // Las reservas canceladas no cuentan. Si la reserva trae id_servicio se usa ese dato;
-  // si no, se compara por nombre del servicio.
   const rankingServicios = useMemo(() => {
     const vigentes = reservas.filter((r) => r.estado !== 'Cancelada');
 
@@ -1254,11 +1217,8 @@ const DashboardLocatario = () => {
 
   const infoHeader = encabezadosSeccion[seccion] || encabezadosSeccion.resumen;
 
-  /* ---------- Render ---------- */
-
   return (
     <div className="loc-shell">
-      {/* Barra superior fija en móvil / tablet pequeña */}
       <header className="loc-topbar">
         <button
           type="button"
@@ -1275,14 +1235,12 @@ const DashboardLocatario = () => {
         </strong>
       </header>
 
-      {/* Fondo oscuro detrás del menú lateral móvil */}
       <div
         className={`loc-overlay ${menuAbierto ? 'loc-overlay--visible' : ''}`}
         onClick={() => setMenuAbierto(false)}
         aria-hidden="true"
       />
 
-      {/* Barra lateral verde esmeralda estilo Panel Turista */}
       <aside
         className={`loc-sidebar ${menuAbierto ? 'loc-sidebar--abierta' : ''}`}
       >
@@ -1369,7 +1327,6 @@ const DashboardLocatario = () => {
       </aside>
 
       <main className="loc-main">
-        {/* Encabezado animado idéntico al Panel del Turista */}
         <section className="viaje-header">
           <div className="viaje-header-bg" aria-hidden="true"></div>
           <div className="viaje-header-degradado" aria-hidden="true"></div>
@@ -1477,7 +1434,6 @@ const DashboardLocatario = () => {
 
         {seccion === 'resumen' && (
           <>
-            {/* Hero compacto estilo Turista adaptado al Locatario */}
             <section className="viaje-hero">
               <div className="viaje-hero-aro viaje-hero-aro-1" aria-hidden="true"></div>
               <div className="viaje-hero-aro viaje-hero-aro-2" aria-hidden="true"></div>
@@ -1516,7 +1472,6 @@ const DashboardLocatario = () => {
               </div>
             </section>
 
-            {/* Tarjetas de métricas rápidas */}
             <section className="loc-stats-grid" aria-label="Indicadores del locatario">
               <button
                 type="button"
@@ -1575,7 +1530,6 @@ const DashboardLocatario = () => {
               </button>
             </section>
 
-            {/* Paneles de actividad reciente */}
             <div className="loc-dos-col">
               <section className="loc-panel">
                 <div className="loc-panel-cabecera">
@@ -1812,361 +1766,405 @@ const DashboardLocatario = () => {
         </footer>
       </main>
 
-      {/* Modal completo para editar todos los campos del servicio */}
-      {servicioEditando && createPortal(
-        <div
-          className="modal-edicion-backdrop"
-          onClick={cerrarModalEdicion}
-        >
-          <div
-            className="modal-edicion-card"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Editar servicio"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-edicion-header">
-              <h2>Editar servicio: {servicioEditando.nombre}</h2>
-              <button
-                type="button"
-                onClick={cerrarModalEdicion}
-                className="btn-cerrar-edicion"
-                aria-label="Cerrar"
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
-
-            {errorEdicion && (
-              <div className="modal-edicion-error">{errorEdicion}</div>
-            )}
-
-            <form onSubmit={guardarCambiosServicio} className="modal-edicion-form">
-              <div>
-                <label>Nombre del servicio *</label>
-                <input
-                  type="text"
-                  maxLength={150}
-                  value={nombreEdit}
-                  onChange={(e) => setNombreEdit(e.target.value)}
-                  required
-                />
+      {servicioEditando &&
+        createPortal(
+          <div className="modal-edicion-backdrop" onClick={cerrarModalEdicion}>
+            <div
+              className="modal-edicion-card"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Editar servicio"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-edicion-header">
+                <h2>Editar servicio: {servicioEditando.nombre}</h2>
+                <button
+                  type="button"
+                  onClick={cerrarModalEdicion}
+                  className="btn-cerrar-edicion"
+                  aria-label="Cerrar"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
               </div>
 
-              <div className="modal-edicion-grid2">
-                <div>
-                  <label>Categoría *</label>
-                  <select
-                    value={categoriaEdit}
-                    onChange={(e) => setCategoriaEdit(e.target.value)}
-                    required
-                  >
-                    {categoriasDisponiblesModal.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {errorEdicion && (
+                <div className="modal-edicion-error">{errorEdicion}</div>
+              )}
 
+              <form onSubmit={guardarCambiosServicio} className="modal-edicion-form">
                 <div>
-                  <label>Estado del servicio</label>
-                  <select
-                    value={estadoEdit}
-                    onChange={(e) => setEstadoEdit(e.target.value)}
-                  >
-                    <option value="Activo">Activo</option>
-                    <option value="En mantenimiento">En mantenimiento</option>
-                    <option value="Desactivado">Desactivado</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="modal-edicion-grid2">
-                <div>
-                  <label>Precio (MXN) *</label>
+                  <label>Nombre del servicio *</label>
                   <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={precioEdit}
-                    onChange={(e) => setPrecioEdit(e.target.value)}
+                    type="text"
+                    maxLength={150}
+                    value={nombreEdit}
+                    onChange={(e) => setNombreEdit(e.target.value)}
                     required
                   />
                 </div>
 
-                <div>
-                  <label>Límite de carga (personas)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={limiteCargaEdit}
-                    onChange={(e) => setLimiteCargaEdit(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label>Descripción *</label>
-                <textarea
-                  rows="3"
-                  value={descripcionEdit}
-                  onChange={(e) => setDescripcionEdit(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="modal-ubicacion">
-                <label>Ubicación en el mapa</label>
-                <p className="modal-ubicacion-ayuda">
-                  {ubicacionEdit.tienePrevia
-                    ? 'Busca una dirección, haz clic en el mapa o arrastra el pin para moverlo.'
-                    : 'Este servicio aún no tiene ubicación. Busca una dirección o haz clic en el mapa para fijarla.'}
-                </p>
-                <SelectorMapa
-                  key={servicioEditando.id_servicio || servicioEditando.id}
-                  editable={true}
-                  direccion={ubicacionEdit.ubicacion}
-                  latitud={ubicacionEdit.latitud}
-                  longitud={ubicacionEdit.longitud}
-                  tituloLugar={nombreEdit || 'Ubicación del servicio'}
-                  onCambioUbicacion={manejarCambioUbicacion}
-                />
-                <p className="modal-ubicacion-actual">
-                  <MapPin size={14} aria-hidden="true" />
-                  <span>
-                    {ubicacionEdit.ubicacion || 'Sin dirección guardada'}
-                  </span>
-                </p>
-              </div>
-
-              <div>
-                <label>
-                  Etiquetas de preferencia ({etiquetasEdit.length} seleccionadas)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Buscar preferencia para agregar o quitar..."
-                  value={busquedaEtiquetaEdit}
-                  onChange={(e) => setBusquedaEtiquetaEdit(e.target.value)}
-                />
-
-                {etiquetasEdit.length > 0 && (
-                  <div className="modal-tags-seleccionadas">
-                    {etiquetasEdit.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => quitarEtiquetaEdicion(tag)}
-                        className="chip-tag-activa"
-                      >
-                        {tag} ✕
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="modal-tags-opciones">
-                  {opcionesEtiquetaFiltradas.map((item) => {
-                    const valorCompleto = `${item.emoji} ${item.etiqueta}`;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => agregarEtiquetaEdicion(valorCompleto)}
-                        className="chip-tag-opcion"
-                      >
-                        + {valorCompleto}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="loc-galeria-edicion-bloque">
-                <div className="loc-galeria-edicion-top">
+                <div className="modal-edicion-grid2">
                   <div>
-                    <label className="loc-galeria-titulo">Galería del servicio</label>
-                    <p className="loc-galeria-ayuda">
-                      Agrega las fotos que quieras, reemplaza cualquiera o elimina las que no necesites.
-                    </p>
+                    <label>Categoría *</label>
+                    <select
+                      value={categoriaEdit}
+                      onChange={(e) => setCategoriaEdit(e.target.value)}
+                      required
+                    >
+                      {categoriasDisponiblesModal.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <label className="loc-btn-agregar-fotos">
-                    <Plus size={15} aria-hidden="true" /> Agregar fotos
-                    <input
-                      type="file"
-                      accept="image/png, image/jpeg, image/webp"
-                      multiple
-                      onChange={agregarFotosEdicion}
-                      hidden
-                    />
-                  </label>
+
+                  <div>
+                    <label>Estado del servicio</label>
+                    <select
+                      value={estadoEdit}
+                      onChange={(e) => setEstadoEdit(e.target.value)}
+                    >
+                      <option value="Activo">Activo</option>
+                      <option value="En mantenimiento">En mantenimiento</option>
+                      <option value="Desactivado">Desactivado</option>
+                    </select>
+                  </div>
                 </div>
 
-                {(fotosExistentesEdit.length > 0 || nuevasFotosEdit.length > 0) ? (
-                  <div className="loc-galeria-grid">
-                    {fotosExistentesEdit.map((item, idx) => {
-                      const srcFoto = typeof item === 'string' ? item : item?.url;
+                <div className="modal-edicion-grid2">
+                  <div>
+                    <label>Precio (MXN) *</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={precioEdit}
+                      onChange={(e) => setPrecioEdit(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Límite de carga (personas)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={limiteCargaEdit}
+                      onChange={(e) => setLimiteCargaEdit(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label>Descripción *</label>
+                  <textarea
+                    rows="3"
+                    value={descripcionEdit}
+                    onChange={(e) => setDescripcionEdit(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="modal-ubicacion">
+                  <label>Ubicación en el mapa</label>
+                  <p className="modal-ubicacion-ayuda">
+                    {ubicacionEdit.tienePrevia
+                      ? 'Busca una dirección, haz clic en el mapa o arrastra el pin para moverlo.'
+                      : 'Este servicio aún no tiene ubicación. Busca una dirección o haz clic en el mapa para fijarla.'}
+                  </p>
+                  <SelectorMapa
+                    key={servicioEditando.id_servicio || servicioEditando.id}
+                    editable={true}
+                    direccion={ubicacionEdit.ubicacion}
+                    latitud={ubicacionEdit.latitud}
+                    longitud={ubicacionEdit.longitud}
+                    tituloLugar={nombreEdit || 'Ubicación del servicio'}
+                    onCambioUbicacion={manejarCambioUbicacion}
+                  />
+                  <p className="modal-ubicacion-actual">
+                    <MapPin size={14} aria-hidden="true" />
+                    <span>
+                      {ubicacionEdit.ubicacion || 'Sin dirección guardada'}
+                    </span>
+                  </p>
+                </div>
+
+                <div>
+                  <label>
+                    Etiquetas de preferencia ({etiquetasEdit.length} seleccionadas)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Buscar preferencia para agregar o quitar..."
+                    value={busquedaEtiquetaEdit}
+                    onChange={(e) => setBusquedaEtiquetaEdit(e.target.value)}
+                  />
+
+                  {etiquetasEdit.length > 0 && (
+                    <div className="modal-tags-seleccionadas">
+                      {etiquetasEdit.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => quitarEtiquetaEdicion(tag)}
+                          className="chip-tag-activa"
+                        >
+                          {tag} ✕
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="modal-tags-opciones">
+                    {opcionesEtiquetaFiltradas.map((item) => {
+                      const valorCompleto = `${item.emoji} ${item.etiqueta}`;
                       return (
-                        <div key={typeof item === 'string' ? `ex-${idx}-${srcFoto}` : item.id} className="loc-foto-item">
-                          <img src={srcFoto} alt={`Foto ${idx + 1} de ${nombreEdit || 'servicio'}`} />
-                          {idx === 0 && nuevasFotosEdit.length === 0 && (
-                            <span className="loc-foto-badge">Portada</span>
-                          )}
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => agregarEtiquetaEdicion(valorCompleto)}
+                          className="chip-tag-opcion"
+                        >
+                          + {valorCompleto}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="loc-galeria-edicion-bloque">
+                  <div className="loc-galeria-edicion-top">
+                    <div>
+                      <label className="loc-galeria-titulo">Galería del servicio</label>
+                      <p className="loc-galeria-ayuda">
+                        Agrega las fotos que quieras, reemplaza cualquiera o elimina las que no necesites.
+                      </p>
+                    </div>
+                    <label className="loc-btn-agregar-fotos">
+                      <Plus size={15} aria-hidden="true" /> Agregar fotos
+                      <input
+                        type="file"
+                        accept="image/png, image/jpeg, image/webp"
+                        multiple
+                        onChange={agregarFotosEdicion}
+                        hidden
+                      />
+                    </label>
+                  </div>
+
+                  {fotosExistentesEdit.length > 0 || nuevasFotosEdit.length > 0 ? (
+                    <div className="loc-galeria-grid">
+                      {fotosExistentesEdit.map((item, idx) => {
+                        const srcFoto = typeof item === 'string' ? item : item?.url;
+                        return (
+                          <div
+                            key={
+                              typeof item === 'string'
+                                ? `ex-${idx}-${srcFoto}`
+                                : item.id
+                            }
+                            className="loc-foto-item"
+                          >
+                            <img
+                              src={srcFoto}
+                              alt={`Foto ${idx + 1} de ${nombreEdit || 'servicio'}`}
+                            />
+                            {idx === 0 && nuevasFotosEdit.length === 0 && (
+                              <span className="loc-foto-badge">Portada</span>
+                            )}
+                            <div className="loc-foto-acciones">
+                              <label
+                                className="loc-foto-btn loc-foto-btn--reemplazar"
+                                title="Reemplazar foto"
+                              >
+                                Reemplazar
+                                <input
+                                  type="file"
+                                  accept="image/png, image/jpeg, image/webp"
+                                  onChange={(e) =>
+                                    reemplazarFotoExistenteEdicion(idx, e)
+                                  }
+                                  hidden
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                className="loc-foto-btn loc-foto-btn--eliminar"
+                                onClick={() => eliminarFotoExistenteEdicion(idx)}
+                                aria-label={`Eliminar foto ${idx + 1}`}
+                                title="Eliminar foto"
+                              >
+                                <Trash2 size={13} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {nuevasFotosEdit.map((nf, idx) => (
+                        <div
+                          key={nf.id}
+                          className="loc-foto-item loc-foto-item--nueva"
+                        >
+                          <img
+                            src={nf.url}
+                            alt={nf.nombre || `Nueva foto ${idx + 1}`}
+                          />
+                          <span className="loc-foto-badge loc-foto-badge--nueva">
+                            Nueva
+                          </span>
                           <div className="loc-foto-acciones">
-                            <label className="loc-foto-btn loc-foto-btn--reemplazar" title="Reemplazar foto">
-                              Reemplazar
-                              <input
-                                type="file"
-                                accept="image/png, image/jpeg, image/webp"
-                                onChange={(e) => reemplazarFotoExistenteEdicion(idx, e)}
-                                hidden
-                              />
-                            </label>
                             <button
                               type="button"
                               className="loc-foto-btn loc-foto-btn--eliminar"
-                              onClick={() => eliminarFotoExistenteEdicion(idx)}
-                              aria-label={`Eliminar foto ${idx + 1}`}
-                              title="Eliminar foto"
+                              onClick={() => eliminarNuevaFotoEdicion(nf.id)}
+                              aria-label={`Quitar nueva foto ${idx + 1}`}
+                              title="Quitar foto"
                             >
-                              <Trash2 size={13} aria-hidden="true" />
+                              <Trash2 size={13} aria-hidden="true" /> Quitar
                             </button>
                           </div>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="loc-galeria-vacia">
+                      <span>
+                        Sin fotografías en este servicio. Usa &ldquo;Agregar
+                        fotos&rdquo; para subir una o más.
+                      </span>
+                    </div>
+                  )}
+                </div>
 
-                    {nuevasFotosEdit.map((nf, idx) => (
-                      <div key={nf.id} className="loc-foto-item loc-foto-item--nueva">
-                        <img src={nf.url} alt={nf.nombre || `Nueva foto ${idx + 1}`} />
-                        <span className="loc-foto-badge loc-foto-badge--nueva">Nueva</span>
-                        <div className="loc-foto-acciones">
-                          <button
-                            type="button"
-                            className="loc-foto-btn loc-foto-btn--eliminar"
-                            onClick={() => eliminarNuevaFotoEdicion(nf.id)}
-                            aria-label={`Quitar nueva foto ${idx + 1}`}
-                            title="Quitar foto"
-                          >
-                            <Trash2 size={13} aria-hidden="true" /> Quitar
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="loc-galeria-vacia">
-                    <span>Sin fotografías en este servicio. Usa &ldquo;Agregar fotos&rdquo; para subir una o más.</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="modal-edicion-footer">
-                <button
-                  type="button"
-                  onClick={() => solicitarEliminarServicio(servicioEditando)}
-                  className="btn-eliminar-en-modal"
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    marginBottom: '12px',
+                  }}
                 >
-                  <Trash2 size={15} aria-hidden="true" /> Eliminar servicio
-                </button>
-                <div className="modal-edicion-footer-der">
+                  <label>Horario y días de atención</label>
+                  <input
+                    type="text"
+                    value={servicioEditando?.horario_dias ?? 'Lun-Dom · 08:00-19:00'}
+                    onChange={(e) =>
+                      setServicioEditando((prev) => ({
+                        ...prev,
+                        horario_dias: e.target.value,
+                      }))
+                    }
+                    placeholder="Ej. Lun-Dom · 08:00-19:00"
+                  />
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(servicioEditando?.permite_ninos ?? true)}
+                      onChange={(e) =>
+                        setServicioEditando((prev) => ({
+                          ...prev,
+                          permite_ninos: e.target.checked,
+                        }))
+                      }
+                    />
+                    Permite niños
+                  </label>
+                </div>
+
+                <div className="modal-edicion-footer">
                   <button
                     type="button"
-                    onClick={cerrarModalEdicion}
-                    className="btn-cancelar-modal"
+                    onClick={() => solicitarEliminarServicio(servicioEditando)}
+                    className="btn-eliminar-en-modal"
                   >
-                    Cancelar
+                    <Trash2 size={15} aria-hidden="true" /> Eliminar servicio
                   </button>
-                  <button
-                    type="submit"
-                    disabled={guardandoEdicion}
-                    className="btn-guardar-modal"
-                  >
-                    {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
-                  </button>
+                  <div className="modal-edicion-footer-der">
+                    <button
+                      type="button"
+                      onClick={cerrarModalEdicion}
+                      className="btn-cancelar-modal"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={guardandoEdicion}
+                      className="btn-guardar-modal"
+                    >
+                      {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '12px' }}>
-                <label>Horario y días de atención</label>
-                <input
-                  type="text"
-                  value={servicioEditando?.horario_dias ?? servicioEditando?.horario_dias ?? 'Lun-Dom · 08:00-19:00'}
-                  onChange={(e) => setServicioEditando((prev) => ({ ...prev, horario_dias: e.target.value }))}
-                  placeholder="Ej. Lun-Dom · 08:00-19:00"
-                />
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(servicioEditando?.permite_ninos ?? servicioEditando?.permite_ninos ?? true)}
-                    onChange={(e) => setServicioEditando((prev) => ({ ...prev, permite_ninos: e.target.checked }))}
-                  />
-                  Permite niños
-                </label>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
-      {/* Modal de confirmación para eliminar servicio */}
-      {servicioAEliminar && createPortal(
-
-        <div
-          className="modal-edicion-backdrop modal-confirm-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-confirmar-eliminar"
-          onClick={cancelarEliminarServicio}
-        >
+      {servicioAEliminar &&
+        createPortal(
           <div
-            className="modal-confirm-card"
-            onClick={(e) => e.stopPropagation()}
+            className="modal-edicion-backdrop modal-confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-confirmar-eliminar"
+            onClick={cancelarEliminarServicio}
           >
-            <div className="modal-confirm-icono" aria-hidden="true">
-              <AlertTriangle size={26} />
-            </div>
-            <h3 id="titulo-confirmar-eliminar">¿Eliminar este servicio?</h3>
-            <p className="modal-confirm-texto">
-              Estás a punto de eliminar{' '}
-              <strong>"{servicioAEliminar.nombre}"</strong>. Esta acción no se
-              puede deshacer y borrará también sus reservas y comentarios
-              asociados.
-            </p>
+            <div
+              className="modal-confirm-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-confirm-icono" aria-hidden="true">
+                <AlertTriangle size={26} />
+              </div>
+              <h3 id="titulo-confirmar-eliminar">¿Eliminar este servicio?</h3>
+              <p className="modal-confirm-texto">
+                Estás a punto de eliminar{' '}
+                <strong>"{servicioAEliminar.nombre}"</strong>. Esta acción no se
+                puede deshacer y borrará también sus reservas y comentarios
+                asociados.
+              </p>
 
-            {errorEliminar && (
-              <p className="modal-confirm-error">{errorEliminar}</p>
-            )}
+              {errorEliminar && (
+                <p className="modal-confirm-error">{errorEliminar}</p>
+              )}
 
-            <div className="modal-confirm-acciones">
-              <button
-                type="button"
-                className="btn-cancelar-modal"
-                onClick={cancelarEliminarServicio}
-                disabled={eliminandoServicio}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn-confirmar-eliminar"
-                onClick={confirmarEliminarServicio}
-                disabled={eliminandoServicio}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                {eliminandoServicio ? 'Eliminando...' : 'Sí, eliminar'}
-              </button>
+              <div className="modal-confirm-acciones">
+                <button
+                  type="button"
+                  className="btn-cancelar-modal"
+                  onClick={cancelarEliminarServicio}
+                  disabled={eliminandoServicio}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-confirmar-eliminar"
+                  onClick={confirmarEliminarServicio}
+                  disabled={eliminandoServicio}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  {eliminandoServicio ? 'Eliminando...' : 'Sí, eliminar'}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      ,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
 
 export default DashboardLocatario;
-
-

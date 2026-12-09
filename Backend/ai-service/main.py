@@ -178,6 +178,12 @@ def optimizar_candidatos_mochila(
         texto_srv_lower = json.dumps(srv, ensure_ascii=False).lower()
         es_extremo = any(k in texto_srv_lower for k in ("extremo", "rapel", "alpinismo", "moto", "atv"))
         ajuste_ninos = (-0.35 if es_extremo else 0.15) if datos.viajan_ninos else 0.0
+        permite_ninos_srv = srv.get("permite_ninos", True)
+        if datos.viajan_ninos:
+            if permite_ninos_srv is False:
+                ajuste_ninos -= 0.85
+            else:
+                ajuste_ninos += 0.20
         valor_utilidad = max(0.05, sim_score + bonus_sustentable + ajuste_ninos - penalizacion_dist)
         candidatos_con_peso.append((peso, valor_utilidad, srv))
 

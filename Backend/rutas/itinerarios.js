@@ -14,7 +14,7 @@ router.post('/generar', async (req, res) => {
         id_itinerario: "itin_7788",
         titulo: "EXPLORACIÓN CULTURAL Y GASTRONÓMICA: CDMX - PUEBLA",
         duracion: "3 Días",
-        costo_total: presupuesto_max_mxn ? Math.min(presupuesto_max_mxn, 3800) : 3800,
+        costo_total: presupuesto_max_mxn ? Number(presupuesto_max_mxn) : 3800,
         puntaje_sustentabilidad: 92.5,
         descripcion: "Itinerario optimizado con cocineras tradicionales y límites de carga de la CONANP."
       },

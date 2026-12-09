@@ -35,6 +35,8 @@ export default function NuevoServicio() {
   const [etiquetasSeleccionadas, setEtiquetasSeleccionadas] = useState([]);
 
   const [enviando, setEnviando] = useState(false);
+  const [horarioDias, setHorarioDias] = useState('Lun-Dom · 08:00-19:00');
+  const [permiteNinos, setPermiteNinos] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -120,6 +122,8 @@ export default function NuevoServicio() {
     formData.append('ubicacion', ubicacion);
     formData.append('latitud', latitud);
     formData.append('longitud', longitud);
+      formData.append('horario_dias', horarioDias.trim() || 'Lun-Dom · 08:00-19:00');
+      formData.append('permite_ninos', String(permiteNinos));
 
     if (archivoImagen) {
       formData.append('imagen', archivoImagen);
@@ -353,6 +357,30 @@ export default function NuevoServicio() {
                   }}
                 />
               )}
+            </div>
+
+            <div className="nuevo-servicio-fila">
+              <div className="nuevo-servicio-campo">
+                <label htmlFor="horario_dias">Horario y días de atención</label>
+                <input
+                  id="horario_dias"
+                  type="text"
+                  maxLength={150}
+                  placeholder="Ej. Lun-Dom · 08:00-19:00 o Vie-Dom · 09:00-17:00"
+                  value={horarioDias}
+                  onChange={(e) => setHorarioDias(e.target.value)}
+                />
+              </div>
+              <div className="nuevo-servicio-campo">
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '24px' }}>
+                  <input
+                    type="checkbox"
+                    checked={permiteNinos}
+                    onChange={(e) => setPermiteNinos(e.target.checked)}
+                  />
+                  Permite niños
+                </label>
+              </div>
             </div>
 
             <div className="nuevo-servicio-acciones">

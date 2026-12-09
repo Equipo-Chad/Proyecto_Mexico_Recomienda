@@ -1044,7 +1044,7 @@ const Inicio = () => {
                   <input
                     type="number"
                     name="presupuesto"
-                    step="500"
+                    step="100"
                     placeholder="Ej. 4000"
                     required
                   />

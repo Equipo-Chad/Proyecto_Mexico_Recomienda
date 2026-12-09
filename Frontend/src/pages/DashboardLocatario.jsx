@@ -2050,6 +2050,23 @@ const DashboardLocatario = () => {
                   </button>
                 </div>
               </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '12px' }}>
+                <label>Horario y días de atención</label>
+                <input
+                  type="text"
+                  value={servicioEditando?.horario_dias ?? servicioEditando?.horario_dias ?? 'Lun-Dom · 08:00-19:00'}
+                  onChange={(e) => setServicioEditando((prev) => ({ ...prev, horario_dias: e.target.value }))}
+                  placeholder="Ej. Lun-Dom · 08:00-19:00"
+                />
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(servicioEditando?.permite_ninos ?? servicioEditando?.permite_ninos ?? true)}
+                    onChange={(e) => setServicioEditando((prev) => ({ ...prev, permite_ninos: e.target.checked }))}
+                  />
+                  Permite niños
+                </label>
+              </div>
             </form>
           </div>
         </div>,
@@ -2114,3 +2131,5 @@ const DashboardLocatario = () => {
 };
 
 export default DashboardLocatario;
+
+

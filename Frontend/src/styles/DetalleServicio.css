@@ -547,3 +547,43 @@
     width: 100%;
   }
 }
+/* Ajuste de alineacion de precio y proporcion de botones */
+.detalle-precio {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  text-align: left !important;
+}
+
+.detalle-precio span {
+  display: inline !important;
+  text-align: left !important;
+}
+
+.detalle-acciones-principales {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+
+.detalle-card .btn-chat-locatario {
+  flex: 0 1 210px !important;
+  min-width: 165px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.detalle-card .btn-reservar-servicio {
+  flex: 1 1 auto !important;
+  min-width: 190px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #ffffff;
+  font-weight: 600;
+}

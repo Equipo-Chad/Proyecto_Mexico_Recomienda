@@ -710,9 +710,7 @@ export default function DetalleServicio() {
             💬 Chatear con el Locatario
           </button>
 
-          <button
-            type="button"
-            disabled={servicio?.noDisponible}
+          <button type="button" className="btn-reservar-servicio" disabled={servicio?.noDisponible}
             onClick={() => {
               if (servicio?.noDisponible) return;
               setMostrarPagos(true);

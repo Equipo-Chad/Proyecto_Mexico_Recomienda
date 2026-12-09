@@ -140,6 +140,8 @@ router.post('/', upload.single('imagen'), async (req, res) => {
       ubicacion,
       latitud,
       longitud,
+    horario_dias,
+    permite_ninos,
     } = req.body;
 
     if (
@@ -196,6 +198,8 @@ router.post('/', upload.single('imagen'), async (req, res) => {
           : null,
       latitud: latNum,
       longitud: lngNum,
+    horario_dias: horario_dias !== undefined && String(horario_dias).trim() !== '' ? String(horario_dias).trim() : 'Lun-Dom · 08:00-19:00',
+    permite_ninos: permite_ninos === undefined ? true : (permite_ninos === true || permite_ninos === 'true' || permite_ninos === '1' || permite_ninos === 1),
     });
 
     return res.status(201).json({
@@ -234,6 +238,8 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
       ubicacion,
       latitud,
       longitud,
+    horario_dias,
+    permite_ninos,
     } = req.body;
 
     const updates = {};

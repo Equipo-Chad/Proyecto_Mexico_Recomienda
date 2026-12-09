@@ -64,7 +64,7 @@ function filtrarServiciosPorPresupuesto(servicios, presupuestoMxn, preferenciasT
     return { srv, peso, densidad: (simScore + bonusSustentable) / peso };
   });
 
-  const capacidad = Math.max(1, Math.round(Number(presupuestoMxn)));
+  const capacidad = Math.max(0, Math.round(Number(presupuestoMxn)));
   const ordenados = [...candidatos].sort((a, b) => b.densidad - a.densidad);
 
   let acumulado = 0;
@@ -146,7 +146,7 @@ REGLAS OBLIGATORIAS:
 1. El itinerario debe durar exactamente ${dias} días.
 2. No debes superar el presupuesto total indicado ($${presupuesto_mxn} MXN para todo el grupo).
 3. Utiliza exclusivamente los servicios proporcionados; no inventes nombres, precios, ubicaciones ni identificadores.
-4. Considera si viajan niños y prioriza el turismo sustentable y prestadores locales.
+4. Si viajan niños (${viajan_ninos}), prioriza servicios con permite_ninos !== false y evita actividades extremas; toma en cuenta horario_dias y prioriza turismo sustentable y prestadores locales.
 5. Devuelve exclusivamente JSON válido con esta estructura:
 {
   "titulo": "Nombre del itinerario",
@@ -214,3 +214,4 @@ REGLAS OBLIGATORIAS:
 });
 
 module.exports = router;
+

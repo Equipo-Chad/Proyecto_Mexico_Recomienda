@@ -75,7 +75,7 @@ module.exports = (sequelize) => {
       imagen: {
         type: DataTypes.STRING(500),
         allowNull: true,
-     },
+      },
       ubicacion: {
         type: DataTypes.STRING(255),
         allowNull: true,
@@ -92,6 +92,16 @@ module.exports = (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 0,
+      },
+      horario_dias: {
+        type: DataTypes.STRING(150),
+        allowNull: true,
+        defaultValue: 'Lun–Dom · 08:00–19:00',
+      },
+      permite_ninos: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
     },
     {

@@ -2033,3 +2033,430 @@ body.con-barra-locatario #root {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* === Mejora interna: Modal Editar Servicio === */
+.modal-edicion-card,
+.modal-edicion-modal {
+  width: min(680px, 94vw) !important;
+  max-width: 680px !important;
+  max-height: 88vh !important;
+  padding: 0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #ffffff !important;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.28) !important;
+}
+
+.modal-edicion-card > form,
+.modal-edicion-modal > form {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.modal-edicion-header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  padding: 1.35rem 1.65rem 1.1rem !important;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  flex-shrink: 0 !important;
+}
+
+.modal-edicion-header h2,
+.modal-edicion-header h3 {
+  margin: 0 !important;
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: #0f172a !important;
+  word-break: break-word !important;
+}
+
+.modal-edicion-body,
+.modal-edicion-cuerpo {
+  padding: 1.35rem 1.65rem !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1rem !important;
+  flex: 1 1 auto !important;
+}
+
+.modal-edicion-fila-doble,
+.modal-edicion-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+.modal-edicion-campo {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.4rem !important;
+}
+
+.modal-edicion-campo label {
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+}
+
+.modal-edicion-campo input,
+.modal-edicion-campo select,
+.modal-edicion-campo textarea {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.65rem 0.85rem !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 0.92rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.modal-edicion-campo input:focus,
+.modal-edicion-campo select:focus,
+.modal-edicion-campo textarea:focus {
+  outline: none !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14) !important;
+}
+
+.modal-edicion-campo textarea {
+  min-height: 92px !important;
+  resize: vertical !important;
+  line-height: 1.45 !important;
+}
+
+.modal-edicion-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 0.75rem !important;
+  padding: 1rem 1.65rem 1.25rem !important;
+  margin-top: 0 !important;
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .modal-edicion-fila-doble,
+  .modal-edicion-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .modal-edicion-header,
+  .modal-edicion-body,
+  .modal-edicion-cuerpo,
+  .modal-edicion-footer {
+    padding-left: 1.15rem !important;
+    padding-right: 1.15rem !important;
+  }
+}
+
+/* === Fix Modal Edicion Pantalla Completa y Disposicion === */
+.modal-edicion-overlay,
+.modal-edicion-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 1.25rem !important;
+  background: rgba(2, 30, 25, 0.65) !important;
+  backdrop-filter: blur(5px) !important;
+  overflow-y: auto !important;
+}
+
+.modal-edicion-card {
+  position: relative !important;
+  width: min(700px, 94vw) !important;
+  max-width: 700px !important;
+  max-height: 88vh !important;
+  margin: auto !important;
+  padding: 24px 28px !important;
+  border-radius: 20px !important;
+  background-color: #ffffff !important;
+  color: #073d35 !important;
+  box-shadow: 0 28px 64px rgba(2, 30, 25, 0.38) !important;
+  overflow-y: auto !important;
+}
+
+.modal-edicion-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.modal-edicion-header h2 {
+  margin: 0 !important;
+  font-size: 1.22rem !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: #043f35 !important;
+}
+
+.modal-edicion-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+.modal-edicion-grid2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.modal-edicion-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  padding-top: 16px !important;
+  margin-top: 6px !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+@media (max-width: 640px) {
+  .modal-edicion-card {
+    padding: 18px 16px !important;
+    max-height: 92vh !important;
+  }
+
+  .modal-edicion-grid2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* === Fix Scroll Modal Edicion === */
+.modal-edicion-backdrop,
+.modal-edicion-overlay {
+  overflow-y: auto !important;
+  align-items: center !important;
+  padding: 16px !important;
+}
+
+.modal-edicion-card {
+  display: block !important;
+  max-height: 86vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 20px 24px !important;
+  overscroll-behavior: contain !important;
+}
+
+.modal-edicion-card > form,
+.modal-edicion-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.modal-edicion-header {
+  margin-bottom: 12px !important;
+  padding-bottom: 10px !important;
+}
+
+.modal-edicion-grid2 {
+  gap: 12px !important;
+}
+
+.modal-edicion-form textarea {
+  min-height: 74px !important;
+}
+
+.modal-edicion-footer {
+  position: sticky !important;
+  bottom: -20px !important;
+  background: #ffffff !important;
+  padding: 12px 0 4px !important;
+  margin-top: 8px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  z-index: 5 !important;
+}
+
+/* === Galeria Multiple Modal Edicion === */
+.loc-galeria-edicion-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.loc-galeria-edicion-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loc-galeria-titulo {
+  margin: 0 !important;
+  font-size: 0.92rem !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+
+.loc-galeria-ayuda {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.loc-btn-agregar-fotos {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 9px 16px !important;
+  border-radius: 10px !important;
+  background-color: #15803d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25) !important;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.loc-btn-agregar-fotos:hover {
+  background-color: #166534 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 5px 14px rgba(21, 128, 61, 0.35) !important;
+}
+
+.loc-galeria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.loc-foto-item {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.loc-foto-item--nueva {
+  border-color: #22c55e;
+}
+
+.loc-foto-item img {
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+  display: block;
+}
+
+.loc-foto-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+}
+
+.loc-foto-badge--nueva {
+  background: #16a34a;
+}
+
+.loc-foto-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px;
+  background: #ffffff;
+  border-top: 1px solid #f1f5f9;
+}
+
+.loc-foto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.loc-foto-btn--reemplazar {
+  flex: 1;
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.loc-foto-btn--reemplazar:hover {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #10b981;
+}
+
+.loc-foto-btn--eliminar {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.loc-foto-btn--eliminar:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.loc-galeria-vacia {
+  padding: 18px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  color: #64748b;
+  font-size: 0.85rem;
+  background: #ffffff;
+}

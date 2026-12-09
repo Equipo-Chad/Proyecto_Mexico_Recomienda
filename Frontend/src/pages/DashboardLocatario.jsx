@@ -221,6 +221,9 @@ const DashboardLocatario = () => {
   const [busquedaEtiquetaEdit, setBusquedaEtiquetaEdit] = useState('');
   const [archivoImagenEdit, setArchivoImagenEdit] = useState(null);
   const [previewImagenEdit, setPreviewImagenEdit] = useState('');
+  const [fotosExistentesEdit, setFotosExistentesEdit] = useState([]);
+  const [fotosEliminadasEdit, setFotosEliminadasEdit] = useState([]);
+  const [nuevasFotosEdit, setNuevasFotosEdit] = useState([]);
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [errorEdicion, setErrorEdicion] = useState('');
 
@@ -518,6 +521,12 @@ const DashboardLocatario = () => {
     setBusquedaEtiquetaEdit('');
     setArchivoImagenEdit(null);
     setPreviewImagenEdit(srv.imagen || '');
+    const galeriaInicial = Array.isArray(srv.imagenes) && srv.imagenes.length > 0
+      ? srv.imagenes.filter(Boolean)
+      : (srv.imagen ? [srv.imagen] : []);
+    setFotosExistentesEdit(galeriaInicial);
+    setFotosEliminadasEdit([]);
+    setNuevasFotosEdit([]);
     setErrorEdicion('');
 
     const latPrevia = aNumeroValido(srv.latitud);
@@ -535,9 +544,17 @@ const DashboardLocatario = () => {
     if (previewImagenEdit && previewImagenEdit.startsWith('blob:')) {
       URL.revokeObjectURL(previewImagenEdit);
     }
+    nuevasFotosEdit.forEach((item) => {
+      if (item.url && item.url.startsWith('blob:')) {
+        URL.revokeObjectURL(item.url);
+      }
+    });
     setServicioEditando(null);
     setArchivoImagenEdit(null);
     setPreviewImagenEdit('');
+    setFotosExistentesEdit([]);
+    setFotosEliminadasEdit([]);
+    setNuevasFotosEdit([]);
     setErrorEdicion('');
   };
 
@@ -551,14 +568,46 @@ const DashboardLocatario = () => {
     }));
   };
 
-  const manejarImagenEdicion = (e) => {
+  const agregarFotosEdicion = (e) => {
+    const lista = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (lista.length === 0) return;
+
+    const validas = [];
+    for (const file of lista) {
+      if (!file.type.startsWith('image/')) {
+        setErrorEdicion('Todos los archivos deben ser imágenes válidas (JPG, PNG o WEBP).');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setErrorEdicion('Cada imagen no debe superar los 5 MB.');
+        return;
+      }
+      validas.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        url: URL.createObjectURL(file),
+        nombre: file.name,
+      });
+    }
+
+    setErrorEdicion('');
+    setNuevasFotosEdit((prev) => {
+      const combinadas = [...prev, ...validas];
+      if (!archivoImagenEdit && validas[0]) {
+        setArchivoImagenEdit(validas[0].file);
+      }
+      return combinadas;
+    });
+  };
+
+  const reemplazarFotoExistenteEdicion = (index, e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setErrorEdicion(
-        'Selecciona un archivo de imagen válido (JPG, PNG o WEBP).'
-      );
+      setErrorEdicion('Selecciona un archivo de imagen válido (JPG, PNG o WEBP).');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -566,13 +615,52 @@ const DashboardLocatario = () => {
       return;
     }
 
-    if (previewImagenEdit && previewImagenEdit.startsWith('blob:')) {
-      URL.revokeObjectURL(previewImagenEdit);
-    }
-
+    const urlNueva = URL.createObjectURL(file);
     setErrorEdicion('');
+    setFotosExistentesEdit((prev) => {
+      const anterior = prev[index];
+      if (anterior && typeof anterior === 'string' && !anterior.startsWith('blob:')) {
+        setFotosEliminadasEdit((delPrev) => [...delPrev, anterior]);
+      }
+      const copia = [...prev];
+      copia[index] = {
+        id: `reemplazo-${Date.now()}-${index}`,
+        file,
+        url: urlNueva,
+        nombre: file.name,
+      };
+      return copia;
+    });
     setArchivoImagenEdit(file);
-    setPreviewImagenEdit(URL.createObjectURL(file));
+    setPreviewImagenEdit(urlNueva);
+  };
+
+  const eliminarFotoExistenteEdicion = (index) => {
+    setErrorEdicion('');
+    setFotosExistentesEdit((prev) => {
+      const target = prev[index];
+      if (target) {
+        if (typeof target === 'string' && !target.startsWith('blob:')) {
+          setFotosEliminadasEdit((delPrev) => [...delPrev, target]);
+        } else if (target.url && target.url.startsWith('blob:')) {
+          URL.revokeObjectURL(target.url);
+        }
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const eliminarNuevaFotoEdicion = (idFoto) => {
+    setErrorEdicion('');
+    setNuevasFotosEdit((prev) => {
+      const target = prev.find((f) => f.id === idFoto);
+      if (target && target.url && target.url.startsWith('blob:')) {
+        URL.revokeObjectURL(target.url);
+      }
+      const restantes = prev.filter((f) => f.id !== idFoto);
+      setArchivoImagenEdit(restantes[0]?.file || null);
+      return restantes;
+    });
   };
 
   const opcionesEtiquetaFiltradas = useMemo(() => {
@@ -629,9 +717,35 @@ const DashboardLocatario = () => {
         formData.append('longitud', String(ubicacionEdit.longitud));
       }
 
-      if (archivoImagenEdit) {
-        formData.append('imagen', archivoImagenEdit);
+      const reemplazosConArchivo = fotosExistentesEdit.filter((item) => item && typeof item === 'object' && item.file);
+      const existentesConservadas = fotosExistentesEdit
+        .map((item) => (typeof item === 'string' ? item : item?.url || ''))
+        .filter((u) => u && !u.startsWith('blob:'));
+
+      const fotoPrincipal =
+        reemplazosConArchivo[0]?.file ||
+        nuevasFotosEdit[0]?.file ||
+        archivoImagenEdit ||
+        null;
+
+      if (fotoPrincipal) {
+        formData.append('imagen', fotoPrincipal);
       }
+
+      nuevasFotosEdit.forEach((nf) => {
+        if (nf.file) {
+          formData.append('imagenes', nf.file);
+        }
+      });
+
+      reemplazosConArchivo.slice(1).forEach((rep) => {
+        if (rep.file) {
+          formData.append('imagenes', rep.file);
+        }
+      });
+
+      formData.append('imagenes_existentes', JSON.stringify(existentesConservadas));
+      formData.append('imagenes_eliminadas', JSON.stringify(fotosEliminadasEdit));
 
       const res = await fetch(`/api/servicios/${idSrv}`, {
         method: 'PUT',
@@ -654,7 +768,18 @@ const DashboardLocatario = () => {
         descripcion: descripcionEdit.trim(),
         estado: estadoEdit,
         etiquetas: etiquetasEdit,
-        imagen: previewImagenEdit || servicioEditando.imagen,
+        imagen:
+          reemplazosConArchivo[0]?.url ||
+          nuevasFotosEdit[0]?.url ||
+          existentesConservadas[0] ||
+          (fotosEliminadasEdit.length > 0 && existentesConservadas.length === 0 && nuevasFotosEdit.length === 0
+            ? ''
+            : previewImagenEdit || servicioEditando.imagen),
+        imagenes: [
+          ...existentesConservadas,
+          ...reemplazosConArchivo.map((r) => r.url),
+          ...nuevasFotosEdit.map((n) => n.url),
+        ],
         ...(ubicacionEdit.modificada
           ? {
               ubicacion: ubicacionEdit.ubicacion,
@@ -1651,13 +1776,17 @@ const DashboardLocatario = () => {
       </main>
 
       {/* Modal completo para editar todos los campos del servicio */}
-      {servicioEditando && (
-        <div className="modal-edicion-overlay">
+      {servicioEditando && createPortal(
+        <div
+          className="modal-edicion-backdrop"
+          onClick={cerrarModalEdicion}
+        >
           <div
             className="modal-edicion-card"
             role="dialog"
             aria-modal="true"
             aria-label="Editar servicio"
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-edicion-header">
               <h2>Editar servicio: {servicioEditando.nombre}</h2>
@@ -1817,22 +1946,82 @@ const DashboardLocatario = () => {
                 </div>
               </div>
 
-              <div>
-                <label>
-                  Fotografía del servicio (opcional: selecciona una nueva para
-                  reemplazar)
-                </label>
-                <input
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp"
-                  onChange={manejarImagenEdicion}
-                />
-                {previewImagenEdit && (
-                  <img
-                    src={previewImagenEdit}
-                    alt="Vista previa del servicio"
-                    className="modal-preview-img"
-                  />
+              <div className="loc-galeria-edicion-bloque">
+                <div className="loc-galeria-edicion-top">
+                  <div>
+                    <label className="loc-galeria-titulo">Galería del servicio</label>
+                    <p className="loc-galeria-ayuda">
+                      Agrega las fotos que quieras, reemplaza cualquiera o elimina las que no necesites.
+                    </p>
+                  </div>
+                  <label className="loc-btn-agregar-fotos">
+                    <Plus size={15} aria-hidden="true" /> Agregar fotos
+                    <input
+                      type="file"
+                      accept="image/png, image/jpeg, image/webp"
+                      multiple
+                      onChange={agregarFotosEdicion}
+                      hidden
+                    />
+                  </label>
+                </div>
+
+                {(fotosExistentesEdit.length > 0 || nuevasFotosEdit.length > 0) ? (
+                  <div className="loc-galeria-grid">
+                    {fotosExistentesEdit.map((item, idx) => {
+                      const srcFoto = typeof item === 'string' ? item : item?.url;
+                      return (
+                        <div key={typeof item === 'string' ? `ex-${idx}-${srcFoto}` : item.id} className="loc-foto-item">
+                          <img src={srcFoto} alt={`Foto ${idx + 1} de ${nombreEdit || 'servicio'}`} />
+                          {idx === 0 && nuevasFotosEdit.length === 0 && (
+                            <span className="loc-foto-badge">Portada</span>
+                          )}
+                          <div className="loc-foto-acciones">
+                            <label className="loc-foto-btn loc-foto-btn--reemplazar" title="Reemplazar foto">
+                              Reemplazar
+                              <input
+                                type="file"
+                                accept="image/png, image/jpeg, image/webp"
+                                onChange={(e) => reemplazarFotoExistenteEdicion(idx, e)}
+                                hidden
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              className="loc-foto-btn loc-foto-btn--eliminar"
+                              onClick={() => eliminarFotoExistenteEdicion(idx)}
+                              aria-label={`Eliminar foto ${idx + 1}`}
+                              title="Eliminar foto"
+                            >
+                              <Trash2 size={13} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {nuevasFotosEdit.map((nf, idx) => (
+                      <div key={nf.id} className="loc-foto-item loc-foto-item--nueva">
+                        <img src={nf.url} alt={nf.nombre || `Nueva foto ${idx + 1}`} />
+                        <span className="loc-foto-badge loc-foto-badge--nueva">Nueva</span>
+                        <div className="loc-foto-acciones">
+                          <button
+                            type="button"
+                            className="loc-foto-btn loc-foto-btn--eliminar"
+                            onClick={() => eliminarNuevaFotoEdicion(nf.id)}
+                            aria-label={`Quitar nueva foto ${idx + 1}`}
+                            title="Quitar foto"
+                          >
+                            <Trash2 size={13} aria-hidden="true" /> Quitar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="loc-galeria-vacia">
+                    <span>Sin fotografías en este servicio. Usa &ldquo;Agregar fotos&rdquo; para subir una o más.</span>
+                  </div>
                 )}
               </div>
 
@@ -1863,7 +2052,8 @@ const DashboardLocatario = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Modal de confirmación para eliminar servicio */}

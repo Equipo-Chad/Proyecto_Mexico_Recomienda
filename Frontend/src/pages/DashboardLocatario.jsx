@@ -569,37 +569,34 @@ const DashboardLocatario = () => {
   };
 
   const agregarFotosEdicion = (e) => {
-    const lista = Array.from(e.target.files || []);
-    e.target.value = '';
-    if (lista.length === 0) return;
+  const lista = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (lista.length === 0) return;
 
-    const validas = [];
-    for (const file of lista) {
-      if (!file.type.startsWith('image/')) {
-        setErrorEdicion('Todos los archivos deben ser imágenes válidas (JPG, PNG o WEBP).');
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        setErrorEdicion('Cada imagen no debe superar los 5 MB.');
-        return;
-      }
-      validas.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        file,
-        url: URL.createObjectURL(file),
-        nombre: file.name,
-      });
+  const validas = [];
+  for (const file of lista) {
+    if (!file.type.startsWith('image/')) {
+      setErrorEdicion('Todos los archivos deben ser imágenes válidas (JPG, PNG o WEBP).');
+      return;
     }
-
-    setErrorEdicion('');
-    setNuevasFotosEdit((prev) => {
-      const combinadas = [...prev, ...validas];
-      if (!archivoImagenEdit && validas[0]) {
-        setArchivoImagenEdit(validas[0].file);
-      }
-      return combinadas;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorEdicion('Cada imagen no debe superar los 5 MB.');
+      return;
+    }
+    validas.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      file,
+      url: URL.createObjectURL(file),
+      nombre: file.name,
     });
-  };
+  }
+
+  setErrorEdicion('');
+  setNuevasFotosEdit((prev) => [...prev, ...validas]);
+  if (!archivoImagenEdit && validas[0]?.file) {
+    setArchivoImagenEdit(validas[0].file);
+  }
+};
 
   const reemplazarFotoExistenteEdicion = (index, e) => {
     const file = e.target.files?.[0];
@@ -690,9 +687,131 @@ const DashboardLocatario = () => {
   };
 
   const guardarCambiosServicio = async (e) => {
-    e.preventDefault();
-    if (!servicioEditando) return;
+  e.preventDefault();
+  if (!servicioEditando) return;
 
+  const idSrv = servicioEditando.id_servicio || servicioEditando.id;
+  setGuardandoEdicion(true);
+  setErrorEdicion('');
+
+  try {
+    const formData = new FormData();
+    formData.append('nombre', nombreEdit.trim());
+    formData.append('categoria', categoriaEdit.trim());
+    formData.append('precio', String(Number(precioEdit)));
+    formData.append(
+      'limite_carga',
+      String(limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit))
+    );
+    formData.append('estado', estadoEdit);
+    formData.append('descripcion', descripcionEdit.trim());
+    formData.append('etiquetas', JSON.stringify(etiquetasEdit));
+
+    if (ubicacionEdit.modificada) {
+      formData.append('ubicacion', ubicacionEdit.ubicacion || '');
+      formData.append('latitud', String(ubicacionEdit.latitud));
+      formData.append('longitud', String(ubicacionEdit.longitud));
+    }
+
+    const reemplazosConArchivo = fotosExistentesEdit.filter(
+      (item) => item && typeof item === 'object' && item.file
+    );
+    const existentesConservadas = fotosExistentesEdit
+      .map((item) => (typeof item === 'string' ? item : item?.url || ''))
+      .filter((u) => u && !u.startsWith('blob:'));
+
+    const fotoPrincipal =
+      reemplazosConArchivo[0]?.file ||
+      nuevasFotosEdit[0]?.file ||
+      archivoImagenEdit ||
+      null;
+
+    if (fotoPrincipal) {
+      formData.append('imagen', fotoPrincipal);
+    }
+
+    nuevasFotosEdit.forEach((nf) => {
+      if (nf.file) {
+        formData.append('imagenes', nf.file);
+      }
+    });
+
+    reemplazosConArchivo.slice(1).forEach((rep) => {
+      if (rep.file) {
+        formData.append('imagenes', rep.file);
+      }
+    });
+
+    formData.append('imagenes_existentes', JSON.stringify(existentesConservadas));
+    formData.append('imagenes_eliminadas', JSON.stringify(fotosEliminadasEdit));
+
+    const res = await fetch(`/api/servicios/${idSrv}`, {
+      method: 'PUT',
+      body: formData,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(
+        data.error || 'No se pudieron guardar los cambios del servicio.'
+      );
+    }
+
+    const actualizado = data.servicio || {
+      ...servicioEditando,
+      nombre: nombreEdit.trim(),
+      categoria: categoriaEdit.trim(),
+      precio: Number(precioEdit),
+      limite_carga: limiteCargaEdit === '' ? 15 : Number(limiteCargaEdit),
+      descripcion: descripcionEdit.trim(),
+      estado: estadoEdit,
+      etiquetas: etiquetasEdit,
+      imagen:
+        reemplazosConArchivo[0]?.url ||
+        nuevasFotosEdit[0]?.url ||
+        existentesConservadas[0] ||
+        (fotosEliminadasEdit.length > 0 &&
+        existentesConservadas.length === 0 &&
+        nuevasFotosEdit.length === 0
+          ? ''
+          : previewImagenEdit || servicioEditando.imagen),
+      imagenes: [
+        ...existentesConservadas,
+        ...reemplazosConArchivo.map((r) => r.url),
+        ...nuevasFotosEdit.map((n) => n.url),
+      ],
+      ...(ubicacionEdit.modificada
+        ? {
+            ubicacion: ubicacionEdit.ubicacion,
+            latitud: ubicacionEdit.latitud,
+            longitud: ubicacionEdit.longitud,
+          }
+        : {}),
+    };
+
+    setServicios((prev) =>
+      prev.map((s) => ((s.id_servicio || s.id) === idSrv ? actualizado : s))
+    );
+    cerrarModalEdicion();
+  } catch (err) {
+    setErrorEdicion(err.message || 'Error al actualizar el servicio.');
+  } finally {
+    setGuardandoEdicion(false);
+  }
+};
+  const existentesConservadas = fotosExistentesEdit
+    .map((item) => (typeof item === 'string' ? item : item?.url || ''))
+    .filter((u) => u && !u.startsWith('blob:'));
+
+  const fotoPrincipal =
+    reemplazosConArchivo[0]?.file ||
+    nuevasFotosEdit[0]?.file ||
+    archivoImagenEdit ||
+    null;
+
+  if (fotoPrincipal) {
+    formData.append('imagen', fotoPrincipal);
+  }
     const idSrv = servicioEditando.id_servicio || servicioEditando.id;
     setGuardandoEdicion(true);
     setErrorEdicion('');

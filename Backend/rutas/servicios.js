@@ -302,7 +302,12 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
     if (req.file) {
       updates.imagen = await subirImagenAzure(req.file);
     }
-
+    if (horario_dias !== undefined) {
+   updates.horario_dias = String(horario_dias).trim();
+    }
+    if (permite_ninos !== undefined) {
+      updates.permite_ninos = permite_ninos === true || permite_ninos === 'true';
+    }
     await servicio.update(updates);
     const actualizado = await ServicioTuristico.findByPk(id);
 

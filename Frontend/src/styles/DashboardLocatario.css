@@ -2516,23 +2516,16 @@ svg.estrella-activa {
   opacity: 1 !important;
 }
 
-/* === Contraste Textos Naranjas Modal Edicion === */
-.modal-edicion-card [style*="color: orange"],
-.modal-edicion-card [style*="color:#"],
-.modal-edicion-card [style*="color: rgb"],
-.modal-edicion-card .modal-ubicacion-tip,
-.modal-edicion-card .ubicacion-tip,
-.modal-edicion-card .direccion-actual,
-.modal-edicion-card .ubicacion-actual {
+/* === Contraste Ubicacion sin alterar etiquetas === */
+.modal-edicion-card .modal-ubicacion-actual,
+.modal-edicion-card .modal-ubicacion-actual span {
+  color: #9a3412 !important;
+  font-weight: 700 !important;
+}
+
+.modal-edicion-card [class*="SelectorMapa"] [style*="color"],
+.modal-edicion-card [class*="selector-mapa"] [style*="color"],
+.modal-edicion-card [class*="mapa"] [style*="color"] {
   color: #9a3412 !important;
   font-weight: 600 !important;
-}
-
-.modal-edicion-card p,
-.modal-edicion-card span {
-  color: inherit;
-}
-
-.modal-edicion-card .modal-ubicacion-ayuda {
-  color: #334155 !important;
 }

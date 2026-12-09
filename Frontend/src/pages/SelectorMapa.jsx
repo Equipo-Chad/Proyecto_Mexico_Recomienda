@@ -361,7 +361,7 @@ export default function SelectorMapa({
           color: "#455A50",
         }}
       >
-        <span>
+        <span style={{ color: '#9a3412', fontWeight: 600 }}>
           {editable
             ? "Tip: haz clic en el mapa o arrastra el pin para afinar la ubicación."
             : textoDireccion || "Ubicación geolocalizada"}

@@ -215,7 +215,10 @@ router.post('/', upload.single('imagen'), async (req, res) => {
 });
 
 // PUT /api/servicios/:id (Edición completa: datos, etiquetas e imagen opcional)
-router.put('/:id', upload.single('imagen'), async (req, res) => {
+router.put('/:id', upload.fields([
+    { name: 'imagen', maxCount: 1 },
+    { name: 'imagenes', maxCount: 10 },
+  ]), async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) {
@@ -241,6 +244,8 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
     horario_dias,
     permite_ninos,
     } = req.body;
+
+    const archivoImagenPrincipal = req.files?.imagen?.[0] || req.files?.imagenes?.[0] || null;
 
     const updates = {};
     if (nombre !== undefined && String(nombre).trim() !== '') {
@@ -299,8 +304,8 @@ router.put('/:id', upload.single('imagen'), async (req, res) => {
       updates.longitud = Number(longitud);
     }
 
-    if (req.file) {
-      updates.imagen = await subirImagenAzure(req.file);
+    if (archivoImagenPrincipal) {
+      updates.imagen = await subirImagenAzure(archivoImagenPrincipal);
     }
     if (horario_dias !== undefined) {
    updates.horario_dias = String(horario_dias).trim();

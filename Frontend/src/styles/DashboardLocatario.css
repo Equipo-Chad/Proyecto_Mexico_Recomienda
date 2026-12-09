@@ -2515,3 +2515,24 @@ svg.estrella-activa {
   stroke-width: 1.8px !important;
   opacity: 1 !important;
 }
+
+/* === Contraste Textos Naranjas Modal Edicion === */
+.modal-edicion-card [style*="color: orange"],
+.modal-edicion-card [style*="color:#"],
+.modal-edicion-card [style*="color: rgb"],
+.modal-edicion-card .modal-ubicacion-tip,
+.modal-edicion-card .ubicacion-tip,
+.modal-edicion-card .direccion-actual,
+.modal-edicion-card .ubicacion-actual {
+  color: #9a3412 !important;
+  font-weight: 600 !important;
+}
+
+.modal-edicion-card p,
+.modal-edicion-card span {
+  color: inherit;
+}
+
+.modal-edicion-card .modal-ubicacion-ayuda {
+  color: #334155 !important;
+}

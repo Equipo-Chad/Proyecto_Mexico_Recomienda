@@ -6,22 +6,22 @@ const REDES_COMUNITARIAS = [
   {
     nombre: 'Red Sierra y Bosque',
     logo: '🌲',
-    destino: '/redes/sierra-y-bosque',
+    destino: '/red-sierra-bosque',
   },
   {
     nombre: 'Rutas Artesanales',
     logo: '🏺',
-    destino: '/redes/rutas-artesanales',
+    destino: '/rutas-artesanales',
   },
   {
     nombre: 'Colectivo Manglar',
     logo: '🛶',
-    destino: '/redes/colectivo-manglar',
+    destino: '/colectivo-manglar',
   },
   {
     nombre: 'Sabores de la Tierra',
     logo: '☕',
-    destino: '/redes/sabores-de-la-tierra',
+    destino: '/sabores-tierra',
   },
 ];
 

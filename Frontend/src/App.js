@@ -20,6 +20,10 @@ import Contactanos from './pages/Contactanos';
 import PreguntasFrecuentes from './pages/PreguntasFrecuentes';
 import PoliticaCookies from './pages/PoliticaCookies';
 import PoliticaPrivacidad from './pages/PoliticaPrivacidad';
+import RedSierraBosque from './pages/RedSierraBosque';
+import RutasArtesanales from './pages/RutasArtesanales';
+import ColectivoManglar from './pages/ColectivoManglar';
+import SaboresTierra from './pages/SaboresTierra';
 
 export default function App() {
   return (
@@ -42,6 +46,10 @@ export default function App() {
         <Route path="/nuevo-servicio" element={<NuevoServicio />} />
         <Route path="/favoritos" element={<Favoritos />} />
         <Route path="/mis-reservas" element={<MisReservas />} />
+        <Route path="/red-sierra-bosque" element={<RedSierraBosque />} />
+        <Route path="/rutas-artesanales" element={<RutasArtesanales />} />
+        <Route path="/colectivo-manglar" element={<ColectivoManglar />} />
+<Route path="/sabores-tierra" element={<SaboresTierra />} />
         <Route path="/mis-mensajes" element={<MisMensajes />} />
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
         <Route path="/chat/:idLocatario" element={<Chat />} />

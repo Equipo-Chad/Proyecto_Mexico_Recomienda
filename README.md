@@ -84,3 +84,89 @@ Proyecto_Mexico_Recomienda/
 │       ├── utils/               # Catálogos y utilidades
 │       └── App.js               # Definición de rutas de la aplicación
 └── README.md
+```
+
+---
+
+## 🧩 6. Módulos Implementados
+
+- **Exploración, Filtros y Recomendaciones:** Catálogo dinámico que ordena los servicios según las preferencias registradas por el turista (`✨ Para ti`), con filtros por categoría, etiquetas de actividad y búsqueda por texto.
+- **Geolocalización con Mapas Interactivos:** Selección y visualización de ubicaciones mediante **Leaflet** y **OpenStreetMap (Nominatim)** con búsqueda de direcciones y ajuste de marcador.
+- **Gestión de Servicios (Panel Locatario):** Alta, edición completa (precio, cupo máximo, estado, etiquetas, ubicación y fotografía) y control de disponibilidad.
+- **Redes de Turismo Comunitario:** Vistas dedicadas a alianzas comunitarias (*Red Sierra y Bosque*, *Rutas Artesanales*, *Colectivo Manglar* y *Sabores de la Tierra*).
+- **Reseñas, Favoritos y Moderación:** Lista de favoritos por usuario, sistema de calificación con estrellas, reacciones (*likes*) en comentarios y módulo de reportes de servicio.
+- **Reservaciones y Pagos:** Cálculo por número de personas respetando el límite de carga, simulación de procesamiento de pago y generación de comprobante/folio.
+- **Comunicación Directa:** Mensajería integrada entre turista y locatario asociada al servicio de interés.
+- **Planificador Inteligente (IA):** Formulario de generación de itinerarios por destino, días, presupuesto y número de viajeros.
+
+---
+
+## 🔌 7. Endpoints Principales de la API
+
+| Ruta Base | Función |
+| :--- | :--- |
+| `/api` | Estado general y rutas base de la API |
+| `/api/servicios` | Consulta, alta, edición y filtrado de servicios turísticos |
+| `/api/reservas` | Creación y gestión de reservaciones |
+| `/api/pagos` | Procesamiento y registro de pagos |
+| `/api/itinerarios` | Consulta y guardado de itinerarios |
+| `/api/chat` | Mensajería entre turistas y locatarios |
+| `/api/ia` | Generación de itinerarios asistida por IA |
+
+---
+
+## 💾 8. Persistencia de Datos y Servicios Cloud
+1. **Base de Datos Relacional (MySQL + Sequelize):** Almacena perfiles de usuarios y preferencias, catálogo de servicios turísticos, coordenadas geográficas, favoritos, reseñas/comentarios, reportes, mensajes de chat y reservaciones.
+2. **Almacenamiento Multimedia (Azure Blob Storage):** Gestión y hospedaje en la nube de las fotografías subidas por los locatarios para sus servicios.
+3. **Servicios Cartográficos (OpenStreetMap / Nominatim):** Geocodificación directa e inversa sin dependencia de claves propietarias.
+4. **Despliegue Continuo (Azure App Service + GitHub Actions):** Publicación automática hacia la nube desde la rama `main` configurando variables de entorno en Azure.
+
+---
+
+## ⚙️ 9. Instalación y Despliegue
+
+1. **Clonar el repositorio:**
+   ```bash
+   git clone <URL_DEL_REPOSITORIO>
+   cd <CARPETA_DEL_PROYECTO>
+   ```
+
+2. **Instalar dependencias y configurar variables de entorno (Backend):**
+   ```bash
+   cd Backend
+   npm install
+   node Aplicacion.js
+   ```
+
+3. **Ejecutar o compilar Frontend:**
+   ```bash
+   cd ../Frontend
+   npm install
+   npm start      # Entorno de desarrollo
+   npm run build  # Genera el build estático para producción
+   ```
+
+---
+
+## 🛠️ 10. Stack Tecnológico
+
+- **Frontend:** React 19, React Router v7, Leaflet, React-Leaflet, Lucide Icons, CSS3.
+- **Backend:** Node.js, Express, Sequelize ORM, Multer.
+- **Base de Datos y Nube:** MySQL, Azure Blob Storage, Azure App Service, GitHub Actions.
+- **Inteligencia Artificial:** Google Gemini API / Python.
+- **Control de Versiones:** Git y GitHub.
+
+---
+
+## 👥 11. Equipo de Desarrollo
+
+- **Institución:** Instituto Politécnico Nacional (IPN) — Escuela Superior de Cómputo (ESCOM)
+- **Programa académico:** Ingeniería en Inteligencia Artificial
+- **Unidad de Aprendizaje:** Ingeniería de Software para Sistemas Inteligentes
+- **Equipo 1:** Turismo Sustentable
+
+**Integrantes:**
+- Monroy Pastrana Rodrigo
+- Herrera Monroy Abraham Andre
+- Romero Rosales Lino Ehecatl
+- Martinez Perez Bryan Adrian

@@ -12,6 +12,17 @@ from pydantic import BaseModel, Field
 app = FastAPI(title="México Recomienda - Microservicio de IA")
 
 # Cliente de Gemini
+# auto-load .env
+import os
+for _env_path in (".env", "../.env"):
+    if os.path.exists(_env_path):
+        with open(_env_path, encoding="utf-8-sig") as _f:
+            for _line in _f:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _k, _v = _line.split("=", 1)
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 client = genai.Client()
 
 
@@ -164,7 +175,10 @@ def optimizar_candidatos_mochila(
             )
             penalizacion_dist = min(0.4, dist_km / 250.0)
 
-        valor_utilidad = max(0.05, sim_score + bonus_sustentable - penalizacion_dist)
+        texto_srv_lower = json.dumps(srv, ensure_ascii=False).lower()
+        es_extremo = any(k in texto_srv_lower for k in ("extremo", "rapel", "alpinismo", "moto", "atv"))
+        ajuste_ninos = (-0.35 if es_extremo else 0.15) if datos.viajan_ninos else 0.0
+        valor_utilidad = max(0.05, sim_score + bonus_sustentable + ajuste_ninos - penalizacion_dist)
         candidatos_con_peso.append((peso, valor_utilidad, srv))
 
     capacidad = max(1, int(round(datos.presupuesto_mxn)))

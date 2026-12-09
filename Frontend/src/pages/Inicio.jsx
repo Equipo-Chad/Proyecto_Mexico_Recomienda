@@ -354,20 +354,8 @@ const Inicio = () => {
     interesesUsuario,
   ]);
   const serviciosRecomendados = useMemo(() => {
-    return [...servicios]
-      .map((srv) => {
-        const { score, esParaTi } = calcularPuntajeRecomendacion(
-          srv,
-          interesesUsuario
-        );
-        return {
-          ...srv,
-          _score: score,
-          esParaTi,
-        };
-      })
-      .sort((a, b) => b._score - a._score);
-  }, [servicios, interesesUsuario]);
+    return serviciosConEstado.filter((srv) => !srv.noDisponible);
+  }, [serviciosConEstado]);
 
   const categoriasDisponibles = useMemo(() => {
     const extras = servicios
@@ -1112,18 +1100,52 @@ const Inicio = () => {
                   overflowY: 'auto',
                 }}
               >
-                <pre
-                  style={{
-                    margin: 0,
-                    whiteSpace: 'pre-wrap',
-                    fontSize: '0.85rem',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  {typeof itinerarioIA === 'string'
-                    ? itinerarioIA
-                    : JSON.stringify(itinerarioIA, null, 2)}
-                </pre>
+                {typeof itinerarioIA === 'string' ? (
+                  <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{itinerarioIA}</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'left' }}>
+                    <h3 style={{ margin: 0, color: '#1F4E3D' }}>
+                      {itinerarioIA.titulo || 'Itinerario Sugerido'}
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: '#3b4a43' }}>
+                      <strong>Destino:</strong> {itinerarioIA.destino} ·{' '}
+                      <strong>Duración:</strong> {itinerarioIA.duracion_dias} día(s) ·{' '}
+                      <strong>Presupuesto estimado:</strong> $
+                      {Number(itinerarioIA.presupuesto_estimado || 0).toLocaleString('es-MX')} MXN
+                    </p>
+                    {Array.isArray(itinerarioIA.dias) &&
+                      itinerarioIA.dias.map((d) => (
+                        <div
+                          key={d.dia}
+                          style={{
+                            background: '#ffffff',
+                            border: '1px solid #d8e5de',
+                            borderRadius: '10px',
+                            padding: '10px 12px',
+                          }}
+                        >
+                          <strong style={{ color: '#043f35', display: 'block', marginBottom: '6px' }}>
+                            Día {d.dia}
+                          </strong>
+                          {(d.actividades || []).map((act, idx) => (
+                            <div key={idx} style={{ marginBottom: '6px', fontSize: '0.88rem' }}>
+                              <strong>{act.nombre}</strong> — $
+                              {Number(act.costo_estimado || 0).toLocaleString('es-MX')} MXN
+                              <p style={{ margin: '2px 0 0', color: '#4f635b' }}>{act.descripcion}</p>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    {Array.isArray(itinerarioIA.observaciones) &&
+                      itinerarioIA.observaciones.length > 0 && (
+                        <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.85rem', color: '#3b4a43' }}>
+                          {itinerarioIA.observaciones.map((obs, idx) => (
+                            <li key={idx}>{obs}</li>
+                          ))}
+                        </ul>
+                      )}
+                  </div>
+                )}
               </div>
             )}
           </div>

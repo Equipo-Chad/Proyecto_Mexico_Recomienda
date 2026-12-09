@@ -1,7 +1,8 @@
 import React from 'react';
 
-export default function EstrellasReputacion({ puntaje = 0 }) {
-  const valorNumerico = Number(String(puntaje ?? 0).replace(',', '.'));
+export default function EstrellasReputacion({ puntaje, reputacion }) {
+  const raw = puntaje !== undefined && puntaje !== null ? puntaje : reputacion ?? 0;
+  const valorNumerico = Number(String(raw).replace(',', '.'));
   const estrellasRedondeadas = Math.max(
     0,
     Math.min(5, Math.round(Number.isFinite(valorNumerico) ? valorNumerico : 0))

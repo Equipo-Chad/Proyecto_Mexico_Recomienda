@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -1866,7 +1867,8 @@ const DashboardLocatario = () => {
       )}
 
       {/* Modal de confirmación para eliminar servicio */}
-      {servicioAEliminar && (
+      {servicioAEliminar && createPortal(
+
         <div
           className="modal-edicion-backdrop modal-confirm-backdrop"
           role="dialog"
@@ -1914,6 +1916,8 @@ const DashboardLocatario = () => {
             </div>
           </div>
         </div>
+      ,
+        document.body
       )}
     </div>
   );

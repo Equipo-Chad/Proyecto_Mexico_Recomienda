@@ -860,13 +860,13 @@ body.con-barra-locatario #root {
 }
 
 .loc-card-pie {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  border-top: 1px solid rgba(7, 92, 77, 0.1);
-  background-color: #fafdfc;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.75rem !important;
+  margin-top: auto;
+  padding: 0.85rem 1.15rem 1.15rem !important;
+  border-top: 1px solid #e2e8f0;
 }
 
 .loc-card-precio {
@@ -882,10 +882,13 @@ body.con-barra-locatario #root {
 }
 
 .loc-card-acciones {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  width: 100% !important;
+  padding: 0.15rem 0.25rem !important;
+  box-sizing: border-box !important;
 }
 
 /* =========================================================
@@ -1746,4 +1749,287 @@ body.con-barra-locatario #root {
   .loc-shell *::after {
     transition: none !important;
   }
+}
+
+
+/* === Ajustes de estrellas de reputación y cierre de modal === */
+.reputacion-estrellas-fila {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reputacion-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.reputacion-estrellas-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.estrella-reputacion {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.estrella-reputacion.activa {
+  color: #fbbf24 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.btn-cerrar-edicion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(7, 92, 77, 0.2);
+  border-radius: 10px;
+  background: #f3faf7;
+  color: #043f35;
+  cursor: pointer;
+}
+
+/* === Mejora visual: Pie de tarjeta y Modales en DashboardLocatario === */
+.loc-card-pie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.loc-card-precio {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.loc-card-cupo {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.loc-card-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.loc-card-acciones .loc-btn--chico {
+  flex: 1 1 0;
+  max-width: 155px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.loc-card-acciones .loc-btn--contorno {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.loc-card-acciones .loc-btn--contorno:hover {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #10b981;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.14);
+}
+
+.loc-card-acciones .loc-btn--peligro {
+  background: #fff5f5;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.loc-card-acciones .loc-btn--peligro:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+}
+
+.modal-edicion-backdrop,
+.modal-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  animation: modalFadeIn 0.18s ease-out;
+}
+
+.modal-edicion-card,
+.modal-edicion-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.24);
+  border: 1px solid #e2e8f0;
+  padding: 1.5rem 1.75rem;
+  animation: modalSlideUp 0.2s ease-out;
+}
+
+.modal-edicion-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.modal-edicion-footer-der {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.btn-eliminar-en-modal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-eliminar-en-modal:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.btn-cancelar-modal {
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+}
+
+.btn-cancelar-modal:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.btn-guardar-modal {
+  padding: 0.55rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.26);
+  cursor: pointer;
+}
+
+.btn-guardar-modal:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.modal-confirm-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  padding: 1.75rem;
+  text-align: center;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+  border: 1px solid #fee2e2;
+  animation: modalSlideUp 0.2s ease-out;
+}
+
+.modal-confirm-icono {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 6px rgba(254, 226, 226, 0.55);
+}
+
+.modal-confirm-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modal-confirm-texto {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.modal-confirm-acciones {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: center;
+}
+
+.modal-confirm-acciones button {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

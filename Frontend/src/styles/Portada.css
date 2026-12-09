@@ -614,3 +614,35 @@
     box-sizing: border-box !important;
   }
 }
+
+
+
+
+
+.marca-logo-komuni {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding-right: 10px;
+  margin-right: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.marca-logo-komuni-texto {
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.marca-logo-komuni-punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-block;
+}

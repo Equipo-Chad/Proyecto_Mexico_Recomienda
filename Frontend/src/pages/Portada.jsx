@@ -73,10 +73,13 @@ export default function Portada() {
       {/* BARRA SUPERIOR VERDE */}
       <header className="portada-navbar">
         <Link to="/inicio" className="portada-marca" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <span className="marca-icono">🌿</span>
+          <span className="marca-logo-komuni" aria-label="Komuni">
+            <span className="marca-logo-komuni-texto">komuni</span>
+            <span className="marca-logo-komuni-punto" />
+          </span>
           <div>
             <strong>Alianza Turismo Komuni</strong>
-            <small>Mexico Recomienda</small>
+            <small>México Recomienda</small>
           </div>
         </Link>
 

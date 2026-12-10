@@ -26,6 +26,7 @@ import '../styles/HeaderTurista.css';
 import { ETIQUETAS_TODAS as PREFERENCIAS_DISPONIBLES } from '../utils/etiquetasPreferencias';
 import EstrellasReputacion from './EstrellasReputacion';
 import SelectorMapa from './SelectorMapa';
+import { obtenerTodosLosItinerarios } from '../utils/itinerariosStorage';
 
 const BanderaMX = ({ ancho = 34 }) => (
   <svg

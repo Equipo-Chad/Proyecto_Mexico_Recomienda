@@ -24,6 +24,7 @@ import RedSierraBosque from './pages/RedSierraBosque';
 import RutasArtesanales from './pages/RutasArtesanales';
 import ColectivoManglar from './pages/ColectivoManglar';
 import SaboresTierra from './pages/SaboresTierra';
+import DetalleItinerario from './pages/DetalleItinerario';
 
 export default function App() {
   return (
@@ -49,6 +50,8 @@ export default function App() {
         <Route path="/red-sierra-bosque" element={<RedSierraBosque />} />
         <Route path="/rutas-artesanales" element={<RutasArtesanales />} />
         <Route path="/colectivo-manglar" element={<ColectivoManglar />} />
+        <Route path="/itinerario/:id" element={<DetalleItinerario />} />
+        <Route path="/itinerario" element={<DetalleItinerario />} />
 <Route path="/sabores-tierra" element={<SaboresTierra />} />
         <Route path="/mis-mensajes" element={<MisMensajes />} />
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}

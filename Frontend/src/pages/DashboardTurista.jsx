@@ -5,6 +5,7 @@ import ServiciosTurista from './ServiciosTurista';
 import { AREAS, normalizarServicioBD } from '../utils/serviciosTurista';
 import '../styles/DashboardTurista.css';
 import '../styles/HeaderTurista.css';
+import { obtenerTodosLosItinerarios } from '../utils/itinerariosStorage';
 
 /* Bandera de México en SVG.
    Los emojis de bandera (🇲🇽) no se ven en Windows: salen como "MX". */
@@ -107,6 +108,10 @@ const DashboardTurista = () => {
       console.error('Error leyendo sesión del turista:', e);
     }
   }, []);
+  const itinerariosUsuario = React.useMemo(
+  () => obtenerTodosLosItinerarios(usuario.id_usuario),
+  [usuario.id_usuario]
+);
 
   return (
     <div className="turista-dashboard">
@@ -507,23 +512,13 @@ const DashboardTurista = () => {
           className="dashboard-panel itinerarios-panel"
           id="itinerarios"
         >
-
           <div className="panel-heading itinerarios-heading">
-
             <div>
-
-              <span className="panel-kicker">
-                RECOMENDACIONES PARA TI
-              </span>
-
-              <h2>
-                Historial e itinerarios
-              </h2>
-
+              <span className="panel-kicker">RECOMENDACIONES PARA TI</span>
+              <h2>Historial e itinerarios</h2>
               <p className="panel-description">
-                Explora rutas seleccionadas de acuerdo con tus intereses.
+                Explora tus planes creados con IA y rutas seleccionadas de acuerdo con tus intereses.
               </p>
-
             </div>
 
             <button
@@ -531,125 +526,52 @@ const DashboardTurista = () => {
               className="panel-link"
               onClick={() => navigate('/inicio')}
             >
-              Ver más →
+              Crear con IA →
             </button>
-
           </div>
 
           <div className="itinerarios-grid">
-
-            {/* ITINERARIO 1 */}
-            <article className="itinerario-card">
-
-              <div className="itinerario-image itinerario-cdmx">
-
-                <span className="itinerario-image-icon">
-                  🌮
-                </span>
-
-                <span className="eco-badge">
-                  ✦ 92.5% Eco
-                </span>
-
-              </div>
-
-              <div className="itinerario-content">
-
-                <div className="itinerario-category">
-                  CULTURA · GASTRONOMÍA
+            {itinerariosUsuario.map((item) => (
+              <article key={item.id} className="itinerario-card">
+                <div className={`itinerario-image ${item.clasePortada || 'itinerario-cdmx'}`}>
+                  <span className="itinerario-image-icon">{item.icono || '🧭'}</span>
+                  <span className="eco-badge">✦ {item.ecoScore || '95% Eco'}</span>
                 </div>
 
-                <h3>
-                  Exploración Cultural y Gastronómica
-                </h3>
+                <div className="itinerario-content">
+                  <div className="itinerario-category">
+                    {item.categoria || 'RUTA SUSTENTABLE'}
+                  </div>
 
-                <p>
-                  CDMX - Puebla. Tours gastronómicos con cocineras
-                  tradicionales y senderismo regulado.
-                </p>
+                  <h3>{item.titulo}</h3>
 
-                <div className="itinerario-info">
+                  <p>{item.resumen}</p>
 
-                  <span>
-                    ⏳ 3 días
-                  </span>
+                  <div className="itinerario-info">
+                    <span>
+                      ⏳ {item.duracion_dias} {item.duracion_dias === 1 ? 'día' : 'días'}
+                    </span>
+                    <strong>
+                      ${Number(item.presupuesto_estimado || 0).toLocaleString('es-MX')} MXN
+                    </strong>
+                  </div>
 
-                  <strong>
-                    $3,800 MXN
-                  </strong>
-
+                  <button
+                    type="button"
+                    className="itinerario-button"
+                    onClick={() =>
+                      navigate(`/itinerario/${item.id}`, {
+                        state: { itinerario: item },
+                      })
+                    }
+                  >
+                    Explorar ruta
+                    <span>→</span>
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  className="itinerario-button"
-                  onClick={() => navigate('/inicio')}
-                >
-                  Explorar ruta
-                  <span>→</span>
-                </button>
-
-              </div>
-
-            </article>
-
-            {/* ITINERARIO 2 */}
-            <article className="itinerario-card">
-
-              <div className="itinerario-image itinerario-valle">
-
-                <span className="itinerario-image-icon">
-                  🏞️
-                </span>
-
-                <span className="eco-badge">
-                  ✦ 95% Eco
-                </span>
-
-              </div>
-
-              <div className="itinerario-content">
-
-                <div className="itinerario-category">
-                  NATURALEZA · ARTESANÍAS
-                </div>
-
-                <h3>
-                  Aventura Natural y Artesanal
-                </h3>
-
-                <p>
-                  Valle de Bravo. Hospedaje ecológico en cooperativa
-                  local y talleres de alfarería.
-                </p>
-
-                <div className="itinerario-info">
-
-                  <span>
-                    ⏳ 2 días
-                  </span>
-
-                  <strong>
-                    $2,900 MXN
-                  </strong>
-
-                </div>
-
-                <button
-                  type="button"
-                  className="itinerario-button"
-                  onClick={() => navigate('/inicio')}
-                >
-                  Explorar ruta
-                  <span>→</span>
-                </button>
-
-              </div>
-
-            </article>
-
+              </article>
+            ))}
           </div>
-
         </section>
 
         {/* =====================================================

@@ -25,6 +25,7 @@ import RutasArtesanales from './pages/RutasArtesanales';
 import ColectivoManglar from './pages/ColectivoManglar';
 import SaboresTierra from './pages/SaboresTierra';
 import DetalleItinerario from './pages/DetalleItinerario';
+import DashboardAdmin from './pages/DashboardAdmin';
 
 export default function App() {
   return (
@@ -52,7 +53,9 @@ export default function App() {
         <Route path="/colectivo-manglar" element={<ColectivoManglar />} />
         <Route path="/itinerario/:id" element={<DetalleItinerario />} />
         <Route path="/itinerario" element={<DetalleItinerario />} />
-<Route path="/sabores-tierra" element={<SaboresTierra />} />
+        <Route path="/sabores-tierra" element={<SaboresTierra />} />
+        <Route path="/admin" element={<DashboardAdmin />} />
+
         <Route path="/mis-mensajes" element={<MisMensajes />} />
         {/* Ruta del chat actualizada para recibir el ID o nombre del locatario */}
         <Route path="/chat/:idLocatario" element={<Chat />} />

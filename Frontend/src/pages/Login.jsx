@@ -37,14 +37,16 @@ export default function Login() {
         }
 
         // Cada rol entra directo a su panel; cualquier otro rol va a la vista general
-        const rolUsuario = String(datosUsuario.usuario?.rol || "").trim().toLowerCase();
+        const rolNormalizado = String(rolUsuario || '').trim().toLowerCase();
 
-        if (rolUsuario === "locatario") {
-          navigate("/locatario");
-        } else if (rolUsuario === "turista") {
-          navigate("/turista");
+        if (rolNormalizado === 'admin') {
+          navigate('/admin');
+        } else if (rolNormalizado === 'locatario') {
+          navigate('/locatario');
+        } else if (rolNormalizado === 'turista') {
+          navigate('/turista');
         } else {
-          navigate("/inicio");
+          navigate('/inicio');
         }
       } else {
         // Muestra error si las credenciales no coinciden en MySQL

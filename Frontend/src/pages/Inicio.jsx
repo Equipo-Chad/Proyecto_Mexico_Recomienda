@@ -765,7 +765,7 @@ const Inicio = () => {
             }}
           >
             <span className="logo-icono">🌿</span>
-            <span>Mexico Recomienda</span>
+            <span>Komuni</span>
           </Link>
         </div>
       </nav>

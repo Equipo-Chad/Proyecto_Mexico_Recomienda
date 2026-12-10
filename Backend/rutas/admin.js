@@ -72,6 +72,7 @@ router.patch('/servicios/:id/estado', async (req, res) => {
 });
 
 // GET /api/admin/reportes (trae datos del usuario y del servicio reportado)
+// GET /api/admin/reportes
 router.get('/reportes', async (req, res) => {
   try {
     const reportes = await sequelize.query(
@@ -89,7 +90,7 @@ router.get('/reportes', async (req, res) => {
          s.nombre AS servicio_nombre,
          s.id_locatario,
          s.estado AS estado_servicio
-       FROM reporte r
+       FROM reportes r
        LEFT JOIN usuario u ON u.id_usuario = r.id_usuario
        LEFT JOIN servicio_turistico s ON s.id_servicio = r.id_servicio
        ORDER BY r.id_reporte DESC`,
@@ -99,6 +100,34 @@ router.get('/reportes', async (req, res) => {
   } catch (error) {
     console.error('Error al consultar reportes:', error);
     res.status(500).json({ error: 'Error al obtener reportes' });
+  }
+});
+
+// PATCH /api/admin/reportes/:id/estado
+router.patch('/reportes/:id/estado', async (req, res) => {
+  try {
+    const idReporte = Number(req.params.id);
+    const estado = String(req.body?.estado || 'Atendido').trim();
+
+    if (!idReporte) {
+      return res.status(400).json({ error: 'ID de reporte inválido' });
+    }
+
+    await sequelize.query(
+      `UPDATE reportes
+       SET estado = :estado,
+           updatedAt = NOW()
+       WHERE id_reporte = :idReporte`,
+      {
+        replacements: { idReporte, estado },
+        type: QueryTypes.UPDATE,
+      }
+    );
+
+    res.json({ mensaje: 'Reporte actualizado correctamente', estado });
+  } catch (error) {
+    console.error('Error al actualizar reporte:', error);
+    res.status(500).json({ error: 'Error al actualizar el reporte' });
   }
 });
 

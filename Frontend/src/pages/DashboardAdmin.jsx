@@ -16,7 +16,6 @@ import {
   Compass,
   Leaf,
   Menu,
-  AlertTriangle,
 } from 'lucide-react';
 import '../styles/DashboardLocatario.css';
 import '../styles/HeaderTurista.css';

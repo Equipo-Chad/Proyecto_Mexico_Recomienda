@@ -472,7 +472,7 @@ const Inicio = () => {
     e.preventDefault();
     setCargandoIA(true);
     setErrorIA('');
-    setItinerarioIA(null);
+    
 
     const formData = new FormData(e.currentTarget);
     const payload = {
@@ -502,7 +502,7 @@ const Inicio = () => {
         payload
       );
 
-      setItinerarioIA(nuevoItinerario);
+      
       setModalIA(false);
       navigate(`/itinerario/${nuevoItinerario.id}`, {
         state: { itinerario: nuevoItinerario },
@@ -525,7 +525,7 @@ const Inicio = () => {
     setEtiquetaActiva('');
     setSoloMisPreferencias(false);
     setErrorIA('');
-    setItinerarioIA(null);
+  
   };
 
   const estiloChipCategoria = (activo) => ({
@@ -1019,7 +1019,7 @@ const Inicio = () => {
               onClick={() => {
                 setModalIA(false);
                 setErrorIA('');
-                setItinerarioIA(null);
+                
               }}
             >
               ✖

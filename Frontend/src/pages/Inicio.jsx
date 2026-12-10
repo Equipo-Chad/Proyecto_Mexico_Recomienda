@@ -179,7 +179,6 @@ const Inicio = () => {
   const [usuario, setUsuario] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalIA, setModalIA] = useState(false);
-  const [itinerarioIA, setItinerarioIA] = useState(null);
   const [cargandoIA, setCargandoIA] = useState(false);
   const [errorIA, setErrorIA] = useState('');
 

@@ -22,7 +22,7 @@ const iaRoutes = require('./rutas/ia');
 const pagosRutas = require('./rutas/pagos');
 const reservasRutas = require('./rutas/reservas');
 const chatRutas = require('./rutas/chat');
-app.use('/api/admin', require('./routes/admin'));
+
 
 // Registrar ruta IA
 app.use('/api/ia', iaRoutes);
@@ -34,6 +34,7 @@ app.use('/api/chat', chatRutas);
 app.use('/api/itinerarios', itinerariosRutas);  // POST /api/itinerarios/generar, /reservar
 app.use('/api/pagos', pagosRutas);              // POST /api/pagos/procesar
 app.use('/api/reservas', reservasRutas);        // GET /api/reservas/...
+app.use('/api/admin', require('./rutas/admin'));
 
 // --- MANEJO DE RUTAS DE REACT (COMPATIBILIDAD CON REACT ROUTER) ---
 app.get('*', (req, res) => {

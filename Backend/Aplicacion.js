@@ -22,6 +22,7 @@ const iaRoutes = require('./rutas/ia');
 const pagosRutas = require('./rutas/pagos');
 const reservasRutas = require('./rutas/reservas');
 const chatRutas = require('./rutas/chat');
+app.use('/api/admin', require('./routes/admin'));
 
 // Registrar ruta IA
 app.use('/api/ia', iaRoutes);

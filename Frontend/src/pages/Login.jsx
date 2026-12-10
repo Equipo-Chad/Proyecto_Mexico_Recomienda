@@ -37,6 +37,8 @@ export default function Login() {
         }
 
         // Cada rol entra directo a su panel; cualquier otro rol va a la vista general
+        const rolUsuario = String(datosUsuario.usuario?.rol || "").trim().toLowerCase();
+
         const rolNormalizado = String(rolUsuario || '').trim().toLowerCase();
 
         if (rolNormalizado === 'admin') {
